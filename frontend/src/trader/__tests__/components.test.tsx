@@ -19,6 +19,7 @@ import { TraderError, traderApi } from "@/trader/client";
 import { HaltButton, KillControls } from "@/trader/KillControls";
 import { StateBar } from "@/trader/StateBar";
 import { StrategyCard } from "@/trader/StrategyCard";
+import { HoldoutCard, WindowCompare, WindowSelect } from "@/trader/HoldoutCard";
 
 afterEach(() => {
   cleanup();
@@ -579,6 +580,22 @@ describe("Trader UI key components and safety invariants", () => {
           response: new Response(null, { status: 200 }),
         } as never;
       }
+      if (url === "/trader/v1/backtest-holdout") {
+        return {
+          data: {
+            data: {
+              holdout_start: null,
+              history_start: null,
+              history_end: null,
+              suggested_start: null,
+              strategies_tested: 0,
+              runs: 0,
+            },
+            meta,
+          },
+          response: new Response(null, { status: 200 }),
+        } as never;
+      }
       if (url === "/trader/v1/limits") {
         return {
           data: {
@@ -733,5 +750,86 @@ describe("Trader UI key components and safety invariants", () => {
       expect(screen.getByText(locales.en["trader.gate.capital"])).toBeTruthy();
     });
     expect(screen.queryByText(locales.en["trader.promotion.edgeNote"])).toBeNull();
+  });
+
+  describe("holdout window (S3)", () => {
+    const meta = {
+      server_time: "2026-12-15T10:00:00Z",
+      trading_state: "RUNNING",
+      origin: "BACKTEST",
+      request_id: "r-holdout",
+    };
+    const info = (over: Record<string, unknown> = {}) => ({
+      holdout_start: null,
+      history_start: "2025-05-16T00:00:00Z",
+      history_end: "2026-12-14T20:00:00Z",
+      suggested_start: "2026-08-01T00:00:00Z",
+      strategies_tested: 0,
+      runs: 0,
+      ...over,
+    });
+    const answer = (data: unknown) =>
+      vi.spyOn(traderApi, "GET").mockResolvedValue({
+        data: { data, meta },
+        response: new Response(null, { status: 200 }),
+      } as never);
+
+    it("says no holdout is set, offers the suggestion and keeps saving off until something changes", async () => {
+      answer(info());
+      renderWithProviders(<HoldoutCard />);
+      await waitFor(() => expect(screen.getByText(locales.en["trader.holdout.notSet"])).toBeTruthy());
+      const save = screen.getByRole("button", { name: locales.en["trader.holdout.save"] });
+      expect((save as HTMLButtonElement).disabled).toBe(true);
+      fireEvent.click(screen.getByRole("button", { name: locales.en["trader.holdout.useSuggested"] }));
+      await waitFor(() => expect((save as HTMLButtonElement).disabled).toBe(false));
+      expect(screen.queryByText(locales.en["trader.holdout.stepUpNote"])).toBeNull(); // setting one is not a loosening
+    });
+
+    it("shows how much of the holdout has been spent and asks for the password only when releasing data", async () => {
+      answer(info({ holdout_start: "2026-09-01T00:00:00Z", strategies_tested: 3, runs: 5 }));
+      renderWithProviders(<HoldoutCard />);
+      await waitFor(() =>
+        expect(screen.getByText("The holdout has tested 3 strategies in 5 runs.")).toBeTruthy(),
+      );
+      const box = screen.getByRole("textbox");
+      fireEvent.change(box, { target: { value: "2026-10-01" } }); // later: releases data
+      await waitFor(() => expect(screen.getByText(locales.en["trader.holdout.stepUpNote"])).toBeTruthy());
+      fireEvent.change(box, { target: { value: "2026-08-01" } }); // earlier: protects more
+      await waitFor(() => expect(screen.queryByText(locales.en["trader.holdout.stepUpNote"])).toBeNull());
+      fireEvent.change(box, { target: { value: "not a date" } });
+      await waitFor(() => expect(screen.getByText(locales.en["trader.holdout.invalid"])).toBeTruthy());
+      expect((screen.getByRole("button", { name: locales.en["trader.holdout.save"] }) as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it("only lets a development or holdout run be chosen once a holdout exists", () => {
+      const onChange = vi.fn();
+      const { unmount } = renderWithProviders(<WindowSelect value="holdout" onChange={onChange} holdoutSet={false} />);
+      expect((screen.getByRole("combobox") as HTMLSelectElement).disabled).toBe(true);
+      expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe("all");
+      expect(screen.getByText(locales.en["trader.window.needHoldout"])).toBeTruthy();
+      unmount();
+      renderWithProviders(<WindowSelect value="all" onChange={onChange} holdoutSet />);
+      fireEvent.change(screen.getByRole("combobox"), { target: { value: "holdout" } });
+      expect(onChange).toHaveBeenCalledWith("holdout");
+    });
+
+    it("shows development and holdout side by side, labelled as backtest, and nothing when neither exists", () => {
+      const summary = (trades: number) => ({
+        avg_hold_hours: null, avg_loss_idr: null, avg_win_idr: null, complete: true,
+        expectancy_idr: "120", fees_pct_of_start: null, pairs: 2, profit_factor: "1.4",
+        trades, win_rate_pct: "55", wins: 5, worst_drawdown_pct: null,
+      });
+      const { container, unmount } = renderWithProviders(
+        <WindowCompare byWindow={{ development: summary(30), holdout: null }} />,
+      );
+      expect(screen.getByText(locales.en["trader.window.compare.title"])).toBeTruthy();
+      expect(screen.getByText(locales.en["trader.window.development"])).toBeTruthy();
+      expect(screen.getByText(locales.en["trader.window.compare.none"])).toBeTruthy(); // holdout row
+      expect(screen.getAllByText(/^BACKTEST/).length).toBeGreaterThan(0);
+      unmount();
+      const empty = renderWithProviders(<WindowCompare byWindow={{ development: null, holdout: null }} />);
+      expect(empty.container.textContent).toBe("");
+      expect(container).toBeTruthy();
+    });
   });
 });

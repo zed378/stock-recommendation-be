@@ -981,6 +981,12 @@ export interface components {
             max_drawdown_pct: string;
             /** Pair */
             pair: string;
+            /** Period End */
+            period_end?: string | null;
+            /** Period Start */
+            period_start?: string | null;
+            /** Window */
+            window?: string | null;
             /** Ran At */
             ran_at: string;
             /** Ran By */
@@ -1040,6 +1046,8 @@ export interface components {
         BacktestStartBody: {
             /** Strategy Ids */
             strategy_ids?: string[] | null;
+            /** Window */
+            window?: "development" | "holdout" | "all" | null;
         };
         /** BacktestSummaryModel */
         BacktestSummaryModel: {
@@ -2291,6 +2299,12 @@ export interface components {
         };
         /** StrategyBacktestData */
         StrategyBacktestData: {
+            /** By Window */
+            by_window?: {
+                development?: components["schemas"]["BacktestSummaryModel"] | null;
+                holdout?: components["schemas"]["BacktestSummaryModel"] | null;
+                all?: components["schemas"]["BacktestSummaryModel"] | null;
+            } | null;
             /** Pairs */
             pairs: components["schemas"]["BacktestPairModel"][];
             /** Strategy Id */

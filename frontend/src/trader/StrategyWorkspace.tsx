@@ -9,6 +9,8 @@ import { traderApi } from "@/trader/client";
 import { roundDecimal, trimZeros } from "@/trader/format";
 import { useTraderQuery } from "@/trader/hooks";
 import { useDeleteStrategyDef, useSetStrategyPaper, useStartBacktests } from "@/trader/mutations";
+import { HoldoutCard, WindowCompare, WindowSelect } from "@/trader/HoldoutCard";
+import { useHoldout, type BacktestWindow } from "@/trader/holdout";
 import { StrategyBuilder, type BuilderStart } from "@/trader/StrategyBuilder";
 import { SignalBuilder } from "@/trader/SignalBuilder";
 import { BuilderReviews } from "@/trader/BuilderReviews";
@@ -49,6 +51,9 @@ export function StrategyWorkspace() {
   const [builder, setBuilder] = useState<BuilderStart | null>(null);
 
   const start = useStartBacktests();
+  const holdout = useHoldout();
+  const holdoutSet = holdout.data?.data.holdout_start != null;
+  const [windowKind, setWindowKind] = useState<BacktestWindow>("all");
   const [jobId, setJobId] = useState<string | null>(null);
   const jobQuery = useTraderQuery<BacktestJob>(
     ["backtest-job", jobId ?? "none"],
@@ -65,11 +70,15 @@ export function StrategyWorkspace() {
   }, [state, queryClient]);
 
   const run = (ids: string[] | null) =>
-    start.mutate({ strategyIds: ids }, { onSuccess: (j) => setJobId(j.id) });
+    start.mutate(
+      { strategyIds: ids, window: holdoutSet ? windowKind : "all" },
+      { onSuccess: (j) => setJobId(j.id) },
+    );
 
   return (
     <div className="space-y-4">
       <BuilderReviews />
+      <HoldoutCard />
       <PanelBody query={defs}>
         {(list) => {
           const active = list.some((d) => d.id === tab) ? tab : COMPARE;
@@ -101,6 +110,7 @@ export function StrategyWorkspace() {
                 </Button>
               </div>
 
+              <WindowSelect value={windowKind} onChange={setWindowKind} holdoutSet={holdoutSet} />
               <RunStatus job={job} running={running} error={start.error?.message ?? null} />
 
               {active === COMPARE ? (
@@ -374,6 +384,7 @@ function StrategyPanel({
             ) : (
               <div className="space-y-5">
                 {data.summary && <BacktestSummary summary={data.summary} />}
+                <WindowCompare byWindow={data.by_window} />
               <div className="-mx-4 overflow-x-auto px-4">
                 <table className="w-full min-w-[32rem] text-left text-sm">
                   <thead className="text-xs text-muted">

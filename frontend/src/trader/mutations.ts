@@ -13,6 +13,7 @@ import type {
   StrategyPaper,
 } from "@/trader/types";
 import type { PairGroup } from "@/trader/pairGroups";
+import { holdoutApi, type BacktestWindow, type HoldoutInfo } from "@/trader/holdout";
 
 /**
  * What the API requires the confirmation field to say, word for word.
@@ -546,12 +547,38 @@ export function useRunSignals() {
 
 export function useStartBacktests() {
   const refresh = useAfterMutation();
-  return useMutation<BacktestJob, TraderError, { strategyIds: string[] | null }>({
-    mutationFn: async ({ strategyIds }) => {
+  return useMutation<
+    BacktestJob,
+    TraderError,
+    { strategyIds: string[] | null; window?: BacktestWindow }
+  >({
+    mutationFn: async ({ strategyIds, window }) => {
       const out = await unwrap<BacktestJob>(
         traderApi.POST("/trader/v1/backtests", {
           params: { header: { "Idempotency-Key": idempotencyKey() } },
-          body: { strategy_ids: strategyIds },
+          body: { strategy_ids: strategyIds, ...(window ? { window } : {}) },
+        }),
+      );
+      return out.data;
+    },
+    onSettled: () => void refresh(),
+  });
+}
+
+/** Set or clear the start of the held-out window. Releasing data back to development needs a grant. */
+export function useSaveHoldout() {
+  const refresh = useAfterMutation();
+  return useMutation<HoldoutInfo, TraderError, { holdoutStart: string | null; stepUp?: string }>({
+    mutationFn: async ({ holdoutStart, stepUp }) => {
+      const out = await unwrap<HoldoutInfo>(
+        holdoutApi.PUT("/trader/v1/backtest-holdout", {
+          params: {
+            header: {
+              "Idempotency-Key": idempotencyKey(),
+              ...(stepUp ? { "x-step-up": stepUp } : {}),
+            },
+          },
+          body: { holdout_start: holdoutStart },
         }),
       );
       return out.data;
