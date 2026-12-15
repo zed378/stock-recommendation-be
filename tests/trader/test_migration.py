@@ -41,6 +41,7 @@ def test_upgrades_create_exactly_the_declared_tables() -> None:
         _load("0012_signal_trade.py"),
     )
     thirteenth = _load("0013_builder_review.py")
+    fourteenth = _load("0014_backtest_window.py")
     assert second.down_revision == first.revision and third.down_revision == second.revision
     assert fourth.down_revision == third.revision and fifth.down_revision == fourth.revision
     assert sixth.down_revision == fifth.revision
@@ -50,6 +51,7 @@ def test_upgrades_create_exactly_the_declared_tables() -> None:
     assert tenth.down_revision == ninth.revision and eleventh.down_revision == tenth.revision
     assert twelfth.down_revision == eleventh.revision
     assert thirteenth.down_revision == twelfth.revision
+    assert fourteenth.down_revision == thirteenth.revision
     engine = create_engine("sqlite+pysqlite://", poolclass=StaticPool).execution_options(
         schema_translate_map={"trading": None}
     )
@@ -68,6 +70,7 @@ def test_upgrades_create_exactly_the_declared_tables() -> None:
             eleventh.upgrade()
             twelfth.upgrade()
             thirteenth.upgrade()
+            fourteenth.upgrade()
         built = set(inspect(conn).get_table_names())
         declared = {t.name for t in Base.metadata.tables.values()}
         assert (
@@ -122,3 +125,27 @@ def test_0009_adds_the_intent_column_to_a_table_that_lacks_it_and_keeps_old_rows
         assert "ix_order_intent_strategy_id" in {
             i["name"] for i in inspect(conn).get_indexes("order_intent")
         }
+
+
+def test_0014_preserves_legacy_runs_and_matches_model() -> None:
+    import sqlalchemy as sa
+
+    from aidss_trader.db.models import BacktestRunRow
+
+    migration = _load("0014_backtest_window.py")
+    engine = create_engine("sqlite+pysqlite://")
+    with engine.begin() as conn:
+        conn.exec_driver_sql("CREATE TABLE backtest_run (id INTEGER PRIMARY KEY)")
+        conn.exec_driver_sql("INSERT INTO backtest_run VALUES (1)")
+        with Operations.context(MigrationContext.configure(conn)):
+            migration.upgrade()
+            migration.upgrade()
+        columns = {c["name"]: c for c in inspect(conn).get_columns("backtest_run")}
+        model = BacktestRunRow.__table__.c
+        assert set(columns) == {"id", "window", "period_start", "period_end"}
+        for name in ("window", "period_start", "period_end"):
+            assert columns[name]["nullable"] and model[name].nullable
+            assert str(columns[name]["type"]) == str(model[name].type)
+        assert model.window.type.length == 12
+        assert model.period_start.type.timezone and model.period_end.type.timezone
+        assert conn.execute(sa.text("SELECT * FROM backtest_run")).one() == (1, None, None, None)

@@ -19,6 +19,7 @@ from aidss_trader.audit import AuditLogger
 from aidss_trader.db.models import TraderSetting
 from aidss_trader.paper import CostModel, PaperConfig
 from aidss_trader.promotion import Promotion, Thresholds
+from aidss_trader.strategy.base import MAX_HISTORY_BARS as MAX_HISTORY_BARS
 from aidss_trader.strategy.ema_adx import EmaAdxParams, EmaAdxStrategy
 
 PAPER_KEY = "paper_config"
@@ -31,9 +32,6 @@ THRESHOLD_FIELDS: tuple[str, ...] = (
     "max_slippage_pct",
     "min_edge_probability",
 )
-# Candles the runtime keeps per pair. A strategy that needs more history than this could never
-# evaluate, so the parameter API refuses it instead of letting it sit silently inert.
-MAX_HISTORY_BARS = 300
 ALLOWLIST_KEY = "allowlist"
 PAIR_GROUPS_KEY = "pair_groups"
 #: Ceiling on how many pairs "ALL" may ask the exchange's public endpoints to keep current. Each

@@ -21,10 +21,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
+from operator import attrgetter
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -37,7 +39,7 @@ from aidss_trader.intents.builder import build_entry_intent
 from aidss_trader.ledger.position import Position, apply_fill
 from aidss_trader.market_data.pairs import PairRules
 from aidss_trader.paper.executor import PaperConfig, PaperExecutor
-from aidss_trader.strategy.base import PositionState, SignalKind, Strategy
+from aidss_trader.strategy.base import MAX_HISTORY_BARS, PositionState, SignalKind, Strategy
 
 ZERO = Decimal(0)
 
@@ -74,9 +76,11 @@ class BacktestResult:
     metrics: dict[str, Decimal | int] = field(default_factory=dict)
     data_fingerprint: str = ""
     candles_used: int = 0
+    period_start: datetime | None = None
+    period_end: datetime | None = None
 
 
-def fingerprint(candles: Sequence[Candle], config: BacktestConfig) -> str:
+def fingerprint(candles: Sequence[Candle], config: BacktestConfig, *, warmup: int = 0) -> str:
     """A reproducibility handle: the same data and parameters give the same value."""
     blob = json.dumps(
         {
@@ -91,6 +95,7 @@ def fingerprint(candles: Sequence[Candle], config: BacktestConfig) -> str:
                 ]
                 for c in candles
             ],
+            **({"warmup": warmup} if warmup else {}),
             "version": config.strategy.version_id(),
             "slippage": str(config.paper.slippage_pct),
             "partial": str(config.paper.partial_fill_fraction),
@@ -113,11 +118,23 @@ def run_backtest(
     config: BacktestConfig,
     *,
     on_decision: Callable[[int, int], None] | None = None,
+    trade_from: datetime | None = None,
+    trade_to: datetime | None = None,
 ) -> BacktestResult:
     """`on_decision(index, history_length)` is called at every decision, for look-ahead tests."""
+    if trade_from is not None and trade_to is not None and trade_to < trade_from:
+        raise ValueError("trade_to precedes trade_from")
+    # Bound the next-bar fill, final mark and fingerprint as well as the decisions.
+    opened = attrgetter("open_time")
+    if trade_to is not None:
+        candles = candles[: bisect_right(candles, trade_to, key=opened)]
+    start = bisect_left(candles, trade_from, key=opened) if trade_from is not None else 0
     strategy, paper = config.strategy, PaperExecutor(config.paper)
     result = BacktestResult(
-        data_fingerprint=fingerprint(candles, config), candles_used=len(candles)
+        data_fingerprint=fingerprint(candles, config, warmup=start),
+        candles_used=len(candles) - start,
+        period_start=candles[start].open_time if start < len(candles) else None,
+        period_end=candles[-1].open_time if start < len(candles) else None,
     )
     cash = config.start_equity_idr
     position = Position()
@@ -147,7 +164,9 @@ def run_backtest(
         entry_cost = ZERO
         position, stop, entry_time, last_exit_at = new_pos, None, None, when
 
-    for i, candle in enumerate(candles):
+    # Strategies are pure. The first decision warms its indicators from the preceding bars.
+    for i in range(start, len(candles)):
+        candle = candles[i]
         # 1. Protective stop first, on the candle that has just happened. It uses only
         #    this candle, which is already complete at its own close.
         if position.quantity > 0 and stop is not None and candle.low <= stop:
@@ -158,7 +177,7 @@ def run_backtest(
         if i < strategy.min_history() - 1 or i == len(candles) - 1:
             continue  # no decision without history, and none on the last candle (no t+1 to fill)
 
-        history = candles[: i + 1]
+        history = candles[max(0, i + 1 - MAX_HISTORY_BARS) : i + 1]
         if on_decision is not None:
             on_decision(i, len(history))
         signal = strategy.evaluate(
@@ -261,6 +280,7 @@ def record_backtest(
     *,
     strategy_id: str | None = None,
     timeframe: str = "4H",
+    window: str = "all",
     by: str = "system",
     now: datetime | None = None,
 ) -> BacktestRunRow:
@@ -279,6 +299,9 @@ def record_backtest(
         strategy_version=config.strategy.version_id(),
         pair=config.pair,
         timeframe=timeframe,
+        window=window,
+        period_start=result.period_start,
+        period_end=result.period_end,
         candles_used=result.candles_used,
         trades=int(result.metrics.get("trades", 0)),
         wins=int(result.metrics.get("wins", 0)),
@@ -307,6 +330,9 @@ def record_backtest(
             "strategy_id": row.strategy_id,
             "strategy_version": row.strategy_version,
             "pair": row.pair,
+            "window": row.window,
+            "period_start": row.period_start.isoformat() if row.period_start else None,
+            "period_end": row.period_end.isoformat() if row.period_end else None,
             "total_return_pct": str(row.total_return_pct),
             "trades": row.trades,
             "data_fingerprint": row.data_fingerprint,
@@ -330,4 +356,3 @@ def latest_backtest_return_pct(
         .limit(1)
     )
     return None if row is None else Decimal(str(row.total_return_pct))
-

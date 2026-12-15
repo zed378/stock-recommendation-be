@@ -9,8 +9,9 @@ or live) together with an audit entry.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -19,8 +20,10 @@ from sqlalchemy.orm import Session
 from aidss_trader.backtest.engine import BacktestConfig, record_backtest, run_backtest
 from aidss_trader.config.limits import RiskLimits
 from aidss_trader.config.store import load_risk_limits
-from aidss_trader.connector.types import Candle as ApiCandle
-from aidss_trader.db.models import Candle, PairRule
+from aidss_trader.connector.types import Candle
+from aidss_trader.db.models import Candle as CandleRow
+from aidss_trader.db.models import PairRule
+from aidss_trader.market_data.candles import TIMEFRAME_SECONDS, _utc
 from aidss_trader.market_data.pairs import PairRules
 from aidss_trader.paper.executor import PaperConfig
 from aidss_trader.runtime.settings_store import get_allowlist, get_paper_settings
@@ -50,6 +53,7 @@ class StrategyResult:
     pairs: list[PairResult]
     skipped: list[str]
     recorded: bool
+    dropped_bars: dict[str, int]
 
     @property
     def return_pct(self) -> Decimal:
@@ -97,6 +101,13 @@ def _rules(row: PairRule) -> PairRules:
     )
 
 
+def latest_contiguous(candles: Sequence[Candle], step: timedelta) -> tuple[list[Candle], int]:
+    for i in range(len(candles) - 1, 0, -1):
+        if candles[i].open_time - candles[i - 1].open_time != step:
+            return list(candles[i:]), i
+    return list(candles), 0
+
+
 def run_strategy(
     session: Session,
     strategy: Strategy,
@@ -106,10 +117,16 @@ def run_strategy(
     record: bool,
     by: str,
     progress: Callable[[str], None] | None = None,
+    window: str = "all",
+    trade_from: datetime | None = None,
+    trade_to: datetime | None = None,
 ) -> StrategyResult:
     """`strategy_id` is the owner's name for the strategy, not the rule's kind: two strategies of
     the same kind with different names keep separate evidence."""
+    if trade_from is not None and trade_to is not None and trade_to < trade_from:
+        raise ValueError("trade_to precedes trade_from")
     results: list[PairResult] = []
+    dropped_bars: dict[str, int] = {}
     skipped: list[str] = []
     from aidss_trader.strategy.declarative import DeclarativeStrategy
 
@@ -119,16 +136,18 @@ def run_strategy(
     for pair in inputs.pairs:
         if progress is not None:
             progress(pair)
-        rows = session.scalars(
-            select(Candle)
-            .where(Candle.pair == pair, Candle.timeframe == timeframe)
-            .order_by(Candle.open_time)
-        ).all()
+        query = select(CandleRow).where(CandleRow.pair == pair, CandleRow.timeframe == timeframe)
+        if trade_to is not None:
+            query = query.where(CandleRow.open_time <= trade_to)
+        rows = session.scalars(query.order_by(CandleRow.open_time))
+        candles, dropped_bars[pair] = latest_contiguous(
+            [Candle(_utc(r.open_time), r.open, r.high, r.low, r.close, r.volume) for r in rows],
+            timedelta(seconds=TIMEFRAME_SECONDS[timeframe]),
+        )
         rule_row = session.get(PairRule, pair)
-        if len(rows) <= strategy.min_history() or rule_row is None:
+        if len(candles) <= strategy.min_history() or rule_row is None:
             skipped.append(pair)
             continue
-        candles = [ApiCandle(r.open_time, r.open, r.high, r.low, r.close, r.volume) for r in rows]
         config = BacktestConfig(
             strategy=strategy,
             limits=inputs.limits,
@@ -137,7 +156,10 @@ def run_strategy(
             start_equity_idr=inputs.start_equity_idr,
             pair=pair,
         )
-        result = run_backtest(candles, config)
+        result = run_backtest(candles, config, trade_from=trade_from, trade_to=trade_to)
+        if not result.candles_used:
+            skipped.append(pair)
+            continue
         m = result.metrics
         results.append(
             PairResult(
@@ -156,6 +178,7 @@ def run_strategy(
                 config,
                 strategy_id=strategy_id,
                 timeframe=timeframe,
+                window=window,
                 by=by,
             )
     return StrategyResult(
@@ -164,4 +187,5 @@ def run_strategy(
         pairs=results,
         skipped=skipped,
         recorded=record,
+        dropped_bars=dropped_bars,
     )
