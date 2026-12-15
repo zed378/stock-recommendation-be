@@ -415,6 +415,7 @@ def test_only_a_hash_of_the_grant_is_stored(session, clock) -> None:
 # ------------------------------------------------------------------ promotion
 
 THRESHOLDS = Thresholds(
+    min_edge_probability=D("0.5"),
     min_paper_trades=3,
     max_paper_drawdown_pct=D("15"),
     backtest_min_return_pct=D("1"),
@@ -430,11 +431,17 @@ GOOD = SuppliedEvidence(
 
 
 def paper_sells(session, n: int, when: datetime) -> None:
-    """`n` PAPER round trips closed at `when`, each with the buy that opened it and the intent
-    behind that buy (a sale with nothing to sell would be an impossible ledger)."""
+    paper_round_trips(session, [D(0)] * n, when)
+
+
+WINNERS = [D(i) / 1000 for i in range(1, 31)]
+
+
+def paper_round_trips(session, returns: list[Decimal], when: datetime) -> None:
     from aidss_trader.db.models import OrderIntentRow
 
     def leg(i: int, side: str, at: datetime, intent: str | None) -> None:
+        price = D(1) if side == "BUY" else D(1) + returns[i]
         order = OrderRow(
             intent_identity=intent,
             origin="PAPER",
@@ -458,14 +465,15 @@ def paper_sells(session, n: int, when: datetime) -> None:
                 exchange_trade_id=f"pt{i}{side[0]}",
                 pair="BTCIDR",
                 side=side,
-                price=D("1"),
+                price=price,
                 quantity=D("1"),
-                quote_quantity=D("1"),
+                quote_quantity=price,
                 executed_at=at,
             )
         )
 
-    for i in range(n):
+    for i in range(len(returns)):
+        entry = when - timedelta(seconds=2 * (len(returns) - i) - 1)
         identity = f"v1|BTCIDR|{i}|BUY"
         session.add(
             OrderIntentRow(
@@ -477,11 +485,11 @@ def paper_sells(session, n: int, when: datetime) -> None:
                 entry_price=D("1"),
                 quantity=D("1"),
                 state="PAPER_FILLED",
-                created_at=when - timedelta(seconds=10),
+                created_at=entry,
             )
         )
-        leg(i, "BUY", when - timedelta(seconds=n - i), identity)
-        leg(i, "SELL", when, None)
+        leg(i, "BUY", entry, identity)
+        leg(i, "SELL", entry + timedelta(seconds=1), None)
     session.commit()
 
 
@@ -527,13 +535,14 @@ def promo(session, clock):
     return p
 
 
-def ready(session, clock, trades: int = 5) -> None:
+def ready(session, clock, trades: int = len(WINNERS)) -> None:
     clock.advance(weeks=5)
-    paper_sells(session, trades, clock.t - timedelta(days=1))
+    paper_round_trips(session, WINNERS[:trades], clock.t - timedelta(days=1))
 
 
 def test_promotion_requires_all_gates_and_has_no_override(promo, session, clock) -> None:
-    paper_sells(session, 3, T0)
+    clock.advance(minutes=1)
+    paper_round_trips(session, WINNERS, clock.t)
     with pytest.raises(PromotionRefused) as e:  # too soon
         promo.promote("ema_adx", "owner", THRESHOLDS, GOOD)
     assert any("duration" in r for r in e.value.reasons)

@@ -29,6 +29,7 @@ THRESHOLD_FIELDS: tuple[str, ...] = (
     "backtest_min_return_pct",
     "max_live_capital_idr",
     "max_slippage_pct",
+    "min_edge_probability",
 )
 # Candles the runtime keeps per pair. A strategy that needs more history than this could never
 # evaluate, so the parameter API refuses it instead of letting it sit silently inert.
@@ -500,6 +501,9 @@ def threshold_problem(name: str, value: Any) -> str | None:
         return None if value > 0 else "must be above 0"
     if name == "max_slippage_pct":
         return None if 0 <= value <= 100 else "must be between 0 and 100"
+    if name == "min_edge_probability":
+        ok = isinstance(value, Decimal) and value.is_finite() and 0 < value < 1
+        return None if ok else "must be above 0 and below 1"
     return None
 
 
@@ -537,6 +541,7 @@ def get_promotion_thresholds(session: Session) -> Thresholds:
         backtest_min_return_pct=_dec_or_none("backtest_min_return_pct"),
         max_live_capital_idr=_dec_or_none("max_live_capital_idr"),
         max_slippage_pct=_dec_or_none("max_slippage_pct"),
+        min_edge_probability=_dec_or_none("min_edge_probability"),
     )
 
 
@@ -573,6 +578,11 @@ def set_promotion_thresholds(
         "max_slippage_pct": (
             None if thresholds.max_slippage_pct is None else _text(thresholds.max_slippage_pct)
         ),
+        "min_edge_probability": (
+            None
+            if thresholds.min_edge_probability is None
+            else _text(thresholds.min_edge_probability)
+        ),
     }
     _put(session, THRESHOLDS_KEY, payload, by, now or datetime.now(UTC))
 
@@ -583,6 +593,7 @@ _THRESHOLD_HIGHER_IS_LOOSER = (
     "max_slippage_pct",
 )
 _THRESHOLD_LOWER_IS_LOOSER = (
+    "min_edge_probability",
     "min_paper_trades",
     "backtest_min_return_pct",
 )
@@ -600,4 +611,3 @@ def thresholds_loosen(old: Thresholds, new: Thresholds) -> bool:
         if (b > a) if name in _THRESHOLD_HIGHER_IS_LOOSER else (b < a):
             return True
     return False
-

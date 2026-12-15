@@ -15,6 +15,7 @@ const GATE_LABELS = {
   data_integrity: "trader.gate.data_integrity",
   backtest: "trader.gate.backtest",
   paper_activity: "trader.gate.paper_activity",
+  edge_evidence: "trader.gate.edge_evidence",
   paper_drawdown: "trader.gate.paper_drawdown",
   no_breaker_or_kill_switch: "trader.gate.no_breaker_or_kill_switch",
   capital: "trader.gate.capital",
@@ -89,6 +90,9 @@ export function StrategyCard({ strategy }: { strategy: Strategy }) {
                   );
                 })}
               </ul>
+              {data.gates.some((g) => g.name === "edge_evidence") && (
+                <p className="text-xs text-muted">{t("trader.promotion.edgeNote")}</p>
+              )}
               <p className="text-xs text-muted">{t("trader.promotion.evidenceNote")}</p>
               <Field label={t("trader.promotion.note")}>
                 <input className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} />

@@ -16,6 +16,7 @@ entry rather than guessing an owner (fail closed).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -42,6 +43,25 @@ class Trade:
     pair: str
     strategy_id: str
     realised: Decimal
+    cost: Decimal = ZERO
+    closed: bool = False
+
+
+def round_trip_returns(trades: Sequence[Trade], strategy_id: str, since: datetime) -> list[Decimal]:
+    """A partial exit belongs to the episode that closes it, even across the cutoff."""
+    pending: dict[str, tuple[Decimal, Decimal]] = {}
+    returns = []
+    for trade in sorted(trades, key=lambda t: _aware(t.at)):
+        if trade.strategy_id != strategy_id:
+            continue
+        realised, cost = pending.pop(trade.pair, (ZERO, ZERO))
+        realised += trade.realised
+        cost += trade.cost
+        if not trade.closed:
+            pending[trade.pair] = realised, cost
+        elif cost > 0 and _aware(trade.at) >= _aware(since):
+            returns.append(realised / cost)
+    return returns
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,7 +146,16 @@ def paper_ownership(session: Session) -> Ownership:
             owner = out.owners.get(fill.pair)
             if owner is None:
                 raise OwnershipError(f"a PAPER sale in {fill.pair} has no owner to attribute it to")
-            out.trades.append(Trade(_aware(fill.executed_at), fill.pair, owner, realised))
+            out.trades.append(
+                Trade(
+                    _aware(fill.executed_at),
+                    fill.pair,
+                    owner,
+                    realised,
+                    cost=fill.quantity * current.avg_cost,
+                    closed=updated.quantity == 0,
+                )
+            )
             if updated.quantity == 0:
                 del out.owners[fill.pair]
     out.positions = {p: pos for p, pos in out.positions.items() if pos.quantity > 0}

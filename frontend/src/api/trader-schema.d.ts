@@ -1812,6 +1812,8 @@ export interface components {
             max_paper_drawdown_pct?: string | null;
             /** Max Slippage Pct */
             max_slippage_pct?: string | null;
+            /** Min Edge Probability */
+            min_edge_probability?: string | null;
             /** Min Paper Trades */
             min_paper_trades?: number | null;
         };

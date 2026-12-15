@@ -166,7 +166,7 @@ def test_promotion_thresholds_storage_loosening_and_api() -> None:
 
     r0 = api.call("GET", "/promotion-thresholds")
     assert r0.status_code == 200
-    assert len(r0.json()["data"]["unset"]) == 5
+    assert len(r0.json()["data"]["unset"]) == 6
 
     body_initial = {
         "min_paper_trades": 5,
@@ -174,6 +174,7 @@ def test_promotion_thresholds_storage_loosening_and_api() -> None:
         "backtest_min_return_pct": "5",
         "max_live_capital_idr": "25000000",
         "max_slippage_pct": "0.5",
+        "min_edge_probability": "0.95",
     }
     assert api.call("PUT", "/promotion-thresholds", body=body_initial).status_code == 403
     grant1 = api.grant("RAISE_LIMIT")
@@ -187,6 +188,7 @@ def test_promotion_thresholds_storage_loosening_and_api() -> None:
         "backtest_min_return_pct": "8",
         "max_live_capital_idr": "20000000",
         "max_slippage_pct": "0.3",
+        "min_edge_probability": "0.95",
     }
     r_tight = api.call("PUT", "/promotion-thresholds", body=body_tighter)
     assert r_tight.status_code == 200

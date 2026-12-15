@@ -32,6 +32,7 @@ from aidss_trader.db.models import (
     StrategyRow,
 )
 from aidss_trader.notify import Notifier
+from aidss_trader.promotion.edge import edge_evidence, trial_count
 
 MODES = ("PAPER", "APPROVAL", "AUTO")
 MIN_DURATION = timedelta(weeks=4)  # ADR-020: the one decided number
@@ -52,6 +53,7 @@ class Thresholds:
     backtest_min_return_pct: Decimal | None = None
     max_live_capital_idr: Decimal | None = None
     max_slippage_pct: Decimal | None = None
+    min_edge_probability: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,6 +94,30 @@ def _gate(name: str, measured: Any, threshold: Any, ok: Callable[[], bool]) -> G
     if measured is None:
         return Gate(name, None, str(threshold), False, "no evidence")
     return Gate(name, str(measured), str(threshold), bool(ok()))
+
+
+def _edge_gate(session: Session, returns: list[Decimal], threshold: Decimal | None) -> Gate:
+    """Is the paper result likely real after deflating for every strategy ever tried?
+
+    Fails closed: an unset threshold, too little data and any error all block promotion. The
+    reasons are the two strings the interface knows ("threshold unset (owner)", "no evidence")."""
+    name = "edge_evidence"
+    shown = None if threshold is None else str(threshold)
+    blocked = "threshold unset (owner)" if threshold is None else "no evidence"
+    try:
+        result = edge_evidence(returns, trial_count(session), threshold)
+    except Exception:  # noqa: BLE001 - an unavailable trial count or statistic must not unblock
+        return Gate(name, None, shown, False, blocked)
+    counts = f"{result.trades} trades, {result.trials} trials"
+    if result.probability is None:
+        return Gate(name, counts, shown, False, blocked)
+    measured = f"{result.probability:.4f} over {counts}"
+    if result.trades_needed is not None:
+        measured += f", about {result.trades_needed} more trades needed"
+    if threshold is None:
+        return Gate(name, measured, None, False, blocked)
+    passed = 0 < threshold < 1 and Decimal(str(result.probability)) >= threshold
+    return Gate(name, measured, shown, passed)
 
 
 class Promotion:
@@ -141,16 +167,17 @@ class Promotion:
         if to_mode == "APPROVAL":
             # This strategy's own paper sales: several strategies share the paper book (ADR-062),
             # so counting every PAPER sale would credit one strategy with another's trades.
-            from aidss_trader.runtime.ownership import OwnershipError, paper_ownership
+            from aidss_trader.runtime.ownership import paper_ownership, round_trip_returns
 
+            trades = 0
             try:
-                trades = sum(
-                    1
-                    for t in paper_ownership(self._s).trades
-                    if t.strategy_id == strategy_id and t.at >= since
-                )
-            except OwnershipError:
-                trades = 0  # an unattributable book is no evidence
+                sales = paper_ownership(self._s).trades
+                trades = sum(1 for t in sales if t.strategy_id == strategy_id and t.at >= since)
+                returns = round_trip_returns(sales, strategy_id, since)
+            except Exception:
+                # An unattributable or unreadable book supplies no edge evidence.
+                returns = []
+            edge = _edge_gate(self._s, returns, thresholds.min_edge_probability)
             # Read from the stored BACKTEST runs, never from a figure typed in: see
             # `backtest.evidence` (ADR-059). `supplied.backtest_return_pct` is ignored.
             evidence = backtest_evidence(self._s, strategy_id, row.version)
@@ -168,6 +195,7 @@ class Promotion:
                     thresholds.min_paper_trades,
                     lambda: trades >= thresholds.min_paper_trades,
                 ),
+                edge,
                 _gate(
                     "paper_drawdown",
                     supplied.paper_drawdown_pct,

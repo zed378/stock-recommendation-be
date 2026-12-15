@@ -113,12 +113,22 @@ describe("validators.ts — strategy parameters and paper simulation assumptions
       expect(thresholdProblem("return_pct", "-100")).toBe("trader.thresholds.invalid.return");
       expect(thresholdProblem("return_pct", "-15.5")).toBeNull();
       expect(thresholdProblem("return_pct", "12.5")).toBeNull();
+
+      expect(thresholdProblem("probability", "")).toBeNull();
+      expect(thresholdProblem("probability", "0.95")).toBeNull();
+      expect(thresholdProblem("probability", "0.0001")).toBeNull();
+      expect(thresholdProblem("probability", "0")).toBe("trader.thresholds.invalid.probability");
+      expect(thresholdProblem("probability", "1")).toBe("trader.thresholds.invalid.probability");
+      expect(thresholdProblem("probability", "95")).toBe("trader.thresholds.invalid.probability");
+      expect(thresholdProblem("probability", "1.5")).toBe("trader.thresholds.invalid.probability");
+      expect(thresholdProblem("probability", "-0.2")).toBe("trader.thresholds.invalid.probability");
     });
 
     it("detects loosening thresholds symmetrically with server thresholds_loosen", () => {
       const tradesField = THRESHOLD_FIELDS.find((f) => f.name === "min_paper_trades")!;
       const ddField = THRESHOLD_FIELDS.find((f) => f.name === "max_paper_drawdown_pct")!;
       const retField = THRESHOLD_FIELDS.find((f) => f.name === "backtest_min_return_pct")!;
+      const edgeField = THRESHOLD_FIELDS.find((f) => f.name === "min_edge_probability")!;
 
       expect(thresholdEffect(tradesField, null, "5")).toBe("looser");
       expect(thresholdEffect(tradesField, "10", null)).toBe("disables");
@@ -131,15 +141,25 @@ describe("validators.ts — strategy parameters and paper simulation assumptions
       expect(thresholdEffect(retField, "5", "-2")).toBe("looser");
       expect(thresholdEffect(retField, "-2", "5")).toBe("tighter");
 
+      expect(thresholdEffect(edgeField, "0.95", "0.9")).toBe("looser");
+      expect(thresholdEffect(edgeField, "0.95", "0.99")).toBe("tighter");
+      expect(thresholdEffect(edgeField, "", "0.95")).toBe("looser");
+      expect(thresholdEffect(edgeField, null, "0.95")).toBe("looser");
+      expect(thresholdEffect(edgeField, "0.95", "")).toBe("disables");
+      expect(thresholdEffect(edgeField, "0.95", null)).toBe("disables");
+
       const before = {
         min_paper_trades: "10",
         max_paper_drawdown_pct: "10",
         backtest_min_return_pct: "5",
+        min_edge_probability: "0.95",
         max_live_capital_idr: "20000000",
         max_slippage_pct: "0.5",
       };
       expect(thresholdsLoosen(before, { ...before, min_paper_trades: "12" })).toBe(false);
       expect(thresholdsLoosen(before, { ...before, min_paper_trades: "8" })).toBe(true);
+      expect(thresholdsLoosen(before, { ...before, min_edge_probability: "0.99" })).toBe(false);
+      expect(thresholdsLoosen(before, { ...before, min_edge_probability: "0.9" })).toBe(true);
     });
 
     it("counts CSV data rows excluding the header", () => {

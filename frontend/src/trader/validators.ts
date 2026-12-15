@@ -120,10 +120,11 @@ export type ThresholdName =
   | "min_paper_trades"
   | "max_paper_drawdown_pct"
   | "backtest_min_return_pct"
+  | "min_edge_probability"
   | "max_live_capital_idr"
   | "max_slippage_pct";
 
-export type ThresholdKind = "int" | "pct_pos" | "pct_ zero" | "return_pct" | "idr";
+export type ThresholdKind = "int" | "pct_pos" | "pct_ zero" | "return_pct" | "idr" | "probability";
 export type ThresholdEffect = "looser" | "tighter" | "disables";
 
 export interface ThresholdField {
@@ -158,6 +159,14 @@ export const THRESHOLD_FIELDS: ThresholdField[] = [
     unit: "trader.unit.pct",
     label: "trader.thresholds.field.backtest_min_return_pct.label",
     hint: "trader.thresholds.field.backtest_min_return_pct.hint",
+    looser: "lower",
+  },
+  {
+    name: "min_edge_probability",
+    kind: "probability",
+    unit: null,
+    label: "trader.thresholds.field.min_edge_probability.label",
+    hint: "trader.thresholds.field.min_edge_probability.hint",
     looser: "lower",
   },
   {
@@ -203,6 +212,10 @@ export function thresholdProblem(kind: ThresholdKind, raw: string): MessageKey |
       return null;
     case "idr":
       return DECIMAL.test(v) && compareDecimals(v, "0") > 0 ? null : "trader.paper.invalid.idr";
+    case "probability":
+      return DECIMAL.test(v) && compareDecimals(v, "0") > 0 && compareDecimals(v, "1") < 0
+        ? null
+        : "trader.thresholds.invalid.probability";
   }
 }
 

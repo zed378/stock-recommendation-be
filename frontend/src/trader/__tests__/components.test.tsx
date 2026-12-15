@@ -18,6 +18,7 @@ import { OriginBadge, PanelBody, TraderErrorNote } from "@/trader/components";
 import { TraderError, traderApi } from "@/trader/client";
 import { HaltButton, KillControls } from "@/trader/KillControls";
 import { StateBar } from "@/trader/StateBar";
+import { StrategyCard } from "@/trader/StrategyCard";
 
 afterEach(() => {
   cleanup();
@@ -567,6 +568,7 @@ describe("Trader UI key components and safety invariants", () => {
                 min_paper_trades: null,
                 max_paper_drawdown_pct: null,
                 backtest_min_return_pct: null,
+                min_edge_probability: null,
                 max_live_capital_idr: null,
                 max_slippage_pct: null,
               },
@@ -662,5 +664,74 @@ describe("Trader UI key components and safety invariants", () => {
     });
     expect(enContainer.querySelectorAll(".text-faint").length).toBe(0);
     unmountEn();
+  });
+
+  it("shows the edge_evidence gate label and statistical note only when the gate is present", async () => {
+    const meta = {
+      server_time: "2026-11-11T10:00:00Z",
+      trading_state: "HALTED",
+      origin: "PAPER",
+      request_id: "r-edge",
+    };
+    const strategy = {
+      strategy_id: "ema_adx",
+      version: "v-1",
+      mode: "PAPER" as const,
+      since: "2026-11-01T00:00:00Z",
+    };
+    const getSpy = vi.spyOn(traderApi, "GET").mockResolvedValueOnce({
+      data: {
+        data: {
+          strategy_id: "ema_adx",
+          mode: "PAPER",
+          next: "APPROVAL",
+          gates: [
+            {
+              name: "edge_evidence",
+              passed: false,
+              measured: "0.9731 over 40 trades, 15 trials, about 62 more trades needed",
+              threshold: "0.99",
+              reason: "0.9731 < 0.99",
+            },
+          ],
+        },
+        meta,
+      },
+      response: new Response(null, { status: 200 }),
+    } as never);
+
+    const { unmount } = renderWithProviders(<StrategyCard strategy={strategy} />, { locale: "en" });
+    await waitFor(() => {
+      expect(screen.getByText(locales.en["trader.gate.edge_evidence"])).toBeTruthy();
+      expect(screen.getByText(locales.en["trader.promotion.edgeNote"])).toBeTruthy();
+    });
+    unmount();
+
+    getSpy.mockResolvedValueOnce({
+      data: {
+        data: {
+          strategy_id: "ema_adx",
+          mode: "APPROVAL",
+          next: "AUTO",
+          gates: [
+            {
+              name: "capital",
+              passed: true,
+              measured: "10000",
+              threshold: "50000",
+              reason: "ok",
+            },
+          ],
+        },
+        meta,
+      },
+      response: new Response(null, { status: 200 }),
+    } as never);
+
+    renderWithProviders(<StrategyCard strategy={{ ...strategy, mode: "APPROVAL" }} />, { locale: "en" });
+    await waitFor(() => {
+      expect(screen.getByText(locales.en["trader.gate.capital"])).toBeTruthy();
+    });
+    expect(screen.queryByText(locales.en["trader.promotion.edgeNote"])).toBeNull();
   });
 });

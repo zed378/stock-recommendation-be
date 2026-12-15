@@ -212,6 +212,17 @@ def requests_for(profile: dict[str, Any]) -> dict[str, tuple[str, Any]]:
     }
 
 
+def keep_unmentioned_thresholds(
+    wanted: dict[str, tuple[str, Any]], state: dict[str, dict[str, Any]]
+) -> None:
+    """The thresholds route replaces every threshold at once, so a value the profile does not
+    mention (the owner's own number, set later) would be cleared by a write. Carry it over."""
+    body = wanted["promotion_thresholds"][1]
+    for key, value in state["promotion_thresholds"].items():
+        if key not in body and value is not None:
+            body[key] = value if isinstance(value, int) else str(value)
+
+
 def current_state(client: Client) -> dict[str, dict[str, Any]]:
     """What the Trader holds now, flattened to the same keys the profile uses."""
     out: dict[str, dict[str, Any]] = {}
@@ -287,7 +298,9 @@ def run(
         return 2
 
     wanted = requests_for(profile)
-    rows = differences(current_state(client), wanted)
+    state = current_state(client)
+    keep_unmentioned_thresholds(wanted, state)
+    rows = differences(state, wanted)
     equity = profile.get("basis", {}).get("equity_idr", "?")
     out(f"Profile: {equity} IDR, status {profile.get('status')!r}")
     show(rows, out)

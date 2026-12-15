@@ -22,7 +22,7 @@ rather than only a mention in a chat or a record.
 | **OQ-9** | **Risk numbers:** risk per trade percent; max daily loss; max drawdown; max consecutive losses; max open positions; per-pair and total exposure; max order value; price-deviation percent; freshness limit; cooldown; trading window; order rate limit | T4-01, T5-06 | `ADR-009`, `05/02`, `05/03` |
 | **OQ-10** | **RESOLVED 2026-11-14 (ADR-036).** There is no automatic `FLATTEN` | T4-06 | `ADR-010`, `05/08` |
 | **OQ-11** | **Reference strategy parameters:** `ema_fast`, `ema_slow`, `adx_period`, `adx_threshold`, `atr_period`, `atr_stop_multiple`, `cooldown_s`; and the held-out data policy | T3-02 | `ADR-019`, `05/01` |
-| **OQ-12** | **Promotion thresholds** for every gate (the "four weeks" is decided). No strategy leaves `PAPER` until set | T5-03 | `ADR-020`, `05/11` |
+| **OQ-12** | **Promotion thresholds** for every gate (the "four weeks" is decided). No strategy leaves `PAPER` until set. Gains `min_edge_probability` (ADR-070, 2026-12-15): the probability that a paper edge is real, strictly between 0 and 1 | T5-03 | `ADR-020`, `05/11` |
 | **OQ-13** | **DECIDED 2026-11-14 (ADR-032).** MVP without AI context; then option B (candle-in endpoint, T3-06) with the bridge record-only (T3-05). Both deferred to post-MVP | post-MVP | `06/13`, `08/01`, `08/07` |
 | **OQ-14** | **RESOLVED 2026-11-14 (ADR-028).** New pages in the existing front end; the Trader verifies tokens through `GET /auth/me`. *Left to verify:* that the response carries the role needed, and adding a `trader` role to the platform's `UserRole` | T1-01, T5-04 | `02/02`, `07/00`, `09/01` |
 | **OQ-15** | **RESOLVED 2026-11-14 (ADR-041).** Every 60 seconds | T4-07 | `ADR-022`, `05/10` |

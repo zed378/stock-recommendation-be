@@ -88,3 +88,4 @@ One line per record, newest first. Add new entries at the top.
 - [Signal decision builder for Indodax IDR (2026-11-20)](records/2026-11-20-signal-builder.md) — T3-07, visual rules, audited definitions, separate model worker, append-only reviews and PAPER entry gate; not deployed
 - [Audit chain forks and the append lock (2026-11-23)](records/2026-11-23-audit-append-race.md) — five forks from concurrent writers, advisory-lock fix, existing forks and anchor failures remain
 - [KORO / Math Atlas, spot part (2026-11-23)](records/2026-11-23-atlas-spot.md) — ADR-069, ATLAS 4h strategy, episode statistics, stock character indicators; slides 04 to 08 not built
+- [Edge-evidence promotion gate (2026-12-15)](records/2026-12-15-edge-evidence-gate.md) — ADR-070, Deflated Sharpe gate on PAPER to APPROVAL, built via opencode and agy then reviewed; not deployed

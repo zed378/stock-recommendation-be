@@ -135,7 +135,30 @@ def test_apply_writes_all_five_sections_and_the_trader_ends_up_holding_them(setu
     assert params["configured"] is True and params["mode"] == "PAPER"
     assert api.call("GET", "/paper-config", token="tok-admin").json()["data"]["configured"]
     thresholds = api.call("GET", "/promotion-thresholds", token="tok-admin").json()["data"]
+    # the file does not mention the edge-evidence number: it stays the owner's to set
+    assert thresholds["unset"] == ["min_edge_probability"]
+
+
+def test_a_threshold_the_file_does_not_mention_is_not_cleared_by_a_write(setup) -> None:
+    from decimal import Decimal
+
+    from aidss_trader.promotion import Thresholds
+    from aidss_trader.runtime.settings_store import set_promotion_thresholds
+
+    api, _, client = setup
+    with api.factory() as s:
+        set_promotion_thresholds(
+            s, Thresholds(min_edge_probability=Decimal("0.95")), by="owner"
+        )
+        s.commit()
+    code, text = run(client, profile(), apply=True)
+
+    assert code == 0, text
+    thresholds = api.call("GET", "/promotion-thresholds", token="tok-admin").json()["data"]
+    assert thresholds["thresholds"]["min_edge_probability"] == "0.95"
     assert thresholds["unset"] == []
+    code, text = run(client, profile(), apply=True)
+    assert code == 0 and "already holds every value" in text
 
 
 def test_a_loosening_write_carries_a_fresh_single_use_step_up_grant(setup) -> None:

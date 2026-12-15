@@ -391,6 +391,7 @@ export interface PromotionThresholdsBodyValues {
   min_paper_trades: number | null;
   max_paper_drawdown_pct: string | null;
   backtest_min_return_pct: string | null;
+  min_edge_probability: string | null;
   max_live_capital_idr: string | null;
   max_slippage_pct: string | null;
 }

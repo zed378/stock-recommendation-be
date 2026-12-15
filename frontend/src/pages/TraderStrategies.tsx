@@ -170,6 +170,7 @@ function ThresholdsForm({ data }: { data: PromotionThresholds }) {
       min_paper_trades: trades === null ? null : Number(trades),
       max_paper_drawdown_pct: raw("max_paper_drawdown_pct"),
       backtest_min_return_pct: raw("backtest_min_return_pct"),
+      min_edge_probability: raw("min_edge_probability"),
       max_live_capital_idr: raw("max_live_capital_idr"),
       max_slippage_pct: raw("max_slippage_pct"),
     };

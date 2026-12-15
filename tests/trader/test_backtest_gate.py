@@ -9,9 +9,16 @@ import pytest
 
 from aidss_trader.backtest import backtest_evidence
 from aidss_trader.promotion import Promotion, SuppliedEvidence, Thresholds
-from tests.trader.test_t5_operator_surface import Api, Clock, paper_sells, store_backtest
+from tests.trader.test_t5_operator_surface import (
+    WINNERS,
+    Api,
+    Clock,
+    paper_round_trips,
+    store_backtest,
+)
 
 THRESHOLDS = Thresholds(
+    min_edge_probability=D("0.5"),
     min_paper_trades=3,
     max_paper_drawdown_pct=D("20"),
     backtest_min_return_pct=D("0"),
@@ -37,7 +44,7 @@ def fresh(session, clock) -> Promotion:
     promo = Promotion(session, now=clock)
     promo.register("ema_adx", "v1")
     clock.advance(weeks=5)
-    paper_sells(session, 5, clock.t - timedelta(days=1))
+    paper_round_trips(session, WINNERS, clock.t - timedelta(days=1))
     return promo
 
 

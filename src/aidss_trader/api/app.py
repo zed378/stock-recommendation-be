@@ -305,6 +305,7 @@ class PromotionThresholdsBody(BaseModel):
     backtest_min_return_pct: str | None = None
     max_live_capital_idr: str | None = None
     max_slippage_pct: str | None = None
+    min_edge_probability: str | None = None
 
 
 T = TypeVar("T")
@@ -2976,6 +2977,7 @@ def create_app(ctx: ApiContext) -> FastAPI:
             ),
             max_live_capital_idr=_parse_dec("max_live_capital_idr", body.max_live_capital_idr),
             max_slippage_pct=_parse_dec("max_slippage_pct", body.max_slippage_pct),
+            min_edge_probability=_parse_dec("min_edge_probability", body.min_edge_probability),
         )
         if thresholds_loosen(old, new):
             step_up(s, who, "RAISE_LIMIT", x_step_up)
