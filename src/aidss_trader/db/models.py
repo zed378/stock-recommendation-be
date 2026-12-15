@@ -23,6 +23,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    TypeDecorator,
     UniqueConstraint,
     Uuid,
 )
@@ -488,6 +489,16 @@ class PaperEquitySnapshot(Base):
     equity_idr: Mapped[Decimal] = mapped_column(Money)
 
 
+class _BacktestWindow(TypeDecorator[str]):
+    """Pre-0014 runs covered all available data. Keep their SQL NULL intact."""
+
+    impl = String(12)
+    cache_ok = True
+
+    def process_result_value(self, value: str | None, dialect: Any) -> str:
+        return "all" if value is None else value
+
+
 class BacktestRunRow(Base):
     """A reproducible backtest result, labelled BACKTEST and stored as evidence for the
     PAPER -> APPROVAL promotion gate (`docs/05-MODULE-SPECIFICATIONS/06`, `11`)."""
@@ -500,6 +511,9 @@ class BacktestRunRow(Base):
     strategy_version: Mapped[str] = mapped_column(String(64), index=True)
     pair: Mapped[str] = mapped_column(String(24))
     timeframe: Mapped[str] = mapped_column(String(8), default="4H")
+    window: Mapped[str | None] = mapped_column(_BacktestWindow(), nullable=True)
+    period_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     candles_used: Mapped[int] = mapped_column(Integer)
     trades: Mapped[int] = mapped_column(Integer)
     wins: Mapped[int] = mapped_column(Integer)

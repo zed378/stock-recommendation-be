@@ -18,6 +18,10 @@ from typing import Any, Protocol
 
 from aidss_trader.connector.types import Candle
 
+# Candles the runtime keeps per pair. A strategy that needs more history than this could never
+# evaluate, so the parameter API refuses it instead of letting it sit silently inert.
+MAX_HISTORY_BARS = 300
+
 
 class SignalKind(StrEnum):
     ENTRY = "ENTRY"
