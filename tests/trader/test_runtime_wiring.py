@@ -604,6 +604,7 @@ def api_for(w: World):
         submit_approved=w.runtime.submit_approved,
         thresholds=lambda: Thresholds(),
         freshness=w.runtime.freshness,
+        resolved_all_pairs=lambda: w.runtime._all_pairs,  # as assembly.build_api wires it
     )
     from fastapi.testclient import TestClient
 

@@ -172,6 +172,7 @@ class ApiContext:
     exchange_client_for: Callable[[str, str], ExchangeClient | None] = lambda k, s: None
     stored_exchange_client: Callable[[], ExchangeClient | None] = lambda: None
     telegram_send: Callable[[str, str, str], None] | None = None
+    resolved_all_pairs: Callable[[], tuple[str, ...]] = lambda: ()
 
 
 class ApiError(Exception):
@@ -1942,7 +1943,10 @@ def create_app(ctx: ApiContext) -> FastAPI:
 
     @app.get(f"{r}/signal-builder/work", response_model=Envelope[list[dict[str, Any]]])
     def builder_work(_: Principal = Depends(need_builder_worker()), s: Session = Depends(db)):
-        return envelope(pending_work(s, datetime.now(UTC)), origin="PAPER")
+        return envelope(
+            pending_work(s, datetime.now(UTC), all_pairs=ctx.resolved_all_pairs()),
+            origin="PAPER",
+        )
 
     @app.get(f"{r}/signal-builder/reviews", response_model=Envelope[list[dict[str, Any]]])
     def builder_reviews(_: Principal = Depends(need(perm.VIEW)), s: Session = Depends(db)):
@@ -1963,7 +1967,9 @@ def create_app(ctx: ApiContext) -> FastAPI:
                     "reason": row.reason,
                     "evidence": row.evidence,
                     "origin": "SHADOW",
-                    "current": review_is_current(s, row, datetime.now(UTC)),
+                    "current": review_is_current(
+                        s, row, datetime.now(UTC), all_pairs=ctx.resolved_all_pairs()
+                    ),
                 }
                 for row in rows
             ],
@@ -1983,7 +1989,9 @@ def create_app(ctx: ApiContext) -> FastAPI:
                 raise ApiError(409, "CONFLICT", "review_immutable", "a review cannot be replaced")
             return envelope({"id": str(existing.id), "outcome": existing.outcome}, origin="PAPER")
         now = datetime.now(UTC)
-        work = build_work(s, body.strategy_id, body.pair, now)
+        work = build_work(
+            s, body.strategy_id, body.pair, now, all_pairs=ctx.resolved_all_pairs()
+        )
         if work is None or work["identity"] != body.identity:
             raise ApiError(
                 409, "CONFLICT", "review_work_changed", "review input is no longer current"

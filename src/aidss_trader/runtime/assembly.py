@@ -158,6 +158,7 @@ def build_api(
             exchange_client_for=lambda k, sec: build_candidate_client(settings, k, sec),
             stored_exchange_client=lambda: client,
             telegram_send=lambda token, chat, text: TelegramChannel(token, chat).send(text),
+            resolved_all_pairs=lambda: runtime._all_pairs,
         )
     )
 

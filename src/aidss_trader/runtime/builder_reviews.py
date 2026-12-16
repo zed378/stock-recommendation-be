@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any, Literal
@@ -14,6 +15,7 @@ from sqlalchemy.orm import Session
 from aidss_trader.connector.types import Candle as RuleCandle
 from aidss_trader.db.models import BuilderReview, Candle
 from aidss_trader.runtime.settings_store import (
+    Allowlist,
     enabled_strategy_ids,
     get_allowlist,
     get_strategy_def,
@@ -22,6 +24,9 @@ from aidss_trader.runtime.settings_store import (
 from aidss_trader.strategy.declarative import DeclarativeStrategy, candle_fingerprint
 from aidss_trader.strategy.kinds import ParameterError, build_strategy
 from aidss_trader.strategy.rules import StrictModel, evaluate_group
+
+# Owner chose 10 on 2026-12-16: cap ALL-selected pairs reviewed per scan.
+MAX_REVIEW_PAIRS = 10
 
 
 class KronosContext(StrictModel):
@@ -87,7 +92,24 @@ def review_identity(
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def build_work(s: Session, sid: str, pair: str, now: datetime) -> dict[str, Any] | None:
+def _reviewable_pairs(allow: Allowlist, all_pairs: Sequence[str] | None) -> tuple[str, ...]:
+    """Named pairs first (always included), then up to MAX_REVIEW_PAIRS ALL pairs in order."""
+    named = tuple(allow.pairs)
+    if not allow.all_active or not all_pairs:
+        return named
+    named_set = set(named)
+    extra = [p for p in all_pairs if p not in named_set][:MAX_REVIEW_PAIRS]
+    return (*named, *extra)
+
+
+def build_work(
+    s: Session,
+    sid: str,
+    pair: str,
+    now: datetime,
+    *,
+    all_pairs: Sequence[str] = (),
+) -> dict[str, Any] | None:
     d = get_strategy_def(s, sid)
     allow = get_allowlist(s)
     if (
@@ -95,7 +117,7 @@ def build_work(s: Session, sid: str, pair: str, now: datetime) -> dict[str, Any]
         or d.kind != "signal_builder"
         or sid not in enabled_strategy_ids(s)
         or allow is None
-        or pair not in allow.pairs
+        or pair not in _reviewable_pairs(allow, all_pairs)
         or not pair.endswith("IDR")
     ):
         return None
@@ -160,16 +182,19 @@ def build_work(s: Session, sid: str, pair: str, now: datetime) -> dict[str, Any]
     }
 
 
-def pending_work(s: Session, now: datetime) -> list[dict[str, Any]]:
+def pending_work(
+    s: Session, now: datetime, *, all_pairs: Sequence[str] = ()
+) -> list[dict[str, Any]]:
     allow = get_allowlist(s)
     if allow is None:
         return []
+    pairs = _reviewable_pairs(allow, all_pairs)
     jobs = []
     for definition in list_strategy_defs(s):
         if definition.kind != "signal_builder":
             continue
-        for pair in allow.pairs:
-            work = build_work(s, definition.id, pair, now)
+        for pair in pairs:
+            work = build_work(s, definition.id, pair, now, all_pairs=all_pairs)
             if (
                 work
                 and s.scalar(
@@ -181,8 +206,10 @@ def pending_work(s: Session, now: datetime) -> list[dict[str, Any]]:
     return jobs
 
 
-def review_is_current(s: Session, row: BuilderReview, now: datetime) -> bool:
-    work = build_work(s, row.strategy_id, row.pair, now)
+def review_is_current(
+    s: Session, row: BuilderReview, now: datetime, *, all_pairs: Sequence[str] = ()
+) -> bool:
+    work = build_work(s, row.strategy_id, row.pair, now, all_pairs=all_pairs)
     if work is None or work["identity"] != row.identity:
         return False
     age = (now - aware(row.generated_at)).total_seconds()
@@ -197,6 +224,8 @@ def entry_review(
     timeframe: str,
     candles: list[RuleCandle],
     now: datetime,
+    *,
+    all_pairs: Sequence[str] = (),
 ) -> tuple[str | None, str | None]:
     if timeframe != strategy.definition.timeframe or not pair.endswith("IDR"):
         return "builder_market_mismatch", None
@@ -215,7 +244,7 @@ def entry_review(
         window[-1].open_time,
         candle_fingerprint(window),
     )
-    work = build_work(s, sid, pair, now)
+    work = build_work(s, sid, pair, now, all_pairs=all_pairs)
     if work is None or work["identity"] != identity:
         return "builder_input_not_current", None
     row = s.scalar(select(BuilderReview).where(BuilderReview.identity == identity))

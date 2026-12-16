@@ -1137,7 +1137,14 @@ class Runtime:
                 from aidss_trader.runtime.builder_reviews import entry_review
 
                 refusal, review_id = entry_review(
-                    s, strategy, strategy_id or REFERENCE, pair, self._tf, candles, self._now()
+                    s,
+                    strategy,
+                    strategy_id or REFERENCE,
+                    pair,
+                    self._tf,
+                    candles,
+                    self._now(),
+                    all_pairs=self._all_pairs,
                 )
                 if refusal is not None:
                     report.skipped.append(f"{pair}: {strategy_id}: {refusal}")
