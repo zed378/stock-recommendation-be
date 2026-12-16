@@ -97,9 +97,18 @@ blocked until all analysis numbers are owner-approved, written into this documen
   and counted (the conservative quarantine). Nothing is adjusted.
 - Benchmark: the equal-weight proxy only, never called IHSG. A real index series was not requested for now.
 
-Still open, and not owner numbers: the host questions (why the stored scan stopped, what certifies a complete summary
-session, the replay chunk size and the forward schedule). The analysis plan freezes at the start of P2, once the exact
-dates and the source snapshot are written down.
+Owner decisions of 2026-12-16 (D3 questions):
+- Complete summary session: the row count is at least 90% of the median row count of the previous 20 stored sessions
+  (the 90% is an owner-changeable number). A shorter session is held back and recorded as incomplete, never used.
+- Replay chunk size: 100 issuers per chunk.
+- Forward job: runs on weekdays after a session that passed the completeness check is stored; disabled by default until
+  the owner activates it.
+- D3 scope: P2 first (additive tables, replay job disabled by default, audit), no UI. P3 forward and P4 screen are
+  later, separate releases.
+- The stored scan stopped because nothing ever queued `market.scan`; fixed in `f63cf6f` (the import now chains it from
+  the newest session). Forward tracking does not depend on the scan (see P3).
+
+The analysis plan freezes at the start of P2, once the exact dates and the source snapshot are written down.
 
 | Number | Owner-set? | Open question |
 |---|---|---|
