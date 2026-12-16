@@ -13,7 +13,7 @@ import type {
   StrategyPaper,
 } from "@/trader/types";
 import type { PairGroup } from "@/trader/pairGroups";
-import { holdoutApi, type BacktestWindow, type HoldoutInfo } from "@/trader/holdout";
+import type { BacktestWindow, HoldoutInfo } from "@/trader/holdout";
 
 /**
  * What the API requires the confirmation field to say, word for word.
@@ -556,7 +556,7 @@ export function useStartBacktests() {
       const out = await unwrap<BacktestJob>(
         traderApi.POST("/trader/v1/backtests", {
           params: { header: { "Idempotency-Key": idempotencyKey() } },
-          body: { strategy_ids: strategyIds, ...(window ? { window } : {}) },
+          body: { strategy_ids: strategyIds, window: window ?? null },
         }),
       );
       return out.data;
@@ -571,7 +571,7 @@ export function useSaveHoldout() {
   return useMutation<HoldoutInfo, TraderError, { holdoutStart: string | null; stepUp?: string }>({
     mutationFn: async ({ holdoutStart, stepUp }) => {
       const out = await unwrap<HoldoutInfo>(
-        holdoutApi.PUT("/trader/v1/backtest-holdout", {
+        traderApi.PUT("/trader/v1/backtest-holdout", {
           params: {
             header: {
               "Idempotency-Key": idempotencyKey(),

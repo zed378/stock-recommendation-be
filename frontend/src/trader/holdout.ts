@@ -1,3 +1,4 @@
+import type { components } from "@/api/trader-schema";
 import type { MessageKey } from "@/i18n/context";
 import { traderApi } from "@/trader/client";
 import { useTraderQuery } from "@/trader/hooks";
@@ -10,31 +11,7 @@ import { useTraderQuery } from "@/trader/hooks";
 
 export type BacktestWindow = "all" | "development" | "holdout";
 
-export interface HoldoutInfo {
-  holdout_start: string | null;
-  history_start: string | null;
-  history_end: string | null;
-  /** Start of the most recent 25 percent of the common history; computed, never stored. */
-  suggested_start: string | null;
-  strategies_tested: number;
-  runs: number;
-}
-
-type Call = Promise<{ data?: unknown; error?: unknown; response: Response }>;
-
-interface HoldoutClient {
-  GET(path: "/trader/v1/backtest-holdout"): Call;
-  PUT(
-    path: "/trader/v1/backtest-holdout",
-    init: { params: { header: Record<string, string> }; body: { holdout_start: string | null } },
-  ): Call;
-}
-
-/**
- * The two holdout routes are typed here by hand until the generated schema carries them
- * (`python -m aidss_trader.api.openapi`, then `openapi-typescript`); this is the only cast.
- */
-export const holdoutApi = traderApi as unknown as HoldoutClient;
+export type HoldoutInfo = components["schemas"]["BacktestHoldoutData"];
 
 const ISO = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$/;
 
@@ -78,7 +55,7 @@ export function holdoutLoosens(current: string | null, next: string): boolean {
 
 /** The holdout query, shared so the window selector knows whether a holdout exists. */
 export function useHoldout() {
-  return useTraderQuery<HoldoutInfo>(["holdout"], () => holdoutApi.GET("/trader/v1/backtest-holdout"), {
+  return useTraderQuery<HoldoutInfo>(["holdout"], () => traderApi.GET("/trader/v1/backtest-holdout"), {
     interval: false,
   });
 }

@@ -39,6 +39,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trader/v1/backtest-holdout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Backtest Holdout */
+        get: operations["get_backtest_holdout_trader_v1_backtest_holdout_get"];
+        /** Put Backtest Holdout */
+        put: operations["put_backtest_holdout_trader_v1_backtest_holdout_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/trader/v1/backtests": {
         parameters: {
             query?: never;
@@ -940,6 +958,32 @@ export interface components {
             /** Subject Type */
             subject_type: string | null;
         };
+        /** BacktestByWindowModel */
+        BacktestByWindowModel: {
+            all?: components["schemas"]["BacktestSummaryModel"] | null;
+            development?: components["schemas"]["BacktestSummaryModel"] | null;
+            holdout?: components["schemas"]["BacktestSummaryModel"] | null;
+        };
+        /** BacktestHoldoutBody */
+        BacktestHoldoutBody: {
+            /** Holdout Start */
+            holdout_start?: string | null;
+        };
+        /** BacktestHoldoutData */
+        BacktestHoldoutData: {
+            /** History End */
+            history_end: string | null;
+            /** History Start */
+            history_start: string | null;
+            /** Holdout Start */
+            holdout_start: string | null;
+            /** Runs */
+            runs: number;
+            /** Strategies Tested */
+            strategies_tested: number;
+            /** Suggested Start */
+            suggested_start: string | null;
+        };
         /** BacktestJobData */
         BacktestJobData: {
             /** Current */
@@ -985,8 +1029,6 @@ export interface components {
             period_end?: string | null;
             /** Period Start */
             period_start?: string | null;
-            /** Window */
-            window?: string | null;
             /** Ran At */
             ran_at: string;
             /** Ran By */
@@ -997,6 +1039,8 @@ export interface components {
             total_return_pct: string;
             /** Trades */
             trades: number;
+            /** Window */
+            window?: string | null;
             /** Wins */
             wins: number;
         };
@@ -1046,8 +1090,11 @@ export interface components {
         BacktestStartBody: {
             /** Strategy Ids */
             strategy_ids?: string[] | null;
-            /** Window */
-            window?: "development" | "holdout" | "all" | null;
+            /**
+             * Window
+             * @default all
+             */
+            window: ("development" | "holdout" | "all") | null;
         };
         /** BacktestSummaryModel */
         BacktestSummaryModel: {
@@ -1184,6 +1231,11 @@ export interface components {
         /** Envelope[ApproveData] */
         Envelope_ApproveData_: {
             data: components["schemas"]["ApproveData"];
+            meta: components["schemas"]["MetaModel"];
+        };
+        /** Envelope[BacktestHoldoutData] */
+        Envelope_BacktestHoldoutData_: {
+            data: components["schemas"]["BacktestHoldoutData"];
             meta: components["schemas"]["MetaModel"];
         };
         /** Envelope[BacktestJobData] */
@@ -2299,12 +2351,7 @@ export interface components {
         };
         /** StrategyBacktestData */
         StrategyBacktestData: {
-            /** By Window */
-            by_window?: {
-                development?: components["schemas"]["BacktestSummaryModel"] | null;
-                holdout?: components["schemas"]["BacktestSummaryModel"] | null;
-                all?: components["schemas"]["BacktestSummaryModel"] | null;
-            } | null;
+            by_window?: components["schemas"]["BacktestByWindowModel"] | null;
             /** Pairs */
             pairs: components["schemas"]["BacktestPairModel"][];
             /** Strategy Id */
@@ -2549,6 +2596,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_list_AuditItem__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_backtest_holdout_trader_v1_backtest_holdout_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_BacktestHoldoutData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_backtest_holdout_trader_v1_backtest_holdout_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-step-up"?: string | null;
+                authorization?: string | null;
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BacktestHoldoutBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_BacktestHoldoutData_"];
                 };
             };
             /** @description Validation Error */
