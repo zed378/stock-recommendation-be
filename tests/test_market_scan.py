@@ -511,3 +511,49 @@ def test_a_ceiling_is_only_reduced_by_what_is_actually_missing(session) -> None:
 
     assert pick.unmet or pick.score < pick.out_of or not pick.unevaluable
     assert pick.score <= pick.out_of
+
+
+# --- the scan follows the newest imported session ------------------------------
+
+
+def _import_with(monkeypatch, session, rows, on_date):
+    from aidss.jobs import handlers
+    from aidss.plugins.adapters import market_idx
+
+    class Fake:
+        @classmethod
+        def from_settings(cls, _settings):
+            return cls()
+
+        def daily_trading_summary(self, _on_date):
+            return rows
+
+    monkeypatch.setattr(market_idx, "IDXMarketDataProvider", Fake)
+    return handlers.sync_trading_summary(session, {"date": on_date.isoformat()})
+
+
+def _scan_jobs(session) -> list[str]:
+    from aidss.db.models.system import JobQueueEntry
+
+    query = select(JobQueueEntry.dedup_key).where(JobQueueEntry.job_type == "market.scan")
+    return list(session.scalars(query))
+
+
+def test_importing_the_newest_session_queues_one_scan(session, monkeypatch) -> None:
+    day = date(2026, 12, 14)
+    rows = [summary_row("BBCA", day, 9000.0)]
+    first = _import_with(monkeypatch, session, rows, day)
+    again = _import_with(monkeypatch, session, rows, day)
+
+    assert first["scan_queued"] is True
+    assert again["scan_queued"] is False
+    assert _scan_jobs(session) == ["market-scan:session:2026-12-14"]
+
+
+def test_a_backfilled_past_session_does_not_queue_a_scan(session, monkeypatch) -> None:
+    newest, older = date(2026, 12, 14), date(2026, 12, 10)
+    _import_with(monkeypatch, session, [summary_row("BBCA", newest, 9000.0)], newest)
+    result = _import_with(monkeypatch, session, [summary_row("BBCA", older, 8900.0)], older)
+
+    assert "scan_queued" not in result
+    assert _scan_jobs(session) == ["market-scan:session:2026-12-14"]

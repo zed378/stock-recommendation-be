@@ -328,7 +328,22 @@ def sync_trading_summary(session: Session, payload: dict[str, Any]) -> dict[str,
         return {"session_date": on_date.isoformat(), "added": 0, "updated": 0, "closed": True}
 
     report = sync_summaries(session, rows)
-    return {**report.as_payload(), "closed": False}
+    payload_out: dict[str, Any] = {**report.as_payload(), "closed": False}
+
+    # Chain the scan only from the newest stored session. A backfill queues one
+    # import per past date, and the scan always reads the latest data, so
+    # chaining from each would run the whole market scan hundreds of times on
+    # an identical result. Keyed by date so a retried import queues one scan.
+    newest = session.scalar(select(func.max(DailyTradingSummary.session_date)))
+    if newest is not None and on_date >= newest:
+        queued = queue.enqueue(
+            session,
+            "market.scan",
+            {},
+            dedup_key=f"market-scan:session:{on_date.isoformat()}",
+        )
+        payload_out["scan_queued"] = queued.created
+    return payload_out
 
 
 
