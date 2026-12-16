@@ -45,6 +45,54 @@ class PickOutcome:
     excess_return_pct: Decimal | None
 
 
+@dataclass(frozen=True, slots=True)
+class OutcomeTally:
+    picks: int
+    not_entered: dict[str, int]
+    resolved: int
+    unresolved: dict[str, int]
+    unresolved_share: Decimal | None
+    mean_net_return_pct: Decimal | None
+    mean_excess_return_pct: Decimal | None
+    win_share: Decimal | None
+
+
+def summarize_outcomes(outcomes: Sequence[PickOutcome]) -> OutcomeTally:
+    not_entered: dict[str, int] = {}
+    unresolved: dict[str, int] = {}
+    net_returns: list[Decimal] = []
+    excess_returns: list[Decimal] = []
+    for outcome in outcomes:
+        if not outcome.entered:
+            not_entered[outcome.reason] = not_entered.get(outcome.reason, 0) + 1
+        elif outcome.net_return_pct is None:
+            unresolved[outcome.reason] = unresolved.get(outcome.reason, 0) + 1
+        else:
+            net_returns.append(outcome.net_return_pct)
+            if outcome.excess_return_pct is not None:
+                excess_returns.append(outcome.excess_return_pct)
+
+    resolved = len(net_returns)
+    unresolved_total = sum(unresolved.values())
+    entered_total = resolved + unresolved_total
+    return OutcomeTally(
+        picks=len(outcomes),
+        not_entered=not_entered,
+        resolved=resolved,
+        unresolved=unresolved,
+        unresolved_share=(
+            Decimal(unresolved_total) / Decimal(entered_total) if entered_total else None
+        ),
+        mean_net_return_pct=equal_weight_benchmark(net_returns),
+        mean_excess_return_pct=equal_weight_benchmark(excess_returns),
+        win_share=(
+            Decimal(sum(value > ZERO for value in net_returns)) / Decimal(resolved)
+            if resolved
+            else None
+        ),
+    )
+
+
 def equal_weight_benchmark(returns_pct: Sequence[Decimal]) -> Decimal | None:
     """Mean of issuer returns over the same window, or None when empty."""
     if not returns_pct:
@@ -143,9 +191,9 @@ def forward_outcome(
     if exit_bar.volume <= ZERO:
         return PickOutcome(
             horizon_sessions=horizon_sessions,
-            entered=False,
-            reason="no_volume",
-            entry_price=None,
+            entered=True,
+            reason="exit_suspended",
+            entry_price=entry_price,
             exit_price=None,
             net_return_pct=None,
             benchmark_return_pct=benchmark_return_pct,

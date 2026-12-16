@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from decimal import Decimal
 
+from aidss.picks import outcomes as outcomes_module
 from aidss.picks.outcomes import (
     IdxCosts,
     PickOutcome,
@@ -115,7 +116,7 @@ def test_locked_at_ara_blocks_entry() -> None:
     assert out.net_return_pct is None
 
 
-def test_zero_volume_entry_or_exit_blocks_outcome() -> None:
+def test_zero_volume_entry_blocks_entry_and_exit_stays_unresolved() -> None:
     costs = IdxCosts(buy_fee_pct=D("0"), sell_fee_pct=D("0"))
     zero_entry = [
         _bar(0, open_="1000", high="1010", low="990", close="1000"),
@@ -124,17 +125,24 @@ def test_zero_volume_entry_or_exit_blocks_outcome() -> None:
     out1 = forward_outcome(zero_entry, 0, 1, costs, None)
     assert out1.entered is False
     assert out1.reason == "no_volume"
+    assert out1.entry_price is None
+    assert out1.exit_price is None
     assert out1.net_return_pct is None
+    assert out1.excess_return_pct is None
 
     zero_exit = [
         _bar(0, open_="1000", high="1010", low="990", close="1000"),
         _bar(1, open_="1010", high="1020", low="1000", close="1015", volume="5000"),
         _bar(2, open_="1015", high="1015", low="1015", close="1015", volume="0"),
     ]
-    out2 = forward_outcome(zero_exit, 0, 2, costs, None)
-    assert out2.entered is False
-    assert out2.reason == "no_volume"
+    out2 = forward_outcome(zero_exit, 0, 2, costs, D("2.5"))
+    assert out2.entered is True
+    assert out2.reason == "exit_suspended"
+    assert out2.entry_price == D("1010")
+    assert out2.exit_price is None
     assert out2.net_return_pct is None
+    assert out2.excess_return_pct is None
+    assert out2.benchmark_return_pct == D("2.5")
 
 
 def test_no_lookahead_past_exit_horizon_and_equal_weight_benchmark() -> None:
@@ -154,3 +162,103 @@ def test_no_lookahead_past_exit_horizon_and_equal_weight_benchmark() -> None:
 
     assert equal_weight_benchmark([]) is None
     assert equal_weight_benchmark([D("1.0"), D("3.0"), D("-1.0")]) == D("1.0")
+
+
+def test_summarize_outcomes_counts_and_exact_decimal_statistics() -> None:
+    outcomes = [
+        PickOutcome(7, False, "no_volume", None, None, None, None, None),
+        PickOutcome(7, False, "no_volume", None, None, None, None, None),
+        PickOutcome(7, False, "locked_at_ara", None, None, None, None, None),
+        PickOutcome(7, True, "ok", D("100"), D("110"), D("10"), D("2"), D("8")),
+        PickOutcome(7, True, "ok", D("100"), D("96"), D("-4"), D("2"), D("-6")),
+        PickOutcome(7, True, "ok", D("100"), D("100"), D("0"), None, None),
+        PickOutcome(7, True, "ok", D("100"), D("102"), D("2"), None, None),
+        PickOutcome(7, True, "awaiting_exit", D("100"), None, None, None, None),
+        PickOutcome(7, True, "exit_suspended", D("100"), None, None, D("2"), None),
+        PickOutcome(7, True, "exit_suspended", D("100"), None, None, None, None),
+        PickOutcome(7, True, "exit_suspended", D("100"), None, None, None, None),
+    ]
+
+    assert outcomes_module.summarize_outcomes(outcomes) == outcomes_module.OutcomeTally(
+        picks=11,
+        not_entered={"no_volume": 2, "locked_at_ara": 1},
+        resolved=4,
+        unresolved={"awaiting_exit": 1, "exit_suspended": 3},
+        unresolved_share=D("0.5"),
+        mean_net_return_pct=D("2"),
+        mean_excess_return_pct=D("1"),
+        win_share=D("0.5"),
+    )
+
+
+def test_summarize_outcomes_empty() -> None:
+    assert outcomes_module.summarize_outcomes([]) == outcomes_module.OutcomeTally(
+        picks=0,
+        not_entered={},
+        resolved=0,
+        unresolved={},
+        unresolved_share=None,
+        mean_net_return_pct=None,
+        mean_excess_return_pct=None,
+        win_share=None,
+    )
+
+
+def test_summarize_outcomes_nothing_resolved() -> None:
+    outcomes = [
+        PickOutcome(7, False, "awaiting_entry", None, None, None, None, None),
+        PickOutcome(7, True, "awaiting_exit", D("100"), None, None, None, None),
+        PickOutcome(7, True, "exit_suspended", D("100"), None, None, None, None),
+    ]
+    assert outcomes_module.summarize_outcomes(outcomes) == outcomes_module.OutcomeTally(
+        picks=3,
+        not_entered={"awaiting_entry": 1},
+        resolved=0,
+        unresolved={"awaiting_exit": 1, "exit_suspended": 1},
+        unresolved_share=D("1"),
+        mean_net_return_pct=None,
+        mean_excess_return_pct=None,
+        win_share=None,
+    )
+
+
+def test_summarize_outcomes_nothing_entered() -> None:
+    outcomes = [PickOutcome(7, False, "no_volume", None, None, None, None, None)]
+    assert outcomes_module.summarize_outcomes(outcomes) == outcomes_module.OutcomeTally(
+        picks=1,
+        not_entered={"no_volume": 1},
+        resolved=0,
+        unresolved={},
+        unresolved_share=None,
+        mean_net_return_pct=None,
+        mean_excess_return_pct=None,
+        win_share=None,
+    )
+
+
+def test_summarize_outcomes_means_ignore_absurd_unresolved_row() -> None:
+    outcomes = [PickOutcome(7, True, "ok", D("100"), D("110"), D("10"), None, None)]
+    before = outcomes_module.summarize_outcomes(outcomes)
+    outcomes.append(
+        PickOutcome(
+            7,
+            True,
+            "exit_suspended",
+            D("999999999"),
+            None,
+            None,
+            D("-999999999"),
+            D("999999999"),
+        )
+    )
+    after = outcomes_module.summarize_outcomes(outcomes)
+
+    assert after.picks == before.picks + 1
+    assert after.unresolved == {"exit_suspended": 1}
+    assert before.unresolved_share == D("0")
+    assert after.unresolved_share == D("0.5")
+    assert after.not_entered == before.not_entered == {}
+    assert after.resolved == before.resolved == 1
+    assert after.mean_net_return_pct == before.mean_net_return_pct == D("10")
+    assert after.mean_excess_return_pct == before.mean_excess_return_pct is None
+    assert after.win_share == before.win_share == D("1")
