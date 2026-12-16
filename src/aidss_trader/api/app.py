@@ -64,6 +64,7 @@ from aidss_trader.db.models import (
     StrategyRow,
     TradingEvent,
 )
+from aidss_trader.db.models import Candle as CandleRow
 from aidss_trader.export import export_audit, export_ledger
 from aidss_trader.intents import Intent, intent_from_row
 from aidss_trader.killswitch import KillSwitch, KillSwitchRefused
@@ -105,14 +106,17 @@ from aidss_trader.runtime.settings_store import (
     duplicate_strategy_def,
     enabled_strategy_ids,
     get_allowlist,
+    get_holdout_start,
     get_pair_groups,
     get_paper_settings,
     get_promotion_thresholds,
     get_strategy_def,
     get_strategy_params,
+    holdout_loosens,
     list_strategy_defs,
     paper_flatters,
     set_allowlist,
+    set_holdout_start,
     set_pair_groups,
     set_paper_settings,
     set_promotion_thresholds,
@@ -534,8 +538,25 @@ class StrategyDefUpdateBody(BaseModel):
     params: dict[str, str]
 
 
+BacktestWindowLiteral = Literal["development", "holdout", "all"]
+
+
 class BacktestStartBody(BaseModel):
     strategy_ids: list[str] | None = None  # None: every defined strategy
+    window: BacktestWindowLiteral | None = "all"
+
+
+class BacktestHoldoutBody(BaseModel):
+    holdout_start: str | None = None
+
+
+class BacktestHoldoutData(BaseModel):
+    holdout_start: str | None
+    history_start: str | None
+    history_end: str | None
+    suggested_start: str | None
+    strategies_tested: int
+    runs: int
 
 
 class KindFieldModel(BaseModel):
@@ -561,6 +582,9 @@ class BacktestPairModel(BaseModel):
     start_equity_idr: str
     ran_at: str
     ran_by: str
+    window: str | None = None
+    period_start: str | None = None
+    period_end: str | None = None
 
 
 class StrategyDefModel(BaseModel):
@@ -617,11 +641,18 @@ class BacktestSummaryModel(BaseModel):
     complete: bool
 
 
+class BacktestByWindowModel(BaseModel):
+    development: BacktestSummaryModel | None = None
+    holdout: BacktestSummaryModel | None = None
+    all: BacktestSummaryModel | None = None
+
+
 class StrategyBacktestData(BaseModel):
     strategy_id: str
     version: str | None
     pairs: list[BacktestPairModel]
     summary: BacktestSummaryModel | None = None
+    by_window: BacktestByWindowModel | None = None
 
 
 class BacktestJobSummaryModel(BaseModel):
@@ -2005,6 +2036,100 @@ def create_app(ctx: ApiContext) -> FastAPI:
             seen.setdefault(row.pair, row)
         return sorted(seen.values(), key=lambda x: x.pair)
 
+    def _latest_rows_by_window(
+        s: Session, strategy_id: str, version: str
+    ) -> dict[str, list[BacktestRunRow]]:
+        rows = s.scalars(
+            select(BacktestRunRow)
+            .where(
+                BacktestRunRow.strategy_id == strategy_id,
+                BacktestRunRow.strategy_version == version,
+            )
+            .order_by(BacktestRunRow.ran_at.desc())
+        ).all()
+        buckets: dict[str, dict[str, BacktestRunRow]] = {
+            "development": {},
+            "holdout": {},
+            "all": {},
+        }
+        for row in rows:
+            w = row.window or "all"
+            if w in buckets:
+                buckets[w].setdefault(row.pair, row)
+        return {w: sorted(pairs.values(), key=lambda x: x.pair) for w, pairs in buckets.items()}
+
+    def _utc_dt(value: datetime | str) -> datetime:
+        dt = datetime.fromisoformat(value) if isinstance(value, str) else value
+        return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
+
+    def _common_history_span(s: Session) -> tuple[datetime | None, datetime | None]:
+        pairs = get_allowlist(s).pairs
+        if not pairs:
+            return None, None
+        rows = s.execute(
+            select(
+                CandleRow.pair,
+                func.min(CandleRow.open_time),
+                func.max(CandleRow.open_time),
+            )
+            .where(CandleRow.pair.in_(pairs), CandleRow.timeframe == "4H")
+            .group_by(CandleRow.pair)
+        ).all()
+        if not rows:
+            return None, None
+        starts = [_utc_dt(mn) for _, mn, _ in rows if mn is not None]
+        ends = [_utc_dt(mx) for _, _, mx in rows if mx is not None]
+        if not starts or not ends:
+            return None, None
+        history_start, history_end = max(starts), min(ends)
+        if history_start > history_end:
+            return None, None
+        return history_start, history_end
+
+    def _suggested_holdout(
+        history_start: datetime | None, history_end: datetime | None
+    ) -> datetime | None:
+        if history_start is None or history_end is None:
+            return None
+        step_s = 4 * 3600
+        start_s = int(history_start.timestamp())
+        end_s = int(history_end.timestamp())
+        raw = start_s + ((end_s - start_s) * 3) // 4
+        return datetime.fromtimestamp((raw // step_s) * step_s, tz=UTC)
+
+    def _holdout_data(s: Session) -> dict[str, Any]:
+        holdout = get_holdout_start(s)
+        history_start, history_end = _common_history_span(s)
+        suggested = _suggested_holdout(history_start, history_end)
+        runs = (
+            s.scalar(
+                select(func.count())
+                .select_from(BacktestRunRow)
+                .where(
+                    BacktestRunRow.origin == "BACKTEST",
+                    BacktestRunRow.window == "holdout",
+                )
+            )
+            or 0
+        )
+        strategies_tested = (
+            s.scalar(
+                select(func.count(func.distinct(BacktestRunRow.strategy_id))).where(
+                    BacktestRunRow.origin == "BACKTEST",
+                    BacktestRunRow.window == "holdout",
+                )
+            )
+            or 0
+        )
+        return {
+            "holdout_start": None if holdout is None else _cell(holdout),
+            "history_start": None if history_start is None else _cell(history_start),
+            "history_end": None if history_end is None else _cell(history_end),
+            "suggested_start": None if suggested is None else _cell(suggested),
+            "strategies_tested": int(strategies_tested),
+            "runs": int(runs),
+        }
+
     def _validated(kind: str, params: dict[str, str]) -> str:
         """Build the strategy the owner described, or say precisely why it cannot exist."""
         try:
@@ -2333,6 +2458,11 @@ def create_app(ctx: ApiContext) -> FastAPI:
             raise ApiError(404, "NOT_FOUND", "unknown_strategy", "no such strategy")
         version, _err = _def_version(d)
         rows = [] if version is None else _latest_rows(s, strategy_id, version)
+        windowed = (
+            {"development": [], "holdout": [], "all": []}
+            if version is None
+            else _latest_rows_by_window(s, strategy_id, version)
+        )
         return envelope(
             {
                 "strategy_id": strategy_id,
@@ -2349,14 +2479,76 @@ def create_app(ctx: ApiContext) -> FastAPI:
                             "start_equity_idr",
                             "ran_at",
                             "ran_by",
+                            "window",
+                            "period_start",
+                            "period_end",
                         ),
                     )
                     for x in rows
                 ],
                 "summary": _backtest_summary(rows),
+                "by_window": {
+                    "development": _backtest_summary(windowed["development"]),
+                    "holdout": _backtest_summary(windowed["holdout"]),
+                    "all": _backtest_summary(windowed["all"]),
+                },
             },
             origin="BACKTEST",
         )
+
+    @app.get(f"{r}/backtest-holdout", response_model=Envelope[BacktestHoldoutData])
+    def get_backtest_holdout(_: Principal = Depends(need(perm.VIEW)), s: Session = Depends(db)):
+        return envelope(_holdout_data(s), origin="BACKTEST")
+
+    @app.put(f"{r}/backtest-holdout", response_model=Envelope[BacktestHoldoutData])
+    def put_backtest_holdout(
+        body: BacktestHoldoutBody,
+        who: Principal = Depends(need(perm.CONFIGURE_STRATEGY)),
+        _k: str = Depends(idempotent),
+        s: Session = Depends(db),
+        x_step_up: str | None = Header(default=None),
+    ):
+        now = datetime.now(UTC)
+        parsed: datetime | None = None
+        if body.holdout_start is not None:
+            raw = body.holdout_start.strip()
+            if not raw:
+                raise ApiError(
+                    400,
+                    "VALIDATION",
+                    "bad_value",
+                    "holdout_start must be an ISO-8601 timestamp with timezone",
+                )
+            try:
+                parsed = datetime.fromisoformat(raw)
+            except ValueError:
+                raise ApiError(
+                    400,
+                    "VALIDATION",
+                    "bad_value",
+                    "holdout_start must be a valid ISO-8601 timestamp",
+                ) from None
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                raise ApiError(
+                    400,
+                    "VALIDATION",
+                    "bad_value",
+                    "holdout_start must include a timezone offset",
+                )
+            parsed = parsed.astimezone(UTC)
+            if parsed > now:
+                raise ApiError(
+                    400,
+                    "VALIDATION",
+                    "bad_value",
+                    "holdout_start cannot be in the future",
+                )
+        old = get_holdout_start(s)
+        if holdout_loosens(old, parsed):
+            step_up(s, who, "RAISE_LIMIT", x_step_up)
+        set_holdout_start(s, parsed, by=who.user_id, now=now)
+        s.commit()
+        return envelope(_holdout_data(s), origin="BACKTEST")
 
     def _job_data(job: Any) -> dict[str, Any]:
         return {
@@ -2380,6 +2572,25 @@ def create_app(ctx: ApiContext) -> FastAPI:
             raise ApiError(
                 409, "CONFLICT", "backtest_running", "a backtest is already running; wait for it"
             )
+        window = body.window or "all"
+        trade_from: datetime | None = None
+        trade_to: datetime | None = None
+        if window in ("development", "holdout"):
+            holdout = get_holdout_start(s)
+            if holdout is None:
+                raise ApiError(
+                    409,
+                    "CONFLICT",
+                    "no_holdout",
+                    "set a holdout start before running a development or holdout backtest",
+                )
+            if window == "development":
+                history_start, _ = _common_history_span(s)
+                if history_start is not None and history_start < holdout:
+                    trade_from = history_start
+                trade_to = holdout - timedelta(microseconds=1)
+            else:
+                trade_from = holdout
         defs = {d.id: d for d in list_strategy_defs(s)}
         wanted = body.strategy_ids if body.strategy_ids is not None else sorted(defs)
         if not wanted:
@@ -2389,7 +2600,13 @@ def create_app(ctx: ApiContext) -> FastAPI:
         for sid in wanted:
             _validated(defs[sid].kind, defs[sid].params)
         picked = [(sid, (lambda d=defs[sid]: build_strategy(d.kind, d.params))) for sid in wanted]
-        job = jobs.start(picked, by=f"user:{who.user_id}")
+        job = jobs.start(
+            picked,
+            by=f"user:{who.user_id}",
+            window=window,
+            trade_from=trade_from,
+            trade_to=trade_to,
+        )
         return envelope(_job_data(job), origin="BACKTEST")
 
     @app.get(f"{r}/backtests/{{job_id}}", response_model=Envelope[BacktestJobData])

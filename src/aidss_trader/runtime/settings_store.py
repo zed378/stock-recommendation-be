@@ -24,6 +24,7 @@ from aidss_trader.strategy.ema_adx import EmaAdxParams, EmaAdxStrategy
 
 PAPER_KEY = "paper_config"
 THRESHOLDS_KEY = "promotion_thresholds"
+HOLDOUT_KEY = "backtest_holdout"
 THRESHOLD_FIELDS: tuple[str, ...] = (
     "min_paper_trades",
     "max_paper_drawdown_pct",
@@ -609,3 +610,55 @@ def thresholds_loosen(old: Thresholds, new: Thresholds) -> bool:
         if (b > a) if name in _THRESHOLD_HIGHER_IS_LOOSER else (b < a):
             return True
     return False
+
+
+def get_holdout_start(session: Session) -> datetime | None:
+    """The owner's held-out evaluation start (UTC), or None when no holdout is set."""
+    row = session.get(TraderSetting, HOLDOUT_KEY)
+    if row is None or not isinstance(row.value, dict):
+        return None
+    raw = row.value.get("holdout_start")
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(raw.strip())
+    except ValueError:
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        return None
+    return parsed.astimezone(UTC)
+
+
+def set_holdout_start(
+    session: Session,
+    value: datetime | None,
+    *,
+    by: str,
+    now: datetime | None = None,
+) -> None:
+    """Validate and persist the owner's holdout start in UTC, writing an audit entry."""
+    when = now or datetime.now(UTC)
+    when_utc = when.replace(tzinfo=UTC) if when.tzinfo is None else when.astimezone(UTC)
+    if value is None:
+        payload: dict[str, Any] = {"holdout_start": None}
+    else:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("holdout_start must be timezone-aware")
+        utc_value = value.astimezone(UTC)
+        if utc_value > when_utc:
+            raise ValueError("holdout_start cannot be in the future")
+        payload = {"holdout_start": utc_value.isoformat()}
+    _put(session, HOLDOUT_KEY, payload, by, when_utc)
+
+
+def holdout_loosens(old: datetime | None, new: datetime | None) -> bool:
+    """True when `new` releases previously held-out data back to development: moving the start
+    later, or clearing an existing holdout. Setting one from unset, or moving it earlier, is not
+    a loosening."""
+    if old is None:
+        return False
+    if new is None:
+        return True
+    a = old.replace(tzinfo=UTC) if old.tzinfo is None else old.astimezone(UTC)
+    b = new.replace(tzinfo=UTC) if new.tzinfo is None else new.astimezone(UTC)
+    return b > a

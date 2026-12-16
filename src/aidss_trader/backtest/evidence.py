@@ -32,23 +32,27 @@ class BacktestEvidence:
     return_pct: Decimal
     pairs: int
     trades: int
+    held_out: bool = False
 
     def describe(self) -> str:
-        return f"{self.return_pct:.3f} (sum over {self.pairs} pairs, {self.trades} trades)"
+        note = "held out" if self.held_out else "not held out"
+        return f"{self.return_pct:.3f} (sum over {self.pairs} pairs, {self.trades} trades, {note})"
 
 
 def backtest_evidence(
     session: Session, strategy_id: str, strategy_version: str
 ) -> BacktestEvidence | None:
-    rows = session.scalars(
-        select(BacktestRunRow)
-        .where(
-            BacktestRunRow.strategy_id == strategy_id,
-            BacktestRunRow.strategy_version == strategy_version,
-            BacktestRunRow.origin == "BACKTEST",
-        )
-        .order_by(BacktestRunRow.ran_at.desc())
-    ).all()
+    from aidss_trader.runtime.settings_store import get_holdout_start
+
+    held_out = get_holdout_start(session) is not None
+    query = select(BacktestRunRow).where(
+        BacktestRunRow.strategy_id == strategy_id,
+        BacktestRunRow.strategy_version == strategy_version,
+        BacktestRunRow.origin == "BACKTEST",
+    )
+    if held_out:
+        query = query.where(BacktestRunRow.window == "holdout")
+    rows = session.scalars(query.order_by(BacktestRunRow.ran_at.desc())).all()
     if not rows:
         return None
     start = rows[0].start_equity_idr
@@ -61,4 +65,5 @@ def backtest_evidence(
         return_pct=total,
         pairs=len(latest),
         trades=sum(r.trades for r in latest.values()),
+        held_out=held_out,
     )

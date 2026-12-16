@@ -14,6 +14,7 @@ import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy.orm import Session, sessionmaker
@@ -63,6 +64,9 @@ class BacktestJobs:
         *,
         by: str,
         sync: bool = False,
+        window: str = "all",
+        trade_from: datetime | None = None,
+        trade_to: datetime | None = None,
     ) -> Job:
         """One job at a time: a second backtest started while one runs is refused by the caller
         (`active`), because they would compete for the same database and the same few seconds."""
@@ -71,11 +75,12 @@ class BacktestJobs:
             self._prune()
             self._jobs[job.id] = job
         if sync:
-            self._run(job, strategies, by)
+            self._run(job, strategies, by, window=window, trade_from=trade_from, trade_to=trade_to)
         else:
             threading.Thread(
                 target=self._run,
                 args=(job, strategies, by),
+                kwargs={"window": window, "trade_from": trade_from, "trade_to": trade_to},
                 daemon=True,
                 name=f"backtest-{job.id[:6]}",
             ).start()
@@ -94,7 +99,16 @@ class BacktestJobs:
             oldest = min(self._jobs.values(), key=lambda j: j.started_at)
             del self._jobs[oldest.id]
 
-    def _run(self, job: Job, strategies: list[tuple[str, Callable[[], Strategy]]], by: str) -> None:
+    def _run(
+        self,
+        job: Job,
+        strategies: list[tuple[str, Callable[[], Strategy]]],
+        by: str,
+        *,
+        window: str = "all",
+        trade_from: datetime | None = None,
+        trade_to: datetime | None = None,
+    ) -> None:
         try:
             with self._factory() as session:
                 inputs = load_inputs(session)
@@ -108,6 +122,9 @@ class BacktestJobs:
                         record=True,
                         by=by,
                         progress=lambda pair, sid=sid: setattr(job, "current", f"{sid} {pair}"),
+                        window=window,
+                        trade_from=trade_from,
+                        trade_to=trade_to,
                     )
                     job.results.append(result)
                     job.done_strategies += 1
