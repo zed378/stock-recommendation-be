@@ -86,9 +86,20 @@ blocked until all analysis numbers are owner-approved, written into this documen
   owner picked these as the closest of three typical retail-broker estimates; they are estimates, not a broker
   statement, and the owner may replace them with the figures on a real contract note before the analysis plan is frozen.
 - Minimum before any figure is shown in a cell: 100 completed observations and 20 distinct pick sessions.
+- Four score-ratio bands, `[0, 0.25)`, `[0.25, 0.50)`, `[0.50, 0.75)`, `[0.75, 1]`, and one top-N of 20 for every
+  session and horizon. This fixes the pre-registered family at 320 cells (80 on the native-horizon diagonal), as the
+  Judging section computes.
+- Horizons: `1d`, `7d`, `14d`, `30d` map to 1, 5, 10 and 21 exchange sessions (the screener's `HORIZON_BARS`); intervals
+  are descriptive 95 percent; replay evaluates about 189 sessions after a 59-session warm-up of the 248 available. The
+  exact dates and the source snapshot are fixed when P2 starts, before any result exists.
+- Historical auto-rejection: the default bands (35, 25 and 20 percent by price) apply to the whole period; a session whose
+  close lies outside the band from the previous close is flagged `corporate_action_suspected`, excluded from the figures
+  and counted (the conservative quarantine). Nothing is adjusted.
+- Benchmark: the equal-weight proxy only, never called IHSG. A real index series was not requested for now.
 
-Still open: score-ratio bands and top-N, the horizon mapping and replay dates, the historical auto-rejection rules
-and the quarantine policy, the real-index question, and the host questions (scan outage, session completeness).
+Still open, and not owner numbers: the host questions (why the stored scan stopped, what certifies a complete summary
+session, the replay chunk size and the forward schedule). The analysis plan freezes at the start of P2, once the exact
+dates and the source snapshot are written down.
 
 | Number | Owner-set? | Open question |
 |---|---|---|
