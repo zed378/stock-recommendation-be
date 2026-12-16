@@ -6,7 +6,7 @@
 
 **Author:** OpenCode, branch `feat/opencode-d1`
 
-**Status:** For owner review. No replay run or replay results inspected in preparing this document.
+**Status:** Approved by the owner on 2026-12-16 (P2 first; see the 2026-12-16 decisions). No replay run or replay results inspected in preparing this document.
 
 **Spec refs:** `docs/superpowers/briefs/agy-brief.md` sections 1–3;
 `docs/02-ARCHITECTURE/00-ARCHITECTURE-OVERVIEW.md`; ADR-001 and ADR-021 in
