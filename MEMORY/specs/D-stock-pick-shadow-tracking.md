@@ -80,6 +80,16 @@ call signature. Required post-fix behavior is described below. D2b is a separate
 No runtime defaults. P2 may deliver disabled mechanisms, but replay computation and disclosure stay
 blocked until all analysis numbers are owner-approved, written into this document and frozen.
 
+**Owner-set on 2026-12-16** (the rows below stay for their wording; these two decisions are final):
+
+- `IdxCosts`: buy 0.15 percent, sell 0.25 percent of traded value (all-in, final tax included on the sale). The
+  owner picked these as the closest of three typical retail-broker estimates; they are estimates, not a broker
+  statement, and the owner may replace them with the figures on a real contract note before the analysis plan is frozen.
+- Minimum before any figure is shown in a cell: 100 completed observations and 20 distinct pick sessions.
+
+Still open: score-ratio bands and top-N, the horizon mapping and replay dates, the historical auto-rejection rules
+and the quarantine policy, the real-index question, and the host questions (scan outage, session completeness).
+
 | Number | Owner-set? | Open question |
 |---|---|---|
 | `IdxCosts.buy_fee_pct` | Open, owner number, no default | Buy cost percentage of value, including the owner's applicable charges? Test costs are not production values. |

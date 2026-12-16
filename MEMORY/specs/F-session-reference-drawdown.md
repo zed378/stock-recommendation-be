@@ -3,7 +3,10 @@
 **Written:** 2026-12-16, before implementation  
 **Task:** F (specification only)  
 **Author:** Codex  
-**Status:** For owner review; implementation and activation are blocked on the decisions below.  
+**Status:** **Decided 2026-12-16: keep the current breaker.** The owner chose to keep `max_drawdown_pct` (peak
+equity) unchanged. Nothing in this document is to be implemented; it stays as the record of the alternative, of the
+worked example, and of the documentation-versus-code gaps listed under "Spot adaptation and specification gaps",
+which remain worth resolving separately.  
 **Spec refs:** `docs/05-MODULE-SPECIFICATIONS/03-RISK-ENGINE.md`,
 `docs/05-MODULE-SPECIFICATIONS/08-KILL-SWITCH.md`, ADR-009, ADR-022, ADR-025,
 ADR-034, ADR-036, ADR-047, ADR-055, and
