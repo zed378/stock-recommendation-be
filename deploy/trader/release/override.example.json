@@ -1,0 +1,32 @@
+{
+  "services": {
+    "trader": {
+      "image": "zed378/aidss-trader:<TAG>",
+      "restart": "always",
+      "read_only": true,
+      "tmpfs": [
+        "/tmp"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "environment": {
+        "AIDSS_TRADER_EXCHANGE_BASE_URL": "https://api.indodax.com",
+        "AIDSS_TRADER_PUBLIC_BASE_URL": "https://indodax.com",
+        "AIDSS_TRADER_DATABASE_URL": "${AIDSS_TRADER_DATABASE_URL}",
+        "AIDSS_TRADER_MASTER_KEY_FILE": "/run/secrets/trader_master_key",
+        "AIDSS_TRADER_INSTANCE_NAME": "trader-1",
+        "AIDSS_TRADER_ANALYSIS_API_URL": "http://api:8000"
+      },
+      "volumes": [
+        "<HOST_HOME>/.aidss-trader-master.key:/run/secrets/trader_master_key:ro"
+      ],
+      "expose": [
+        "8001"
+      ]
+    },
+    "frontend": {
+      "image": "zed378/aidss-frontend:<TAG>"
+    }
+  }
+}
