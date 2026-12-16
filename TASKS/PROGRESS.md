@@ -22,8 +22,9 @@ What is shipped, what is not. Updated in the same commit as the work it reflects
 
 Target confirmed by the owner: **Indodax spot IDR**. Merged to main as `85f7f45`;
 Trader/frontend deployed at that tag and healthy, migration 0013 applied (2026-11-20).
-Trader remains HALTED. Pre-existing audit-chain break at seq 1423 also exists in the
-pre-deploy backup; investigate before live use. Public URL checks returned 403;
+The Trader was HALTED then and was resumed to PAPER on 2026-11-23. The audit-chain break at
+seq 1423 was traced to a concurrent-write race and fixed (see
+`MEMORY/records/2026-11-23-audit-append-race.md`). Public URL checks returned 403;
 internal route/health checks passed. See the deployment record
 `MEMORY/records/2026-11-20-signal-builder-deploy.md`. Declarative entry/exit
 rules are shared with a pure Trader `signal_builder` strategy; existing audited
@@ -34,9 +35,10 @@ through the authenticated Trader API, then posts append-only, audited reviews
 Kronos + AI evidence; exits do not wait for models. Existing risk, ownership and
 promotion controls remain; non-reference strategies are PAPER-only. Backtests are
 explicitly rule-only. This is not the deferred candle-in analysis API or a live
-promotion. CPU Kronos/AI worker is deployed separately at 300 seconds with a scoped
-token and cached weights; it remains idle until a complete builder definition is
-created. Trader remains HALTED. Browser visual QA was unavailable; validation is recorded in
+promotion. A CPU Kronos/AI worker with a scoped token was prepared (`533c782`), but as of
+2026-12-15 no worker container, secrets or weight cache exist on the host, no
+`signal_builder` strategy exists and no review has been stored. Browser visual QA was
+unavailable; validation is recorded in
 `MEMORY/records/2026-11-20-signal-builder.md` for verification and limitations.
 
 ### The analysis platform (built; not changed by this plan)
