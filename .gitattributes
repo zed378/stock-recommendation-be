@@ -3,3 +3,5 @@
 *.cron text eol=lf
 # A patch applied with git apply must keep LF endings.
 *.patch text eol=lf
+# Firewall nftables drafts run on Linux hosts and are checked for LF endings.
+*.nft text eol=lf
