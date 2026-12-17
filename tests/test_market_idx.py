@@ -647,11 +647,37 @@ def test_browser_settings_are_opt_in_and_lazy(monkeypatch) -> None:
     assert enabled._browser_fetcher._proxy_url == PROXY
 
 
+@pytest.mark.parametrize("backend", ["cloakbrowser", "camoucat", "moli"])
+def test_browser_backend_settings_wiring_is_lazy(monkeypatch, backend) -> None:
+    import sys
+
+    from aidss.config import Settings
+
+    for module in ("cloakbrowser", "camoucat", "playwright.sync_api"):
+        monkeypatch.setitem(sys.modules, module, None)
+    settings = Settings(idx_browser_backend=backend, idx_browser_cdp_url="http://localhost:9333")
+    assert IDXMarketDataProvider.from_settings(settings)._browser_fetcher is None
+    enabled = IDXMarketDataProvider.from_settings(
+        settings.model_copy(update={"idx_browser_fallback": True})
+    )
+    assert enabled._browser_fetcher._backend == backend
+    assert enabled._browser_fetcher._cdp_url == "http://localhost:9333"
+    enabled._browser_fetcher.close()
+
+
+def test_browser_backend_settings_reject_unknown() -> None:
+    from aidss.config import Settings
+
+    with pytest.raises(ValueError, match="cloakbrowser, camoucat, moli"):
+        Settings(idx_browser_backend="unknown")
+
+
 def test_browser_missing_library_install_hint_survives_adapter(monkeypatch) -> None:
     import sys
 
     from aidss.plugins.adapters.idx_browser import BrowserFetcher
 
+    monkeypatch.setattr(BrowserFetcher, "_disabled", False)
     monkeypatch.setitem(sys.modules, "cloakbrowser", None)
     adapter, _ = provider(FakeResponse({}, status=403), browser_fetcher=BrowserFetcher())
     with pytest.raises(ProviderUnavailableError, match="pip install cloakbrowser") as caught:

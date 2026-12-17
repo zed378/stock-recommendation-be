@@ -236,7 +236,10 @@ class IDXMarketDataProvider(MarketDataProvider):
             from aidss.plugins.adapters.idx_browser import BrowserFetcher
 
             browser_fetcher = BrowserFetcher(
-                headless=settings.idx_browser_headless, proxy_url=settings.idx_proxy_url
+                headless=settings.idx_browser_headless,
+                proxy_url=settings.idx_proxy_url,
+                backend=settings.idx_browser_backend,
+                cdp_url=settings.idx_browser_cdp_url,
             )
         return cls(
             impersonate=settings.idx_impersonate,

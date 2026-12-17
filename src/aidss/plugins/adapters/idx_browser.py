@@ -10,6 +10,7 @@ import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import Future
+from contextlib import ExitStack
 from dataclasses import dataclass
 from queue import Queue
 from typing import Any, ClassVar
@@ -65,6 +66,127 @@ def _unlock(handle: Any) -> None:
         handle.close()
 
 
+class _ManagedBrowser:
+    def __init__(self, browser: Any, cleanup: Callable[[], None]) -> None:
+        self._browser = browser
+        self._cleanup = cleanup
+
+    def new_page(self) -> Any:
+        return self._browser.new_page()
+
+    def close(self) -> None:
+        self._cleanup()
+
+
+def _launch_cloakbrowser(**options: Any) -> Any:
+    options.pop("cdp_url")
+    try:
+        from cloakbrowser import launch
+    except ImportError:
+        raise ProviderUnavailableError(
+            "idx",
+            "browser fallback requires cloakbrowser (pip install cloakbrowser)",
+            retryable=False,
+        ) from None
+    return launch(**options)
+
+
+def _launch_camoucat(**options: Any) -> Any:
+    options.pop("cdp_url")
+    options.pop("timeout")
+    proxy = options.get("proxy")
+    if proxy:
+        parts = urlsplit(proxy)
+        if parts.scheme not in {"http", "https", "socks5"}:
+            raise ProviderUnavailableError(
+                "idx",
+                "Camoucat proxy scheme is not supported; use http, https or socks5",
+                retryable=False,
+            )
+        host = f"[{parts.hostname}]" if ":" in parts.hostname else parts.hostname
+        port = f":{parts.port}" if parts.port is not None else ""
+        options["proxy"] = {"server": f"{parts.scheme}://{host}{port}"}
+        if parts.username is not None:
+            options["proxy"]["username"] = unquote(parts.username)
+        if parts.password is not None:
+            options["proxy"]["password"] = unquote(parts.password)
+    try:
+        from camoucat import Camoucat
+    except ImportError:
+        raise ProviderUnavailableError(
+            "idx",
+            'browser fallback requires camoucat (pip install -U "camoucat[geoip]"; '
+            "then camoucat fetch)",
+            retryable=False,
+        ) from None
+    stack = ExitStack()
+    try:
+        browser = stack.enter_context(Camoucat(**options))
+    except BaseException:
+        stack.close()
+        raise
+    return _ManagedBrowser(browser, stack.close)
+
+
+def _checked_cdp_url(url: str) -> str:
+    try:
+        parts = urlsplit(url)
+        valid = (
+            parts.scheme in {"http", "https", "ws", "wss"}
+            and parts.hostname in {"127.0.0.1", "localhost", "::1"}
+            and parts.username is None
+            and parts.password is None
+            and not parts.fragment
+            and (parts.port is None or parts.port > 0)
+        )
+    except ValueError:
+        valid = False
+    if not valid:
+        raise ValueError(
+            "Moli CDP URL must use http(s) or ws(s) on loopback (127.0.0.1, localhost, ::1)"
+        )
+    return url
+
+
+def _launch_moli(**options: Any) -> Any:
+    if options.get("proxy"):
+        raise ProviderUnavailableError(
+            "idx",
+            "Moli proxy configuration is not supported; configure the owner-started process",
+            retryable=False,
+        )
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        raise ProviderUnavailableError(
+            "idx",
+            "Moli browser fallback requires playwright (pip install playwright); "
+            "start Moli separately",
+            retryable=False,
+        ) from None
+    playwright = sync_playwright().start()
+    try:
+        browser = playwright.chromium.connect_over_cdp(
+            options["cdp_url"], timeout=options["timeout"]
+        )
+    except BaseException:
+        playwright.stop()
+        raise
+
+    def disconnect() -> None:
+        # Stop Playwright's client transport only; Browser.close may terminate the remote process.
+        playwright.stop()
+
+    return _ManagedBrowser(browser, disconnect)
+
+
+_BACKEND_LAUNCHERS: dict[str, Callable[..., Any]] = {
+    "cloakbrowser": _launch_cloakbrowser,
+    "camoucat": _launch_camoucat,
+    "moli": _launch_moli,
+}
+
+
 @dataclass(frozen=True, slots=True)
 class BrowserResponse:
     status_code: int
@@ -82,6 +204,8 @@ class BrowserFetcher:
     def __init__(
         self,
         *,
+        backend: str = "cloakbrowser",
+        cdp_url: str = "http://127.0.0.1:9222",
         headless: bool = True,
         proxy_url: str | None = None,
         timeout: float = 30.0,
@@ -94,6 +218,10 @@ class BrowserFetcher:
     ) -> None:
         if not math.isfinite(timeout) or timeout <= 0 or max_consecutive_failures < 1:
             raise ValueError("browser timeout and failure cap must be positive")
+        if backend not in _BACKEND_LAUNCHERS:
+            raise ValueError("browser backend must be one of: cloakbrowser, camoucat, moli")
+        self._backend = backend
+        self._cdp_url = _checked_cdp_url(cdp_url) if backend == "moli" else cdp_url
         self._headless = headless
         self._proxy_url = _checked_proxy(proxy_url)
         self._timeout = timeout
@@ -112,9 +240,7 @@ class BrowserFetcher:
         self._landed = False
         self._failures = 0
         self._closed = False
-        # The vendor allows one browser session at a time. The thread lock below
-        # serialises calls inside this process; this file lock keeps a second
-        # process on the same filesystem from opening another session.
+        # The owner requires one session across all backends sharing this lock file.
         self._session_lock_path = session_lock_path or os.path.join(
             tempfile.gettempdir(), "aidss-idx-browser.lock"
         )
@@ -155,23 +281,15 @@ class BrowserFetcher:
     def _request(self, url: str, headers: dict[str, str], deadline: float) -> BrowserResponse:
         if self._browser is None:
             self._take_session_lock()
-            factory = self._factory
-            if factory is None:
-                try:
-                    from cloakbrowser import launch
-                except ImportError:
-                    raise ProviderUnavailableError(
-                        "idx",
-                        "browser fallback requires cloakbrowser (pip install cloakbrowser)",
-                        retryable=False,
-                    ) from None
-                factory = launch
+            factory = self._factory or _BACKEND_LAUNCHERS[self._backend]
             options: dict[str, Any] = {
                 "headless": self._headless,
                 "timeout": self._remaining_ms(deadline),
             }
             if self._proxy_url:
                 options["proxy"] = self._proxy_url
+            if self._factory is None:
+                options["cdp_url"] = self._cdp_url
             self._browser = factory(**options)
             self._page = self._browser.new_page()
         if not self._landed:

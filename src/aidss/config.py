@@ -120,6 +120,15 @@ class Settings(BaseSettings):
     idx_proxy_url: str | None = None
     idx_browser_fallback: bool = False
     idx_browser_headless: bool = True
+    idx_browser_backend: str = "cloakbrowser"
+    idx_browser_cdp_url: str = "http://127.0.0.1:9222"
+
+    @field_validator("idx_browser_backend")
+    @classmethod
+    def validate_idx_browser_backend(cls, value: str) -> str:
+        if value not in {"cloakbrowser", "camoucat", "moli"}:
+            raise ValueError("browser backend must be one of: cloakbrowser, camoucat, moli")
+        return value
 
     ai_base_url: str = "https://api.openai.com/v1"
     ai_api_key: str | None = None

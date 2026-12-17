@@ -240,3 +240,204 @@ def test_session_lock_is_released_when_the_session_closes(fetcher_class):
         assert len(second_browser.options) == 1
     finally:
         second.close()
+
+
+@pytest.fixture
+def backend_modules(monkeypatch):
+    browser = Browser()
+    events = []
+
+    class Camoucat:
+        def __init__(self, **options):
+            browser.options.append(options)
+
+        def __enter__(self):
+            events.append("enter")
+            return browser
+
+        def __exit__(self, *args):
+            events.append("exit")
+            browser.close()
+
+    class Playwright:
+        def start(self):
+            events.append("start")
+            return self
+
+        @property
+        def chromium(self):
+            return self
+
+        def connect_over_cdp(self, endpoint, **options):
+            events.append(endpoint)
+            return browser.launch(**options)
+
+        def stop(self):
+            events.append("stop")
+
+    monkeypatch.setitem(sys.modules, "cloakbrowser", SimpleNamespace(launch=browser.launch))
+    monkeypatch.setitem(sys.modules, "camoucat", SimpleNamespace(Camoucat=Camoucat))
+    monkeypatch.setitem(
+        sys.modules, "playwright.sync_api", SimpleNamespace(sync_playwright=Playwright)
+    )
+    return browser, events
+
+
+@pytest.mark.parametrize("backend", ["cloakbrowser", "camoucat", "moli"])
+def test_backend_launches_once_and_closes_once(fetcher_class, backend_modules, backend):
+    browser, events = backend_modules
+    fetcher = fetcher_class(backend=backend, headless=False, min_request_interval=0)
+    try:
+        assert fetcher.get(URL, {}, {}).json() == {"data": []}
+        assert fetcher.get(URL, {}, {}).status_code == 200
+        assert len(browser.options) == browser.pages == 1
+        if backend != "moli":
+            assert browser.options[0]["headless"] is False
+    finally:
+        fetcher.close()
+        fetcher.close()
+    if backend == "moli":
+        assert browser.closed == 0
+    else:
+        assert browser.closed == 1
+    if backend == "camoucat":
+        assert events == ["enter", "exit"]
+    if backend == "moli":
+        assert events == ["start", "http://127.0.0.1:9222", "stop"]
+
+
+@pytest.mark.parametrize("first_backend", ["cloakbrowser", "camoucat", "moli"])
+@pytest.mark.parametrize("second_backend", ["cloakbrowser", "camoucat", "moli"])
+def test_backend_session_lock_is_shared(
+    fetcher_class, backend_modules, first_backend, second_backend
+):
+    browser, _ = backend_modules
+    first = fetcher_class(backend=first_backend, min_request_interval=0)
+    second = fetcher_class(backend=second_backend, min_request_interval=0)
+    try:
+        first.get(URL, {}, {})
+        with pytest.raises(ProviderUnavailableError, match="already active") as caught:
+            second.get(URL, {}, {})
+        assert caught.value.retryable is True
+        assert len(browser.options) == 1
+        first.close()
+        assert second.get(URL, {}, {}).status_code == 200
+        assert len(browser.options) == 2
+    finally:
+        first.close()
+        second.close()
+
+
+@pytest.mark.parametrize(
+    ("backend", "module", "hint"),
+    [
+        ("cloakbrowser", "cloakbrowser", "pip install cloakbrowser"),
+        ("camoucat", "camoucat", "camoucat[geoip]"),
+        ("moli", "playwright.sync_api", "pip install playwright"),
+    ],
+)
+def test_backend_missing_library_hint(fetcher_class, monkeypatch, backend, module, hint):
+    monkeypatch.setitem(sys.modules, module, None)
+    fetcher = fetcher_class(backend=backend)
+    try:
+        with pytest.raises(ProviderUnavailableError) as caught:
+            fetcher.get(URL, {}, {})
+        assert hint in str(caught.value)
+        assert caught.value.retryable is False
+    finally:
+        fetcher.close()
+
+
+@pytest.mark.parametrize("backend", ["unknown", "", "CAMOUCAT"])
+def test_unknown_backend_is_rejected_at_construction(fetcher_class, backend):
+    with pytest.raises(ValueError, match="cloakbrowser, camoucat, moli"):
+        fetcher_class(backend=backend)
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "http://example.com:9222",
+        "http://127.0.0.2:9222",
+        "http://localhost.evil:9222",
+        "http://0.0.0.0:9222",
+        "file://localhost/path",
+        "http://[::1",
+        "http://localhost:bad",
+        "http://localhost:9222#fragment",
+        PROXY,
+    ],
+)
+def test_moli_rejects_unsafe_endpoint_at_construction(fetcher_class, endpoint):
+    with pytest.raises(ValueError, match="loopback") as caught:
+        fetcher_class(backend="moli", cdp_url=endpoint)
+    assert PROXY not in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    "endpoint", ["http://localhost:9222", "ws://[::1]:9222/devtools/browser/test"]
+)
+def test_moli_connects_only_to_configured_endpoint(fetcher_class, backend_modules, endpoint):
+    browser, events = backend_modules
+    fetcher = fetcher_class(backend="moli", cdp_url=endpoint, min_request_interval=0)
+    try:
+        fetcher.get(URL, {}, {})
+    finally:
+        fetcher.close()
+    assert events == ["start", endpoint, "stop"]
+    assert browser.closed == 0
+
+
+def test_camoucat_receives_proxy_dict(fetcher_class, backend_modules):
+    from urllib.parse import urlsplit
+
+    browser, _ = backend_modules
+    parts = urlsplit(PROXY)
+    fetcher = fetcher_class(backend="camoucat", proxy_url=PROXY, min_request_interval=0)
+    try:
+        fetcher.get(URL, {}, {})
+        assert browser.options == [
+            {
+                "headless": True,
+                "proxy": {
+                    "server": "http://proxy.invalid:8080",
+                    "username": parts.username,
+                    "password": parts.password,
+                },
+            }
+        ]
+    finally:
+        fetcher.close()
+
+
+def test_camoucat_rejects_unmapped_proxy_scheme_without_secrets(fetcher_class):
+    proxy = "socks5h://user:secret@proxy.invalid:1080"
+    fetcher = fetcher_class(backend="camoucat", proxy_url=proxy)
+    try:
+        with pytest.raises(ProviderUnavailableError) as caught:
+            fetcher.get(URL, {}, {})
+        assert caught.value.retryable is False
+        assert "not supported" in str(caught.value)
+        assert "user" not in str(caught.value)
+        assert "secret" not in str(caught.value)
+    finally:
+        fetcher.close()
+
+
+@pytest.mark.parametrize("backend", ["cloakbrowser", "camoucat", "moli"])
+def test_backend_driver_errors_redact_proxy(fetcher_class, backend_modules, backend):
+    browser, _ = backend_modules
+    browser.page.answers = [RuntimeError(PROXY)]
+    fetcher = fetcher_class(backend=backend, proxy_url=PROXY, min_request_interval=0)
+    try:
+        with pytest.raises(ProviderUnavailableError) as caught:
+            fetcher.get(URL, {}, {})
+        assert PROXY not in str(caught.value)
+        assert "browseruser" not in str(caught.value)
+        assert "browsersecret" not in str(caught.value)
+        if backend == "moli":
+            assert caught.value.retryable is False
+            assert "proxy" in str(caught.value) and "not supported" in str(caught.value)
+            assert browser.options == []
+    finally:
+        fetcher.close()
