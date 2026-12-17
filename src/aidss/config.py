@@ -263,6 +263,14 @@ class Settings(BaseSettings):
     #: Fraction of the budget at which a warning is raised (Section 16.9).
     budget_warning_threshold: float = 0.8
 
+    # --- Stock-pick shadow-tracking replay (Spec D1 / Task REPLAY-O) ---
+    #: Disabled by default; replay never runs or schedules itself without explicit enablement.
+    stock_pick_replay_enabled: bool = False
+    #: Bounded number of ticker chunks executed per background job slice.
+    stock_pick_replay_chunks_per_job: int = Field(default=5, ge=1)
+    #: Path to the owner's frozen registration JSON; empty refuses to run.
+    stock_pick_registration_path: str = ""
+
     @field_validator(
         "daily_ai_budget",
         "ai_api_key",

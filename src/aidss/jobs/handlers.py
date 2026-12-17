@@ -927,3 +927,80 @@ def raise_agenda_notices(session: Session, payload: dict[str, Any]) -> dict[str,
     from aidss.monitoring.agenda import raise_notices
 
     return raise_notices(session)
+
+
+@register("stock_picks.replay")
+def run_stock_pick_replay(session: Session, payload: dict[str, Any]) -> dict[str, Any]:
+    """Execute one bounded slice of a frozen stock-pick shadow replay.
+
+    Disabled by default and never scheduled automatically: refuses with a
+    non-retryable error unless ``stock_pick_replay_enabled`` is True and the
+    owner registration loads from ``stock_pick_registration_path``.
+    """
+    from sqlalchemy.orm import sessionmaker
+
+    from aidss.db.models.stock_picks import StockPickRunStatus
+    from aidss.picks.registration import RegistrationError
+    from aidss.picks.replay_job import load_registration, run_replay
+    from aidss.picks.store import FingerprintMismatchError
+
+    settings = get_settings()
+    if not settings.stock_pick_replay_enabled:
+        raise PermanentJobError(
+            "stock-pick replay is disabled (stock_pick_replay_enabled is False)"
+        )
+
+    raw_key = payload.get("request_key")
+    if not isinstance(raw_key, str) or not raw_key.strip():
+        raise PermanentJobError("payload is missing request_key")
+    request_key = raw_key.strip()
+
+    try:
+        registration = load_registration(settings.stock_pick_registration_path)
+    except RegistrationError as exc:
+        raise PermanentJobError(f"stock-pick registration could not be loaded: {exc}") from exc
+
+    bind = session.get_bind()
+    session_factory = (
+        sessionmaker(bind=bind, autoflush=False, expire_on_commit=False)
+        if bind is not None
+        else get_sessionmaker()
+    )
+
+    try:
+        report = run_replay(
+            session_factory,
+            registration,
+            request_key=request_key,
+            worker_id=queue.worker_identity(),
+            max_chunks=settings.stock_pick_replay_chunks_per_job,
+        )
+    except FingerprintMismatchError as exc:
+        raise PermanentJobError(str(exc)) from exc
+
+    next_job_id: str | None = None
+    if (
+        report.status != StockPickRunStatus.COMPLETED.value
+        and report.chunks_done < report.chunks_total
+    ):
+        queued = queue.enqueue(
+            session,
+            "stock_picks.replay",
+            {"request_key": request_key},
+            dedup_key=f"stock-pick-replay:{request_key}:{report.chunks_done}",
+        )
+        next_job_id = str(queued.job_id)
+
+    return {
+        "run_id": str(report.run_id),
+        "request_key": request_key,
+        "status": report.status,
+        "chunks_done": report.chunks_done,
+        "chunks_total": report.chunks_total,
+        "observations": report.observations,
+        "completed": report.completed,
+        "unresolved": report.unresolved,
+        "excluded": report.excluded,
+        "incomplete_sessions": report.incomplete_sessions,
+        "next_job_id": next_job_id,
+    }
