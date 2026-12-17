@@ -17,6 +17,9 @@ RUN pip install --upgrade pip     && pip install torch --index-url https://downl
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY tests ./tests
+# The frozen stock-pick replay registration and the owner-run report live here; the CLI reads
+# them from /app/deploy/analysis, and shipping them keeps the fingerprint tied to the image.
+COPY deploy/analysis ./deploy/analysis
 
 EXPOSE 8000
 
