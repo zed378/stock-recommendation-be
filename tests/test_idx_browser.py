@@ -441,3 +441,21 @@ def test_backend_driver_errors_redact_proxy(fetcher_class, backend_modules, back
             assert browser.options == []
     finally:
         fetcher.close()
+
+
+def test_failed_launch_does_not_keep_the_session_lock(fetcher_class):
+    """A launch error (missing library, bad CDP URL) must free the one-session lock."""
+
+    def broken(**_options):
+        raise ProviderUnavailableError("idx", "no library", retryable=False)
+
+    first = fetcher_class(browser_factory=broken, min_request_interval=0)
+    working = Browser()
+    second = fetcher_class(browser_factory=working.launch, min_request_interval=0)
+    try:
+        with pytest.raises(ProviderUnavailableError, match="no library"):
+            first.get(URL, {}, {})
+        assert second.get(URL, {}, {}).status_code == 200
+    finally:
+        first.close()
+        second.close()

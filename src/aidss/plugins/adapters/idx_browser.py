@@ -290,8 +290,16 @@ class BrowserFetcher:
                 options["proxy"] = self._proxy_url
             if self._factory is None:
                 options["cdp_url"] = self._cdp_url
-            self._browser = factory(**options)
-            self._page = self._browser.new_page()
+            try:
+                self._browser = factory(**options)
+                self._page = self._browser.new_page()
+            except BaseException:
+                # A launch that failed must not keep the one-session lock for a
+                # browser that does not exist.
+                self._browser = None
+                self._page = None
+                self._release_session_lock()
+                raise
         if not self._landed:
             self._pace()
             self._page.goto(

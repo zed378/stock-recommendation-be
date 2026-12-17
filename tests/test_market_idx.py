@@ -683,3 +683,11 @@ def test_browser_missing_library_install_hint_survives_adapter(monkeypatch) -> N
     with pytest.raises(ProviderUnavailableError, match="pip install cloakbrowser") as caught:
         metrics(adapter)
     assert caught.value.retryable is False
+
+
+@pytest.fixture(autouse=True)
+def _private_browser_session_lock(monkeypatch, tmp_path):
+    """Fetchers left open by other tests must not hold the real temp-dir session lock."""
+    import tempfile
+
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
