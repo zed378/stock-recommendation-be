@@ -90,3 +90,4 @@ One line per record, newest first. Add new entries at the top.
 - [KORO / Math Atlas, spot part (2026-11-23)](records/2026-11-23-atlas-spot.md) — ADR-069, ATLAS 4h strategy, episode statistics, stock character indicators; slides 04 to 08 not built
 - [Edge-evidence promotion gate (2026-12-15)](records/2026-12-15-edge-evidence-gate.md) — ADR-070, Deflated Sharpe gate on PAPER to APPROVAL, built via opencode and agy then reviewed; not deployed
 - [Release 3d409a6 deployed (2026-12-17)](records/2026-12-17-release-3d409a6.md) — trader, frontend, api and worker on 3d409a6, migrations 0014 and b7e4c2a91f03, scan chain fix; master key permission warning open
+- [Stock-pick replay owner CLI, session report, and runbook (2026-12-17)](records/2026-12-17-stock-pick-replay-job.md) — REPLAY-A `replay_cli.py` (`show`/`start`/`status`), read-only `stock_pick_session_report.py`, runbook `12-STOCK-PICK-REPLAY.md`, 15 tests; disabled by default, worker integration pending merge
