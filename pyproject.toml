@@ -52,6 +52,12 @@ kronos = [
     "safetensors>=0.4",
     "tqdm>=4.66",
 ]
+# Optional stealth-Chromium fallback for the IDX adapter (off by default, imported lazily).
+# Unaudited closed-source binary downloaded on first run; pin an exact version at image build time
+# (see docs/10-OPERATIONS/11-IDX-BROWSER-FALLBACK.md).
+cloak = [
+    "cloakbrowser",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
