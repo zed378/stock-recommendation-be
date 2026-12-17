@@ -23,12 +23,13 @@ from aidss_trader.config import TraderSettings
 from aidss_trader.connector.client import IndodaxClient
 from aidss_trader.connector.port import ExchangeClient
 from aidss_trader.connector.throttle import Throttle
-from aidss_trader.credentials import CredentialStore, CredentialUnreadable
+from aidss_trader.credentials import CredentialStore, CredentialUnreadable, load_master_key
 from aidss_trader.killswitch import KillSwitch
 from aidss_trader.notify import Channel, Notifier, TelegramChannel
 from aidss_trader.promotion import Thresholds
 from aidss_trader.runtime.loop import Runtime
 from aidss_trader.runtime.settings_store import get_promotion_thresholds
+from aidss_trader.service import check_credential_readability
 
 logger = logging.getLogger("aidss_trader.runtime")
 
@@ -51,10 +52,15 @@ def build_client(
         return None
 
     def credentials() -> tuple[str, str]:
-        # Read per signature so a rotated key takes effect without a restart, and nothing
-        # decrypted is kept in memory between calls.
+        # Read per signature so a rotated or revoked master key file takes effect without a
+        # restart, and nothing decrypted is kept in memory between calls.
+        current = (
+            load_master_key(settings.master_key_file)
+            if settings.master_key_file is not None
+            else fernet
+        )
         with factory() as s:
-            found = CredentialStore(s, fernet).get("indodax")
+            found = CredentialStore(s, current).get("indodax")
         if found is None:
             raise CredentialUnreadable("no Indodax credential is stored")
         return found
@@ -122,12 +128,15 @@ def build_channel(factory: sessionmaker[Session], fernet: Fernet | None) -> Chan
 def build_runtime(
     settings: TraderSettings, factory: sessionmaker[Session], fernet: Fernet | None
 ) -> Runtime:
+    with factory() as s:
+        check_credential_readability(settings, s)
     channel = build_channel(factory, fernet)
     client = build_client(settings, factory, fernet)
     return Runtime(
         factory,
         client,
         notifier=lambda s: Notifier(s, channel, link=settings.ui_url),
+        credential_check=lambda s: check_credential_readability(settings, s),
     )
 
 

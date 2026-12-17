@@ -4,6 +4,7 @@ from aidss_trader.credentials.store import (
     MasterKeyUnavailable,
     generate_master_key_file,
     load_master_key,
+    verify_credential_row,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "MasterKeyUnavailable",
     "generate_master_key_file",
     "load_master_key",
+    "verify_credential_row",
 ]

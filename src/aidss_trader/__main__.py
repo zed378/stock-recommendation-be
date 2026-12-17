@@ -100,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         fernet = load_master_key(settings.master_key_file)
     except MasterKeyUnavailable as exc:
-        # The service still starts and says so; with no key it cannot read a credential.
+        # With no key it cannot read a credential; build_runtime halts if an active one is stored.
         logging.getLogger("aidss_trader").error("master key unavailable: %s", exc)
         fernet = None
     runtime = build_runtime(settings, factory, fernet)

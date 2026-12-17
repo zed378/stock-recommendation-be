@@ -26,6 +26,7 @@ from decimal import Decimal
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from aidss_trader.audit import AuditLogger
 from aidss_trader.connector.errors import ConnectorError
 from aidss_trader.connector.port import ExchangeClient
 from aidss_trader.db.models import (
@@ -104,23 +105,55 @@ class KillSwitch:
 
     # -------------------------------------------------------------- activate
 
-    def activate(self, tier: str, trigger: str, requested_by: str) -> KillSwitchEvent:
+    def activate(
+        self,
+        tier: str,
+        trigger: str,
+        requested_by: str,
+        *,
+        reason: str | None = None,
+    ) -> KillSwitchEvent:
         if tier not in TIERS:
             raise KillSwitchRefused(f"unknown tier {tier!r}")
         if tier == "FLATTEN" and trigger in AUTOMATIC_TRIGGERS:
             raise KillSwitchRefused(
                 "FLATTEN is owner-triggered only; no automatic trigger may sell"
             )
+        row_before = self._s.get(TradingStateRow, "trader")
+        before_state = row_before.state if row_before else "RUNNING"
+        before_reason = row_before.reason if row_before else None
+        target_reason = (reason or f"{tier} by {trigger}")[:200]
         event = KillSwitchEvent(
             tier=tier, trigger=trigger, requested_by=requested_by, started_at=self._now()
         )
         self._s.add(event)
         self._s.flush()
         # Halting comes first and is committed before anything that can fail on the network.
-        if self.state() == "RUNNING" or TIERS.index(tier) > TIERS.index(
-            self._tier_of(self.state())
+        if (
+            self.state() == "RUNNING"
+            or TIERS.index(tier) > TIERS.index(self._tier_of(self.state()))
+            or (
+                reason is not None
+                and self.state() == STATE_FOR[tier]
+                and before_reason != target_reason
+            )
         ):
-            self._set_state(STATE_FOR[tier], f"{tier} by {trigger}", requested_by)
+            self._set_state(STATE_FOR[tier], target_reason, requested_by)
+        AuditLogger(self._s).record(
+            actor=requested_by,
+            action="killswitch.activate",
+            subject_type="trading_state",
+            subject_id="trader",
+            before={"state": before_state, "reason": before_reason},
+            after={
+                "state": self.state(),
+                "tier": tier,
+                "trigger": trigger,
+                "reason": target_reason,
+                "event_id": str(event.id),
+            },
+            at=self._now(),
+        )
         self._s.commit()
         if tier in {"CANCEL", "FLATTEN"}:
             self._cancel_all(event)

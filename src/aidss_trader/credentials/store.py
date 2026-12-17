@@ -59,6 +59,26 @@ def generate_master_key_file(path: Path) -> None:
         handle.write(Fernet.generate_key())
 
 
+def verify_credential_row(fernet: Fernet, row: Credential) -> None:
+    """Verify one stored credential ciphertext decrypts cleanly with `fernet`.
+
+    Nothing decrypted leaves this function.
+    """
+    try:
+        payload = json.loads(fernet.decrypt(row.ciphertext.encode()))
+    except InvalidToken as exc:
+        raise CredentialUnreadable(
+            f"the stored {row.kind} credential cannot be decrypted; the master key changed "
+            "since it was saved. Re-enter the credential."
+        ) from exc
+    except (UnicodeDecodeError, ValueError, TypeError) as exc:
+        raise CredentialUnreadable(
+            f"the stored {row.kind} credential payload is malformed"
+        ) from exc
+    if not isinstance(payload, dict) or "key" not in payload or "secret" not in payload:
+        raise CredentialUnreadable(f"the stored {row.kind} credential payload is incomplete")
+
+
 def _hint(secret: str) -> str:
     return secret[-4:] if len(secret) > 8 else "*" * len(secret)
 

@@ -161,6 +161,7 @@ class Runtime:
         client: ExchangeClient | None,
         *,
         notifier: Callable[[Session], Notifier] | None = None,
+        credential_check: Callable[[Session], str | None] | None = None,
         now: Callable[[], datetime] = _now,
         timeframe: str = "4H",
         candle_bars: int = MAX_HISTORY_BARS,
@@ -172,6 +173,7 @@ class Runtime:
     ) -> None:
         self._factory, self._client, self._now = factory, client, now
         self._notifier = notifier
+        self._credential_check = credential_check
         self._tf, self._bars = timeframe, candle_bars
         self._price_poll_s, self._reconcile_s = price_poll_s, reconcile_s
         self._candle_poll_s, self._rules_refresh_s = candle_poll_s, rules_refresh_s
@@ -215,9 +217,17 @@ class Runtime:
     def cycle(self) -> CycleReport:
         report = CycleReport()
         with self._factory() as s:
+            cred_error = self._credential_check(s) if self._credential_check is not None else None
             ks = KillSwitch(s, self._client, now=self._now)
             ks.ensure_initialized()
             notifier = self._notifier(s) if self._notifier else None
+            if cred_error is not None:
+                report.errors.append(cred_error)
+                ApprovalWorkflow(s, notifier, now=self._now).expire_due()
+                if notifier:
+                    notifier.retry_pending()
+                s.commit()
+                return report
             limits = load_risk_limits(s)
             try:
                 positions, events = accounting.replay_live(s)

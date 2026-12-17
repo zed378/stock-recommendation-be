@@ -20,10 +20,13 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from aidss_trader.config import TraderSettings, unset_risk_fields
-from aidss_trader.credentials import MasterKeyUnavailable, load_master_key
+from aidss_trader.credentials import MasterKeyUnavailable, load_master_key, verify_credential_row
+from aidss_trader.db.models import Credential, TradingStateRow
+from aidss_trader.killswitch import KillSwitch
 from aidss_trader.lease import LeaseHolder
 from aidss_trader.logsafe import safe_log
 from aidss_trader.runtime.loop import Runtime
@@ -44,6 +47,43 @@ class Status:
     holds_lease: bool = False
 
 
+def check_credential_readability(
+    settings: TraderSettings,
+    session: Session,
+    *,
+    now: Callable[[], datetime] | None = None,
+) -> str | None:
+    """Fail closed if an active credential row exists and cannot be read.
+
+    Returns the halt reason string when unreadable (whether this call halted or the
+    Trader was already halted for the same reason), or None when every active credential
+    decrypts cleanly or none is stored. Never resumes automatically and never logs
+    secret material.
+    """
+    active_rows = list(session.scalars(select(Credential).where(Credential.active.is_(True))))
+    if not active_rows:
+        return None
+    try:
+        fernet = load_master_key(settings.master_key_file)
+        for row in active_rows:
+            verify_credential_row(fernet, row)
+    except Exception as exc:
+        reason = f"credential unreadable: {type(exc).__name__}"
+    else:
+        return None
+
+    state_row = session.get(TradingStateRow, "trader")
+    already_halted = state_row is not None and (
+        state_row.state in {"CANCELLING", "FLATTENING"}
+        or (state_row.state == "HALTED" and state_row.reason == reason)
+    )
+    if not already_halted:
+        ks = KillSwitch(session, None, now=now) if now is not None else KillSwitch(session, None)
+        ks.activate("HALT", "service", "system:credentials", reason=reason)
+        safe_log(logger, logging.ERROR, "halted trading: %s", reason)
+    return reason
+
+
 def evaluate(settings: TraderSettings, session: Session, holder: LeaseHolder) -> Status:
     """One cycle: check preconditions and renew the lease. Never raises for a failed check."""
     status = Status()
@@ -56,6 +96,10 @@ def evaluate(settings: TraderSettings, session: Session, holder: LeaseHolder) ->
     status.holds_lease = holder.acquire(session)
     if not status.holds_lease:
         status.reasons.append("another Trader instance holds the lease")
+    else:
+        cred_error = check_credential_readability(settings, session)
+        if cred_error is not None:
+            status.reasons.append(cred_error)
 
     # No limits are stored yet in T1, so this always lists every required field.
     # The point is that the answer is "disabled", never a permissive default.
