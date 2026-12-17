@@ -63,7 +63,7 @@ Engine. A new path is a bug, not a feature.
 
 Uncertainty means `HALT`, not trade: stale data, a reconciliation difference, an `UNKNOWN` order, a clock
 skew beyond `recvWindow`, an unreadable credential. Never "continue and log a warning".
-When a stored credential cannot be read, the Trader halts fail-closed rather than continuing without reconciliation (intended rule; code change pending in a parallel worktree).
+When a stored credential cannot be read, the Trader halts fail-closed rather than continuing without reconciliation (implemented in `service.check_credential_readability`, merged 2026-12-17, not yet deployed).
 
 ### The exchange is the source of truth (ADR-022)
 
