@@ -89,3 +89,4 @@ One line per record, newest first. Add new entries at the top.
 - [Audit chain forks and the append lock (2026-11-23)](records/2026-11-23-audit-append-race.md) — five forks from concurrent writers, advisory-lock fix, existing forks and anchor failures remain
 - [KORO / Math Atlas, spot part (2026-11-23)](records/2026-11-23-atlas-spot.md) — ADR-069, ATLAS 4h strategy, episode statistics, stock character indicators; slides 04 to 08 not built
 - [Edge-evidence promotion gate (2026-12-15)](records/2026-12-15-edge-evidence-gate.md) — ADR-070, Deflated Sharpe gate on PAPER to APPROVAL, built via opencode and agy then reviewed; not deployed
+- [Release 3d409a6 deployed (2026-12-17)](records/2026-12-17-release-3d409a6.md) — trader, frontend, api and worker on 3d409a6, migrations 0014 and b7e4c2a91f03, scan chain fix; master key permission warning open
