@@ -43,6 +43,12 @@ rather than only a mention in a chat or a record.
 - Off-host backup: run the prepared tool against the host personally, rehearse restoring that encrypted file in isolation, and choose frequency/retention (ADR-040). Fixture verification does not establish a real copy.
 - Firewall: answer the per-port A/B/C/D questions and exact SSH/LAN source questions in `docs/10-OPERATIONS/08-HOST-FIREWALL-PLAN.md`. Identify java 6547 and bridge clients. No rule is approved/applied; nft syntax, IPv6, timed rollback and persistence require a separate owner-led rehearsal.
 
+## Master-key permission incident follow-ups (2026-12-17)
+
+- **Resolve two unknown open exchange orders (owner):** After fixing `~/.aidss-trader-master.key` permissions on 2026-12-17, the reconciler detected 2 open exchange orders unknown to the local ledger (`order_missing_locally`) on `MCT/IDR` and `UNMD/IDR`, repeating every minute. Trader remains `HALTED`. Owner must inspect those orders on Indodax (Runbook R3; R7 if unexpected) and resolve the differences in the Trader UI before any resume (`MEMORY/records/2026-12-17-master-key-permission.md`).
+- **Examine `stale_data` halt at every fresh start (to be examined; not yet judged a defect):** On 2026-12-17 restart, the Trader halted at startup on the `stale_data` circuit breaker (observed `infinity` against the `60 s` limit). Examine the startup sequence and freshness clock before deciding whether this is expected fail-closed startup behaviour or a defect (`MEMORY/records/2026-12-17-master-key-permission.md`).
+- **Halt fail-closed on unreadable stored credential (in progress):** When an active credential exists in `trading.credential` but cannot be decrypted (e.g., master key file missing or unreadable, leaving `fernet = None` in `src/aidss_trader/__main__.py` and `build_client` returning `None` in `src/aidss_trader/runtime/assembly.py`), the Trader must halt fail-closed instead of staying `RUNNING` without reconciliation. Code change is in progress in a parallel worktree (`MEMORY/records/2026-12-17-master-key-permission.md`, `docs/10-OPERATIONS/13-TRADER-MASTER-KEY-FILE.md`).
+
 ## Specification Gaps Found While Writing the Documents
 
 | Gap | Where | Action |

@@ -123,8 +123,10 @@ that encrypted `trading.credential`, the Trader fails closed (`readable = false`
    rm -f "$HOME/.aidss-trader-master.key"
    docker run --rm -v "$HOME:/out" zed378/aidss-trader:<commit-tag> \
      python -m aidss_trader generate-master-key --out /out/.aidss-trader-master.key
-   chmod 0600 "$HOME/.aidss-trader-master.key"
+   sudo chown 999:999 "$HOME/.aidss-trader-master.key"
+   sudo chmod 0400 "$HOME/.aidss-trader-master.key"
    ```
+   See `docs/10-OPERATIONS/13-TRADER-MASTER-KEY-FILE.md` for why `999:999` and `0400` are required (the container runs as uid `999`, while host gid `999` is `systemd-journal`), how to verify readability from inside the container without printing the key, and the owner-gated rollback procedure.
 3. Recreate or restart the `trader` container via the stdin Compose override so the new secret file is mounted:
    ```sh
    cd ~/stocks
