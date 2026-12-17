@@ -156,8 +156,18 @@ _EXCLUDED_BY_DESIGN = frozenset({"profitPeriod", "npm"})
 
 #: Month numbers for the fiscal year ends IDX reports.
 _FISCAL_MONTHS: dict[str, int] = {
-    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
-    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+    "jan": 1,
+    "feb": 2,
+    "mar": 3,
+    "apr": 4,
+    "may": 5,
+    "jun": 6,
+    "jul": 7,
+    "aug": 8,
+    "sep": 9,
+    "oct": 10,
+    "nov": 11,
+    "dec": 12,
 }
 
 
@@ -202,6 +212,7 @@ class IDXMarketDataProvider(MarketDataProvider):
         proxy_url: str | None = None,
         timeout: float = 30.0,
         session: Any | None = None,
+        browser_fetcher: Any | None = None,
         min_request_interval: float | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
@@ -210,6 +221,7 @@ class IDXMarketDataProvider(MarketDataProvider):
         self._proxy_url = _checked_proxy(proxy_url)
         self._timeout = timeout
         self._session = session
+        self._browser_fetcher = browser_fetcher
         self._interval = (
             self.MIN_REQUEST_INTERVAL if min_request_interval is None else min_request_interval
         )
@@ -219,7 +231,18 @@ class IDXMarketDataProvider(MarketDataProvider):
 
     @classmethod
     def from_settings(cls, settings: Settings) -> IDXMarketDataProvider:
-        return cls(impersonate=settings.idx_impersonate, proxy_url=settings.idx_proxy_url)
+        browser_fetcher = None
+        if settings.idx_browser_fallback:
+            from aidss.plugins.adapters.idx_browser import BrowserFetcher
+
+            browser_fetcher = BrowserFetcher(
+                headless=settings.idx_browser_headless, proxy_url=settings.idx_proxy_url
+            )
+        return cls(
+            impersonate=settings.idx_impersonate,
+            proxy_url=settings.idx_proxy_url,
+            browser_fetcher=browser_fetcher,
+        )
 
     # --- transport -------------------------------------------------------
 
@@ -329,6 +352,8 @@ class IDXMarketDataProvider(MarketDataProvider):
             # past it. A route that genuinely closes still dies, just three
             # attempts later, which costs nothing anybody notices.
             self._drop_session()
+            if self._browser_fetcher is not None:
+                return self._get_browser(path, params, referer=referer)
             raise ProviderUnavailableError(
                 self.name,
                 "refused (403) by bot protection - usually intermittent and cleared by "
@@ -341,13 +366,9 @@ class IDXMarketDataProvider(MarketDataProvider):
                 self.name, f"endpoint {path} no longer exists", retryable=False
             )
         if status >= 500:
-            raise ProviderUnavailableError(
-                self.name, f"server error {status}", retryable=True
-            )
+            raise ProviderUnavailableError(self.name, f"server error {status}", retryable=True)
         if status >= 400:
-            raise ProviderUnavailableError(
-                self.name, f"client error {status}", retryable=False
-            )
+            raise ProviderUnavailableError(self.name, f"client error {status}", retryable=False)
 
         try:
             return response.json()
@@ -361,11 +382,41 @@ class IDXMarketDataProvider(MarketDataProvider):
             # and a challenge page on the next. This is the 403 arriving
             # through a different door, so it gets the same answer.
             self._drop_session()
+            if self._browser_fetcher is not None:
+                return self._get_browser(path, params, referer=referer)
             raise ProviderUnavailableError(
                 self.name,
                 f"response was not JSON, most likely a bot-protection page: {body!r}",
                 retryable=True,
             ) from exc
+
+    def _get_browser(self, path: str, params: dict[str, Any], *, referer: str) -> Any:
+        self._wait_for_slot()
+        try:
+            response = self._browser_fetcher.get(
+                f"{BASE_URL}{path}",
+                params=params,
+                headers={
+                    "Accept": "application/json, text/plain, */*",
+                    "Accept-Language": "id-ID,id;q=0.9,en;q=0.8",
+                    "Referer": referer,
+                },
+            )
+            if not 200 <= response.status_code < 300:
+                raise ValueError("browser HTTP refusal")
+            return response.json()
+        except ProviderUnavailableError as exc:
+            if not exc.retryable:
+                raise ProviderUnavailableError(
+                    self.name, self._without_proxy(str(exc)), retryable=False
+                ) from None
+        except Exception:  # noqa: BLE001 - optional transports have their own exception types
+            pass
+        finally:
+            self._last_request_at = self._clock()
+        raise ProviderUnavailableError(
+            self.name, "both paths were refused (curl_cffi and browser fallback)", retryable=True
+        ) from None
 
     # --- the listed-company directory ------------------------------------
 
@@ -482,9 +533,7 @@ class IDXMarketDataProvider(MarketDataProvider):
                 retryable=False,
             )
         if not isinstance(rows, list):
-            raise ProviderUnavailableError(
-                self.name, "`data` was not a list", retryable=False
-            )
+            raise ProviderUnavailableError(self.name, "`data` was not a list", retryable=False)
 
         # Matched exactly rather than trusting `search`, which is a substring
         # filter: querying BBCA also returns BBCAP, and a near-miss ticker is
