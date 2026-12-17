@@ -1,0 +1,15 @@
+{
+  "analysis_version": "stock-pick-replay-v1",
+  "buy_fee_pct": "0.15",
+  "sell_fee_pct": "0.25",
+  "completeness_pct": "90",
+  "bands": [["0", "0.25"], ["0.25", "0.5"], ["0.5", "0.75"], ["0.75", "1"]],
+  "top_n": 20,
+  "horizons": {"1d": 1, "7d": 5, "14d": 10, "30d": 21},
+  "interval_pct": "95",
+  "warmup_sessions": 59,
+  "replay_start": "2025-12-15",
+  "replay_end": "2026-12-14",
+  "guard_version": "d2b-1",
+  "chunk_size": 100
+}
