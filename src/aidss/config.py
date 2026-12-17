@@ -118,6 +118,8 @@ class Settings(BaseSettings):
     #: by the endpoint's bot management; this lets the owner send those requests out through a
     #: network of their own. It can carry credentials, so it is never logged or put in an error.
     idx_proxy_url: str | None = None
+    idx_browser_fallback: bool = False
+    idx_browser_headless: bool = True
 
     ai_base_url: str = "https://api.openai.com/v1"
     ai_api_key: str | None = None

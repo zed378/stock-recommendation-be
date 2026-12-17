@@ -381,8 +381,12 @@ def test_requests_are_paced() -> None:
     """Rate-limited without a published limit, so the pacing is ours to set."""
     clock = FakeClock()
     adapter, _ = provider(
-        {"data": []}, {"data": []}, {"data": []},
-        min_request_interval=1.0, clock=clock, sleep=clock.sleep,
+        {"data": []},
+        {"data": []},
+        {"data": []},
+        min_request_interval=1.0,
+        clock=clock,
+        sleep=clock.sleep,
     )
     adapter.get_fundamentals("BBCA")
     assert clock.slept == [1.0, 1.0]
@@ -444,6 +448,27 @@ def test_a_401_is_not_retryable() -> None:
         adapter.daily_trading_summary(date(2026, 8, 7))
 
     assert caught.value.retryable is False
+
+
+def test_browser_completion_paces_the_next_curl_request() -> None:
+    clock = FakeClock()
+
+    class SlowBrowser(FakeSession):
+        def get(self, url, params=None, headers=None):
+            clock.now += 5
+            return super().get(url, params=params, headers=headers)
+
+    adapter, _ = provider(
+        FakeResponse({}, status=403),
+        browser_fetcher=SlowBrowser({"data": [BBCA_ROW]}),
+        min_request_interval=1,
+        clock=clock,
+        sleep=clock.sleep,
+    )
+    assert metrics(adapter)["pe_ratio"] == Decimal("17.42")
+    adapter._session = FakeSession({"data": [BBCA_ROW]})
+    assert metrics(adapter)["pe_ratio"] == Decimal("17.42")
+    assert clock.slept == [1.0, 1.0]
 
 
 def test_a_challenge_page_served_as_200_is_retryable() -> None:
@@ -553,3 +578,82 @@ def test_the_setting_reaches_the_adapter() -> None:
 
     adapter = IDXMarketDataProvider.from_settings(Settings(idx_proxy_url=PROXY))
     assert adapter._proxy_url == PROXY
+
+
+@pytest.mark.parametrize("status", [403, 200])
+def test_browser_fallback_replays_refused_request_once(status) -> None:
+    browser = FakeSession({"data": [BBCA_ROW]})
+    adapter, session = provider(
+        FakeResponse(None, status=status, text="<html>challenge</html>"),
+        browser_fetcher=browser,
+    )
+    assert metrics(adapter)["total_assets"] == Decimal("1538501.81e9")
+    assert browser.calls == session.calls
+    assert len(browser.calls) == 1
+
+
+@pytest.mark.parametrize("status", [401, 404, 429, 500, 200])
+def test_browser_fallback_only_runs_for_refusals(status) -> None:
+    browser = FakeSession()
+    adapter, _ = provider(
+        FakeResponse({"data": [BBCA_ROW]}, status=status), browser_fetcher=browser
+    )
+    if status == 200:
+        assert metrics(adapter)["pe_ratio"] == Decimal("17.42")
+    else:
+        with pytest.raises(ProviderUnavailableError):
+            metrics(adapter)
+    assert browser.calls == []
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        FakeResponse({}, status=403),
+        FakeResponse(None, text="<html>challenge</html>"),
+        RuntimeError(f"proxy failure {PROXY}"),
+    ],
+)
+def test_browser_second_refusal_is_retryable_and_redacted(answer) -> None:
+    browser = FakeSession(answer)
+    adapter, _ = provider(FakeResponse({}, status=403), browser_fetcher=browser, proxy_url=PROXY)
+    with pytest.raises(ProviderUnavailableError, match="both paths were refused") as caught:
+        metrics(adapter)
+    assert caught.value.retryable is True
+    assert "proxyuser" not in str(caught.value)
+    assert "proxysecret" not in str(caught.value)
+    assert len(browser.calls) == 1
+
+
+def test_browser_settings_are_opt_in_and_lazy(monkeypatch) -> None:
+    import sys
+
+    from aidss.config import Settings
+
+    monkeypatch.setitem(sys.modules, "cloakbrowser", None)
+    settings = Settings()
+    assert settings.idx_browser_fallback is False
+    assert settings.idx_browser_headless is True
+    assert IDXMarketDataProvider.from_settings(settings)._browser_fetcher is None
+    enabled = IDXMarketDataProvider.from_settings(
+        Settings(
+            idx_browser_fallback=True,
+            idx_browser_headless=False,
+            idx_proxy_url=PROXY,
+        )
+    )
+    assert enabled._browser_fetcher is not None
+    assert enabled._browser_fetcher._headless is False
+    assert enabled._browser_fetcher._proxy_url == PROXY
+
+
+def test_browser_missing_library_install_hint_survives_adapter(monkeypatch) -> None:
+    import sys
+
+    from aidss.plugins.adapters.idx_browser import BrowserFetcher
+
+    monkeypatch.setitem(sys.modules, "cloakbrowser", None)
+    adapter, _ = provider(FakeResponse({}, status=403), browser_fetcher=BrowserFetcher())
+    with pytest.raises(ProviderUnavailableError, match="pip install cloakbrowser") as caught:
+        metrics(adapter)
+    assert caught.value.retryable is False
