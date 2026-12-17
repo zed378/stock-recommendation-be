@@ -1,0 +1,143 @@
+# Optional worker-only image with pluggable browser fallback for the IDX adapter.
+#
+# Replaces `Dockerfile.worker-cloak`. Extends the API/worker image built from `Dockerfile` with
+# only the Python extra (and runtime OS libraries when needed) for the chosen `BACKEND`:
+#   - none         (default) no browser libraries or extras installed
+#   - camoucat     MPL-2.0 Firefox/Playwright extra (`[camoucat]`); browser fetched on the host
+#                  into the persistent cache volume via `camoucat fetch` (no license key)
+#   - moli         Apache-2.0 Rust/V8 binary runs OUTSIDE this image (external CDP endpoint);
+#                  this image installs only the Python Playwright client package (no GUI libs)
+#   - cloakbrowser closed-source stealth Chromium extra (`[cloak]`); requires runtime
+#                  `CLOAKBROWSER_LICENSE_KEY` from the host environment
+#   - all          installs both `[camoucat]` and `[cloak]` Python extras (for owner bake-off)
+#
+# Hard rules:
+# - Worker only: never deploy this image for `api`, `frontend`, `trader`, or `signals`.
+# - Do NOT bake any browser binary (`camoucat fetch`, Chromium, or Moli) into the image at build
+#   time; browser binaries live in `/var/cache/aidss-browser` (or outside the container for Moli).
+# - Do NOT pass `CLOAKBROWSER_LICENSE_KEY` as a build arg or bake it into the image; supply it
+#   only at runtime from a host-only environment file (mode 0600, outside git) when using
+#   `cloakbrowser`.
+#
+# Example builds (from a clean `git archive` export, after building the base image from `Dockerfile`):
+#   docker build -t zed378/aidss-api:<TAG> .
+#   docker build -f Dockerfile.worker-browser \
+#       --build-arg BASE_IMAGE=zed378/aidss-api:<TAG> \
+#       --build-arg BACKEND=camoucat \
+#       -t zed378/aidss-worker-browser:<TAG> .
+
+ARG BASE_IMAGE=aidss-api:local
+FROM ${BASE_IMAGE}
+
+ARG BACKEND=none
+ARG CAMOUCAT_VERSION=""
+ARG CLOAKBROWSER_VERSION=""
+ARG PLAYWRIGHT_VERSION=""
+
+# Fail closed on unknown BACKEND values before installing anything.
+RUN case "${BACKEND}" in \
+        none|camoucat|moli|cloakbrowser|cloak|all) ;; \
+        *) echo "Unsupported BACKEND='${BACKEND}' (expected: none, camoucat, moli, cloakbrowser, all)" >&2; exit 1 ;; \
+    esac
+
+# Runtime OS shared libraries on Debian slim (handles both bookworm and trixie t64 package names)
+# only for backends that run a browser inside this container. `none` and `moli` install none.
+RUN set -eu; \
+    case "${BACKEND}" in \
+        none|moli) exit 0 ;; \
+    esac; \
+    apt-get update; \
+    if apt-cache show libasound2t64 >/dev/null 2>&1; then \
+        T64_COMMON="libasound2t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 libcups2t64 libglib2.0-0t64"; \
+        T64_FIREFOX="libgtk-3-0t64 libxt6t64"; \
+    else \
+        T64_COMMON="libasound2 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libcups2 libglib2.0-0"; \
+        T64_FIREFOX="libgtk-3-0 libxt6"; \
+    fi; \
+    EXTRA_LIBS=""; \
+    case "${BACKEND}" in \
+        camoucat|all) EXTRA_LIBS="libdbus-glib-1-2 libfontconfig1 libfreetype6 libxrender1 ${T64_FIREFOX}" ;; \
+    esac; \
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        fonts-liberation \
+        libcairo2 \
+        libdbus-1-3 \
+        libdrm2 \
+        libexpat1 \
+        libgbm1 \
+        libnspr4 \
+        libnss3 \
+        libpango-1.0-0 \
+        libx11-6 \
+        libx11-xcb1 \
+        libxcb1 \
+        libxcomposite1 \
+        libxdamage1 \
+        libxext6 \
+        libxfixes3 \
+        libxkbcommon0 \
+        libxrandr2 \
+        libxshmfence1 \
+        xdg-utils \
+        ${T64_COMMON} \
+        ${EXTRA_LIBS}; \
+    rm -rf /var/lib/apt/lists/*
+
+# Ensure the optional extras definitions are present even if BASE_IMAGE predates them.
+COPY pyproject.toml ./
+
+# Install only the Python packages for the chosen BACKEND; never download browser binaries at build time.
+# For `moli`, the Moli Rust/V8 binary runs outside this image serving CDP; only the Python Playwright client is installed.
+RUN set -eu; \
+    case "${BACKEND}" in \
+        none) \
+            echo "BACKEND=none: skipping optional browser extras" ;; \
+        camoucat) \
+            if [ -n "${CAMOUCAT_VERSION}" ]; then \
+                pip install --no-cache-dir "camoucat[geoip]==${CAMOUCAT_VERSION}"; \
+            else \
+                pip install --no-cache-dir -e ".[camoucat]"; \
+            fi ;; \
+        cloakbrowser|cloak) \
+            if [ -n "${CLOAKBROWSER_VERSION}" ]; then \
+                printf 'cloakbrowser==%s\n' "${CLOAKBROWSER_VERSION}" > /tmp/cloak-constraints.txt; \
+                pip install --no-cache-dir -c /tmp/cloak-constraints.txt -e ".[cloak]"; \
+                rm -f /tmp/cloak-constraints.txt; \
+            else \
+                pip install --no-cache-dir -e ".[cloak]"; \
+            fi ;; \
+        moli) \
+            if [ -n "${PLAYWRIGHT_VERSION}" ]; then \
+                pip install --no-cache-dir "playwright==${PLAYWRIGHT_VERSION}"; \
+            else \
+                pip install --no-cache-dir playwright; \
+            fi ;; \ \
+        all) \
+            if [ -n "${CAMOUCAT_VERSION}" ]; then \
+                pip install --no-cache-dir "camoucat[geoip]==${CAMOUCAT_VERSION}"; \
+            else \
+                pip install --no-cache-dir -e ".[camoucat]"; \
+            fi; \
+            if [ -n "${CLOAKBROWSER_VERSION}" ]; then \
+                printf 'cloakbrowser==%s\n' "${CLOAKBROWSER_VERSION}" > /tmp/cloak-constraints.txt; \
+                pip install --no-cache-dir -c /tmp/cloak-constraints.txt -e ".[cloak]"; \
+                rm -f /tmp/cloak-constraints.txt; \
+            else \
+                pip install --no-cache-dir -e ".[cloak]"; \
+            fi ;; \
+    esac
+
+# Persistent cache path for runtime browser downloads (`camoucat fetch` via XDG_CACHE_HOME and
+# CloakBrowser via CLOAKBROWSER_CACHE_DIR / `/root/.cloakbrowser`).
+RUN mkdir -p /var/cache/aidss-browser/cloakbrowser /var/cache/aidss-browser/playwright && \
+    rm -rf /root/.cloakbrowser && \
+    ln -s /var/cache/aidss-browser/cloakbrowser /root/.cloakbrowser
+
+ENV XDG_CACHE_HOME=/var/cache/aidss-browser \
+    CLOAKBROWSER_CACHE_DIR=/var/cache/aidss-browser/cloakbrowser \
+    PLAYWRIGHT_BROWSERS_PATH=/var/cache/aidss-browser/playwright
+
+VOLUME ["/var/cache/aidss-browser"]
+
+CMD ["python", "-m", "aidss.jobs"]

@@ -58,6 +58,12 @@ kronos = [
 cloak = [
     "cloakbrowser",
 ]
+# Optional open-source (MPL-2.0) Firefox/Playwright fallback for the IDX adapter (off by default,
+# imported lazily). Exact version pin is to-be-confirmed against PyPI by the owner before building
+# an image (see docs/10-OPERATIONS/11-IDX-BROWSER-FALLBACK.md).
+camoucat = [
+    "camoucat[geoip]==0.4.11",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
