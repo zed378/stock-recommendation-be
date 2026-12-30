@@ -78,32 +78,21 @@ required: something outside the Trader that alerts when its heartbeat stops (`05
 
 ## Frontend Build and Edge (`frontend/vite.config.ts`, `frontend/nginx.conf`)
 
-Added in the revamp commits (`8bfc916..f1736f2`); **not deployed**, and **`frontend/nginx.conf` has not
-been run against an nginx binary or container in this worktree**.
+Added by the revamp; **not deployed**, and **`frontend/nginx.conf` has not been run against an nginx
+binary or container**.
 
-- **Landing page pre-render:** `prerenderLandingPlugin()` in `frontend/vite.config.ts` runs an SSR build of
-  `frontend/src/landing/prerender.tsx` during `vite build` and writes `dist/landing.html` with default
-  Indonesian markup and `<link rel="canonical" href="https://aidss.zedth.my.id/" />`, leaving
-  `dist/index.html` empty-root for signed-in app routes. (The landing page implementation itself may still
-  be replaced.)
-- **Crawler and indexing settings:** `frontend/index.html` sets `lang="id"`, title, description, Open Graph
-  and Twitter tags pointing at `/og-image.png`, and `<meta name="robots" content="noindex" />`.
-  `frontend/public/robots.txt` contains `User-agent: *` with no `Disallow`, keeping crawling allowed so
+- **Landing page pre-render:** `vite build` renders the Indonesian landing page from
+  `frontend/src/landing/prerender.tsx` into `dist/index.html` and gives font files content-hashed names.
+- **Crawler and indexing settings:** the page carries `<meta name="robots" content="noindex" />` and Open
+  Graph tags pointing at `/landing-preview.png`. `frontend/public/robots.txt` allows crawling so that
   `noindex` can be read.
-- **nginx routing and caching additions (`frontend/nginx.conf`):**
-  - `location = /`: `Cache-Control: no-store`, `try_files /landing.html /index.html`.
-  - `location = /landing.html`: `internal;` with `Cache-Control: no-store` (prevents direct external
-    requests to `/landing.html`).
-  - `location /fonts/`: `expires 30d`, `Cache-Control: public, max-age=2592000`, `try_files $uri =404`
-    (30 days rather than 1 year immutable because font filenames are not content-hashed).
-  - `location = /robots.txt`: `default_type text/plain`, `Cache-Control: public, max-age=3600`,
-    `try_files $uri =404`.
-  - `location = /sitemap.xml`: `try_files $uri =404` (returns 404 instead of falling through to
-    `index.html`).
-  - Security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
-    `Referrer-Policy: strict-origin-when-cross-origin`) are repeated inside `/static/`, `/fonts/`,
-    `/robots.txt`, `/`, `/landing.html`, and `/index.html` because nginx drops server-level `add_header`
-    directives inside any location that defines its own `add_header`.
+- **nginx routing and caching (`frontend/nginx.conf`):**
+  - Content-hashed `/fonts/*.woff2`: 1 year, `immutable`. Other `/fonts/` files: `try_files $uri =404`.
+  - `location = /robots.txt`: `text/plain`; `location = /sitemap.xml`: `404`;
+    `location = /landing-preview.png`: `try_files $uri =404`.
+  - `location = /index.html`: `Cache-Control: no-store`.
+  - Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`) are repeated in
+    every location that sets its own `add_header`, because nginx then drops the server-level ones.
 - Pre-existing rule retained: `/api/docs`, `/api/redoc`, and `/api/openapi.json` return `404` at the edge.
 
 ## Deployment Procedure

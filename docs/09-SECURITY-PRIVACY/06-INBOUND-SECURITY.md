@@ -33,13 +33,11 @@ describes no webhook or callback to the Trader**, so there is no signed inbound 
 Security headers on every response (the analysis platform already adds a set; the Trader applies an
 equivalent), including `Cache-Control: no-store` on authenticated responses that carry positions.
 
-In `frontend/nginx.conf` (revamp commits `8bfc916..f1736f2`, not yet run or deployed),
-`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and
-`Referrer-Policy: strict-origin-when-cross-origin` are repeated inside `/static/`, `/fonts/`,
-`/robots.txt`, `/`, `/landing.html`, and `/index.html` because nginx drops server-level `add_header`
-directives in any location that defines its own `add_header`. `/landing.html` is marked `internal;`,
-and `/sitemap.xml` returns `404` when absent. (Blocking `/api/docs`, `/api/redoc`, and
-`/api/openapi.json` with `404` predates `8bfc916`.)
+In `frontend/nginx.conf` (revamp, not yet run or deployed), `X-Content-Type-Options: nosniff`,
+`X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin` are repeated inside
+`/static/`, the content-hashed `/fonts/` location, and `/index.html`, because nginx drops server-level
+`add_header` directives in any location that defines its own. `/sitemap.xml` returns `404`. (Blocking
+`/api/docs`, `/api/redoc`, and `/api/openapi.json` with `404` predates the revamp.)
 
 ## The Notification Channel Is Not an Inbound Path
 

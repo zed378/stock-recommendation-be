@@ -128,14 +128,15 @@ Updated in `frontend/src/index.css`, `frontend/src/components/primitives.tsx`, `
 
 ## 9. Public Landing Page (`/`) and Registration Behaviour
 
-The landing page implementation in `frontend/src/pages/Landing.tsx` and `frontend/src/landing/` **may still be replaced by another implementation**. This section records only the behaviour required by `docs/superpowers/plans/2026-12-30-landing-revamp.md` and enforced by repository metadata/delivery config:
+The implementation is in `frontend/src/pages/Landing.tsx` and `frontend/src/landing/` (maintenance notes in `frontend/src/landing/README.md`). This section records the behaviour required by `docs/superpowers/plans/2026-12-30-landing-revamp.md`:
 
 - Keeps the existing palette tokens and Newsreader/Inter self-hosted fonts; states no fabricated prices, percentages, performance claims, testimonials, or real stock codes with sample figures.
 - Accurately reflects the analysis pipeline (prices, fundamentals, news; Kronos forecast and agent debate marked as optional; counter-evidence rejection rule; confidence explained as evidence strength, not probability of price rise) and a dated Trader disclosure without publishing order or infrastructure details.
 - Shows a qualitative sample card clearly marked as a sample, not a recommendation, with no numeric figures.
 - Registration-aware CTAs driven by `GET /auth/registration-status`, defaulting to closed when loading or on request failure; `frontend/src/pages/Login.tsx` supports `?mode=signup` only when registration is open and fails closed so "Sign up" never flashes.
-- Initial HTML (`frontend/index.html`) uses `lang="id"`, carries title, description, Open Graph, and Twitter tags pointing at `/og-image.png`, and includes `<meta name="robots" content="noindex" />`.
-- Build-time pre-rendering (`frontend/vite.config.ts`, `frontend/src/landing/prerender.tsx`) outputs `dist/landing.html` with a `<link rel="canonical" href="https://aidss.zedth.my.id/" />` and default Indonesian markup, leaving `dist/index.html` clean for app routes.
+- Initial HTML uses `lang="id"`, carries title, description, Open Graph and Twitter tags pointing at `/landing-preview.png`, a canonical link, and `<meta name="robots" content="noindex" />`.
+- The build (`frontend/vite.config.ts`, `frontend/src/landing/prerender.tsx`) renders the Indonesian landing page into `dist/index.html`. React hydrates it at `/`; other routes and English readers render on the client.
+- `node src/landing/check-build.mjs`, run after `npm run build`, checks the built page in a local Chrome.
 - Edge delivery (`frontend/nginx.conf`, `frontend/public/robots.txt`): documented in `docs/10-OPERATIONS/02-DEPLOYMENT-ARCHITECTURE.md`.
 
 ---
@@ -144,6 +145,5 @@ The landing page implementation in `frontend/src/pages/Landing.tsx` and `fronten
 
 - **No live browser QA** was run across the revamped application (layout, keyboard flows, mobile `390 px`, or screen-reader checks).
 - **`frontend/nginx.conf` was never executed** against an nginx binary or container in this worktree.
-- **Not deployed:** none of the revamp commits (`8bfc916..f1736f2`) are deployed to production.
-- **No new Lighthouse or Core Web Vitals measurement** was taken for the landing page or signed-in app.
-- **Landing page implementation stability:** `frontend/src/pages/Landing.tsx` and `frontend/src/landing/` may be replaced by another implementation before deployment.
+- **Not deployed:** none of the revamp commits are deployed to production.
+- **Landing page:** checked by `check-build.mjs` in headless Chrome and by unit tests; not on a physical phone, with a screen reader, or behind the real nginx.

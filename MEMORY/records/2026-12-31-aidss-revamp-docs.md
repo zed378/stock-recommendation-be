@@ -122,3 +122,17 @@ No security-relevant code change. Documented `frontend/nginx.conf` header repeti
 - Plans: `docs/superpowers/plans/2026-12-30-aidss-revamp.md`, `docs/superpowers/plans/2026-12-30-landing-revamp.md`
 - New docs: `docs/07-API-CONTRACTS/03-ANALYSIS-PLATFORM-API.md`, `docs/04-UX-UI/04-ANALYSIS-PLATFORM-REVAMP.md`
 - Related records: `MEMORY/records/2026-11-16-landing-redesign.md`, `MEMORY/records/2026-11-16-u-production-landing-measure.md`
+
+---
+
+## Update 2026-12-31: landing page replaced
+
+The landing page described above was replaced by a second, independent implementation (merge of
+`feat/rv-landing-oc`). Statements above about `dist/landing.html`, `/og-image.png`, the `/` and
+`/landing.html` nginx locations and the 30-day font cache no longer apply; the current behaviour is in
+`docs/10-OPERATIONS/02-DEPLOYMENT-ARCHITECTURE.md` and `frontend/src/landing/README.md`.
+
+Checked on the merge: typecheck, 320 frontend tests, build, `check-build.mjs` (both languages), lint with
+two existing warnings, and 61 Python frontend-source and architecture tests. The tab-title tests were
+rewritten because the bell now takes its base title from the translated app name.
+
