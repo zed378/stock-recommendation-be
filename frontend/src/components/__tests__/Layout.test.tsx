@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthContext, type Auth } from "@/auth/context";
@@ -68,6 +69,15 @@ const sidebar = (c: HTMLElement) => c.querySelector("#app-sidebar");
 const toggle = (c: HTMLElement) => c.querySelector<HTMLButtonElement>('button[aria-controls="app-sidebar"]');
 
 describe("collapsible desktop sidebar", () => {
+  it("keeps focus on the replacement toggle when hiding and showing the column", async () => {
+    const user = userEvent.setup();
+    const { container } = renderShell();
+    await user.click(screen.getByRole("button", { name: "Hide menu" }));
+    expect(toggle(container)).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: "Hide menu" })).toHaveFocus();
+  });
+
   it("is shown by default, with a labelled control that says it is open", () => {
     const { container } = renderShell();
     expect(sidebar(container)).toBeInTheDocument();
@@ -129,6 +139,23 @@ describe("collapsible desktop sidebar", () => {
 // each one carries the phone height itself. jsdom has no layout: this pins the classes; the sizes were
 // measured in a browser at 375, 360 and 320px.
 describe("header tap targets on phones", () => {
+  it("moves focus into the drawer, wraps at both ends and returns it on Escape", async () => {
+    const user = userEvent.setup();
+    renderShell();
+    const menu = screen.getByRole("button", { name: "Open menu" });
+    await user.click(menu);
+    const drawer = screen.getByRole("dialog");
+    const first = within(drawer).getAllByRole("button")[0];
+    expect(first).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(within(drawer).getAllByRole("link").at(-1)).toHaveFocus();
+    await user.tab();
+    expect(first).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(drawer).not.toBeInTheDocument();
+    expect(menu).toHaveFocus();
+  });
+
   it("gives the menu, language, and sign-out controls a 44px minimum below sm", () => {
     renderShell();
     const menu = screen.getAllByRole("button", { name: "Open menu" })[0];
@@ -136,6 +163,7 @@ describe("header tap targets on phones", () => {
     for (const name of ["id", "en"]) {
       expect(screen.getByRole("button", { name })).toHaveClass("max-sm:min-h-11", "max-sm:min-w-11");
     }
+    expect(screen.getByRole("button", { name: "en", pressed: true })).toHaveClass("font-semibold");
     const signOut = screen.getByRole("button", { name: "Sign out" });
     expect(signOut).toHaveClass("max-sm:min-h-11", "max-sm:whitespace-nowrap");
   });
@@ -143,6 +171,7 @@ describe("header tap targets on phones", () => {
   it("hides the brand text on phones so the search trigger and controls fit at 390px", () => {
     const { container } = renderShell();
     const brand = container.querySelector<HTMLAnchorElement>("header a[href='/']");
+    expect(brand).toHaveAttribute("aria-label", locales.en["app.shortName"]);
     expect(brand).toHaveClass("max-sm:min-h-11", "max-[23rem]:hidden");
     expect(brand?.querySelector("span")).toHaveClass("max-sm:hidden");
     expect(screen.getByRole("button", { name: "Open ticker search" })).toHaveClass(

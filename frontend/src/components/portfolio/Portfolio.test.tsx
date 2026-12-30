@@ -102,6 +102,7 @@ describe("Portfolio risk", () => {
     ] });
     expect(await screen.findByText("Source: holding-feed")).toBeVisible();
     const first = screen.getByRole("link", { name: "BBCA" }).closest("tr")!;
+    expect(within(first).getByRole("button", { name: /BBCA/ })).toHaveClass("whitespace-nowrap");
     expect(first).toHaveTextContent("Source: Manual entry");
     expect(first).toHaveTextContent("Holding updated:");
     expect(first.querySelector(`time[datetime="${priceTime}"]`)).toBeVisible();
@@ -292,6 +293,7 @@ describe("Portfolio simulation", () => {
     }]]);
     expect(api.DELETE).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { name: "What-if simulation" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 3, name: "Simulation results" })).toHaveAttribute("aria-live", "polite");
     expect(screen.getByText(/saved holdings stay unchanged/i)).toBeVisible();
     for (const name of ["Before", "After", "Change"]) {
       expect(within(table).getByRole("columnheader", { name })).toBeVisible();

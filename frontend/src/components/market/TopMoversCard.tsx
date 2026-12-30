@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/i18n/context";
-import { Empty, tickerLinkHitArea } from "@/components/primitives";
+import { Empty } from "@/components/primitives";
 import { DirectionValue, MissingValue } from "./DirectionValue";
 import {
   formatCompactCount,
@@ -34,10 +34,6 @@ export function TopMoversCard({
   const [active, setActive] = useState<MoverTab>("gainers");
   const buttonRefs = useRef<Partial<Record<MoverTab, HTMLButtonElement | null>>>({});
 
-  useEffect(() => {
-    buttonRefs.current[active]?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [active]);
-
   const tabId = (tab: MoverTab) => `${idPrefix}-tab-${tab}`;
   const panelId = (tab: MoverTab) => `${idPrefix}-panel-${tab}`;
 
@@ -46,6 +42,7 @@ export function TopMoversCard({
     if (!target) return;
     setActive(target);
     buttonRefs.current[target]?.focus();
+    buttonRefs.current[target]?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -150,7 +147,7 @@ export function TopMoversCard({
               aria-selected={selected}
               aria-controls={panelId(tab)}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActive(tab)}
+              onClick={() => moveTo(index)}
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors sm:py-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
                 selected
@@ -182,12 +179,12 @@ export function TopMoversCard({
                     <div className="min-w-0">
                       <Link
                         to={`/assets/${encodeURIComponent(row.ticker)}`}
-                        className={`font-mono text-sm font-semibold text-ink hover:text-rise ${tickerLinkHitArea}`}
+                        className="inline-flex min-h-11 min-w-11 items-center font-mono text-sm font-semibold text-ink hover:text-rise"
                       >
                         {row.ticker}
                       </Link>
                       {row.name && (
-                        <p className="mt-0.5 truncate text-xs text-muted">{row.name}</p>
+                        <p className="mt-0.5 wrap-anywhere text-xs text-muted">{row.name}</p>
                       )}
                       <p className="text-xs text-faint">
                         {row.sector ?? t("market.missing.sector")}
@@ -257,7 +254,7 @@ export function TopMoversCard({
                           {row.ticker}
                         </Link>
                         {row.name && (
-                          <div className="max-w-56 truncate text-xs text-muted">{row.name}</div>
+                          <div className="max-w-56 wrap-anywhere text-xs text-muted">{row.name}</div>
                         )}
                         <div className="text-xs text-faint">
                           {row.sector ?? t("market.missing.sector")}

@@ -258,7 +258,7 @@ export function Portfolio() {
                       <td className="text-right sm:py-2.5 max-sm:col-start-2 max-sm:row-start-1">
                         <Button
                           aria-label={t("portfolio.removeTicker", { ticker: holding.ticker })}
-                          className="text-fall!"
+                          className="whitespace-nowrap text-fall!"
                           variant="danger"
                           size="sm"
                           disabled={saving}
@@ -298,7 +298,7 @@ export function Portfolio() {
 function HoldingValue({ label, children }: { label: string; children: ReactNode }) {
   return (
     <td className="text-right sm:py-2.5 sm:pr-4 max-sm:col-span-2 max-sm:flex max-sm:justify-between max-sm:gap-3">
-      <span aria-hidden className="text-muted sm:hidden">{label}</span>
+      <span aria-hidden className="shrink-0 text-left text-muted sm:hidden">{label}</span>
       <div className="min-w-0 font-mono tnum [&>span]:justify-end">{children}</div>
     </td>
   );

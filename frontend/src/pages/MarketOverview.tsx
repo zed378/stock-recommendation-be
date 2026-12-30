@@ -95,7 +95,7 @@ export function MarketOverview() {
                 type="date"
                 value={selectedDate}
                 onChange={(event) => updateParams(event.target.value, moversLimit)}
-                className={inlineControlClass}
+                className={`${inlineControlClass} scheme-dark focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-rise`}
               />
               {selectedDate && (
                 <Button

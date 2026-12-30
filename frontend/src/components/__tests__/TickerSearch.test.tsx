@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useParams } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nContext, type I18n } from "@/i18n/context";
@@ -63,6 +64,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -157,12 +159,15 @@ describe("TickerSearch", () => {
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "zzzz" } });
 
-    expect(await screen.findByText(/No tickers matched "zzzz"/i)).toBeVisible();
+    const message = await screen.findByText(/No tickers matched "zzzz"/i);
+    expect(message).toBeVisible();
+    expect(message).toHaveClass("wrap-anywhere");
     fireEvent.keyDown(input, { key: "Enter" });
     expect(screen.queryByTestId("asset-route")).not.toBeInTheDocument();
   });
 
-  it("shows an error state with a working Retry button", async () => {
+  it("keeps the results keyboard accessible after retrying a failed search", async () => {
+    const user = userEvent.setup();
     getMock
       .mockResolvedValueOnce({ data: undefined, error: { detail: "Search failed" } })
       .mockResolvedValueOnce({ data: SAMPLE_RESULTS, error: undefined });
@@ -173,9 +178,10 @@ describe("TickerSearch", () => {
     fireEvent.change(input, { target: { value: "bb" } });
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Search failed");
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByRole("option", { name: /BBCA/i })).toBeVisible();
+    expect(input).toHaveFocus();
   });
 
   it("closes on Escape and clears with the clear button while keeping focus", async () => {
@@ -213,6 +219,50 @@ describe("TickerSearch", () => {
     searchInput.blur();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     expect(searchInput).toHaveFocus();
+  });
+
+  it.each(["desktop", "mobile"])("returns to the field that invoked Ctrl+K on %s", async (viewport) => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: viewport === "desktop", addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    const user = userEvent.setup();
+    const { container } = renderSearch();
+    const filter = container.appendChild(document.createElement("input"));
+    filter.focus();
+    await user.keyboard("{Control>}k{/Control}");
+    expect(screen.getByRole("combobox", { expanded: true })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(filter).toHaveFocus();
+  });
+
+  it("dismisses the inline popup on Tab out and on Escape from Clear", async () => {
+    const user = userEvent.setup();
+    renderSearch();
+    const input = screen.getByRole("combobox");
+    await user.click(input);
+    await user.tab();
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    await user.type(input, "b");
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Clear search" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(input).toHaveFocus();
+    expect(input).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("wraps mobile focus and accepts Escape from the close button", async () => {
+    const user = userEvent.setup();
+    renderSearch();
+    const trigger = screen.getByRole("button", { name: "Open ticker search" });
+    await user.click(trigger);
+    const dialog = within(screen.getByRole("dialog"));
+    await waitFor(() => expect(dialog.getByRole("combobox")).toHaveFocus());
+    expect(dialog.getByRole("combobox")).toHaveAttribute("placeholder", locales.en["search.label"]);
+    await user.tab({ shift: true });
+    expect(dialog.getByRole("button")).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 
   it("offers a mobile trigger button that opens a dialog, searches, and closes on Escape", async () => {

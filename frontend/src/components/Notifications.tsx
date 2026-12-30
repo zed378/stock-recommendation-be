@@ -51,6 +51,7 @@ export function NotificationBell() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
+  const bell = useRef<HTMLButtonElement>(null);
 
   const unread = useQuery({
     queryKey: ["notifications-unread-count"],
@@ -117,7 +118,10 @@ export function NotificationBell() {
       if (!container.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        bell.current?.focus();
+      }
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -130,8 +134,15 @@ export function NotificationBell() {
   const count = unread.data ?? 0;
 
   return (
-    <div ref={container} className="relative">
+    <div
+      ref={container}
+      className="sm:relative"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
+        ref={bell}
         onClick={() => setOpen((was) => !was)}
         aria-label={count > 0 ? t("notif.unread", { count }) : t("notif.open")}
         aria-expanded={open}
@@ -150,19 +161,19 @@ export function NotificationBell() {
             // theme already means something - green is a rise, amber is a
             // `watchlist` stance - and a badge borrowing one would say
             // something about the contents it has not read.
-            className="absolute -right-0.5 -top-0.5 max-sm:right-1 max-sm:top-1 min-w-[1.05rem] rounded-full bg-ink px-1 text-[0.625rem] font-semibold leading-[1.05rem] text-surface"
+            className="absolute right-0 -top-0.5 max-sm:right-1 max-sm:top-1 min-w-[1.05rem] rounded-full bg-ink px-1 text-[0.625rem] font-semibold leading-[1.05rem] text-surface"
           >
             {count > 99 ? "99+" : count}
           </span>
         )}
       </button>
 
-      {open && <NotificationPanel onClose={() => setOpen(false)} />}
+      {open && <NotificationPanel onClose={() => setOpen(false)} focusBell={() => bell.current?.focus()} />}
     </div>
   );
 }
 
-function NotificationPanel({ onClose }: { onClose: () => void }) {
+function NotificationPanel({ onClose, focusBell }: { onClose: () => void; focusBell: () => void }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const [includeRead, setIncludeRead] = useState(false);
@@ -204,21 +215,26 @@ function NotificationPanel({ onClose }: { onClose: () => void }) {
   });
 
   const unreadRows = (list.data ?? []).filter((row) => row.status !== "read");
+  const updateError = markRead.error ?? markAllRead.error;
 
   return (
     <div
       role="dialog"
       aria-label={t("notif.title")}
-      className="absolute right-0 top-full z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-line bg-surface shadow-lg"
+      className="absolute right-4 top-full z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-line bg-surface shadow-lg sm:right-0"
     >
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
         <span className="text-sm font-medium text-ink">{t("notif.title")}</span>
         <div className="ml-auto flex items-center gap-3">
           {unreadRows.length > 0 && (
             <button
-              onClick={() => markAllRead.mutate()}
+              onClick={() => {
+                focusBell();
+                markRead.reset();
+                markAllRead.mutate();
+              }}
               disabled={markAllRead.isPending}
-              className="text-xs text-muted transition-colors hover:text-ink disabled:opacity-50"
+              className="text-xs text-muted transition-colors hover:text-ink disabled:opacity-50 max-sm:min-h-11 max-sm:min-w-11"
             >
               {t("notif.markAllRead")}
             </button>
@@ -227,12 +243,13 @@ function NotificationPanel({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
+      {updateError && <div role="alert"><ErrorNote message={updateError.message} /></div>}
       <div className="max-h-104 overflow-y-auto">
         {list.isLoading && <Loading label={t("common.loading")} />}
         {list.error && (
           <ErrorNote
             message={(list.error as Error).message}
-            onRetry={() => list.refetch()}
+            onRetry={() => { focusBell(); list.refetch(); }}
           />
         )}
         {list.data && list.data.length === 0 && (
@@ -242,14 +259,18 @@ function NotificationPanel({ onClose }: { onClose: () => void }) {
           <NotificationRow
             key={row.id}
             notification={row}
-            onRead={() => markRead.mutate(row.id)}
+            onRead={() => {
+              focusBell();
+              markAllRead.reset();
+              markRead.mutate(row.id);
+            }}
             onNavigate={onClose}
           />
         ))}
       </div>
 
       <div className="border-t border-line px-3 py-2">
-        <label className="flex cursor-pointer items-center gap-2 text-xs text-muted">
+        <label className="flex cursor-pointer items-center gap-2 text-xs text-muted max-sm:min-h-11">
           <input
             type="checkbox"
             checked={includeRead}
@@ -292,7 +313,7 @@ function MuteToggle() {
       aria-pressed={muted}
       title={muted ? t("notif.unmute") : t("notif.mute")}
       aria-label={muted ? t("notif.unmute") : t("notif.mute")}
-      className="text-faint transition-colors hover:text-ink"
+      className="inline-flex items-center justify-center text-faint transition-colors hover:text-ink max-sm:size-11"
     >
       {muted ? <MutedIcon /> : <SoundIcon />}
     </button>
@@ -369,7 +390,7 @@ function NotificationRow({
           <Link
             to={destination.to}
             onClick={onNavigate}
-            className="text-muted transition-colors hover:text-rise"
+            className="inline-flex items-center text-muted transition-colors hover:text-rise max-sm:min-h-11"
           >
             {destination.label}
           </Link>
@@ -377,7 +398,7 @@ function NotificationRow({
         {isUnread && (
           <button
             onClick={onRead}
-            className="ml-auto text-faint transition-colors hover:text-muted"
+            className="ml-auto text-faint transition-colors hover:text-muted max-sm:min-h-11"
           >
             {t("notif.markRead")}
           </button>
@@ -447,7 +468,7 @@ function body(
     return t("notif.body.screen_matched", {
       screen: context.screen_name,
       matched: context.matched,
-      considered: typeof context.considered === "number" ? context.considered : 0,
+      considered: typeof context.considered === "number" ? context.considered : t("common.none"),
       tickers: tickers.join(", ") || "—",
     });
   }

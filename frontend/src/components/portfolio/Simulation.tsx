@@ -112,7 +112,7 @@ function Comparison({ result }: { result: SimulationResult }) {
 
   return (
     <div className="mt-6 space-y-3 border-t border-line pt-4">
-      <h3 className="text-sm font-medium"><span role="status">{t("portfolio.results")}</span></h3>
+      <h3 aria-live="polite" className="text-sm font-medium">{t("portfolio.results")}</h3>
       <div id={basisId} className="grid grid-cols-1 gap-3 text-xs leading-relaxed text-muted md:grid-cols-2">
         {sides.map(({ label, portfolio, risk }) => {
           const coverage = text(fields(risk.unavailable).coverage);
@@ -147,7 +147,7 @@ function Comparison({ result }: { result: SimulationResult }) {
                   const reason = unit === "percent" ? riskReason(risk, key) : null;
                   return (
                     <td key={side} className="max-md:mt-2 max-md:flex max-md:justify-between max-md:gap-3 md:py-3 md:pl-3">
-                      <span aria-hidden className="text-muted md:hidden">{side}</span>
+                      <span aria-hidden className="shrink-0 text-muted md:hidden">{side}</span>
                       <div>
                         {value ? <span className="font-mono tnum">{value}</span> : (
                           <span className="text-xs text-muted">{reason ?? t("portfolio.noValue")}</span>
@@ -158,7 +158,7 @@ function Comparison({ result }: { result: SimulationResult }) {
                   );
                 })}
                 <td className="max-md:mt-2 max-md:flex max-md:justify-between max-md:gap-3 md:py-3 md:pl-3">
-                  <span aria-hidden className="text-muted md:hidden">{t("portfolio.delta")}</span>
+                  <span aria-hidden className="shrink-0 text-muted md:hidden">{t("portfolio.delta")}</span>
                   {delta ? <span className="font-mono tnum">{delta}</span> : (
                     <span className="text-xs text-muted">
                       {t(key in deltas ? "portfolio.missingDelta" : "portfolio.noDelta")}

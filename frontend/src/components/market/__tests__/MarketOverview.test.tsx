@@ -490,6 +490,22 @@ describe("MarketOverview page", () => {
     expect(text).not.toContain("—");
   });
 
+  it("does not scroll past the session and breadth when the movers load", async () => {
+    const scroll = vi.fn();
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scroll;
+    try {
+      apiGetMock.mockResolvedValue({ data: FULL_OVERVIEW });
+      renderPage();
+      const gainers = await screen.findByRole("tab", { name: "Gainers" });
+      expect(scroll).not.toHaveBeenCalled();
+      fireEvent.keyDown(gainers, { key: "End" });
+      expect(scroll).toHaveBeenCalledTimes(1);
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
   it("switches top movers tabs by click and keyboard, preserving tiny negative direction and missing reasons", async () => {
     apiGetMock.mockResolvedValue({ data: FULL_OVERVIEW, error: undefined });
     renderPage();
@@ -502,6 +518,9 @@ describe("MarketOverview page", () => {
 
     expect(gainersTab).toHaveAttribute("aria-selected", "true");
     expect(movers.textContent).toContain("UPCO");
+    for (const name of within(movers).getAllByText("PT Up Example Tbk")) {
+      expect(name).not.toHaveClass("truncate");
+    }
     expect(movers.textContent).toContain("Up +10.00%");
 
     gainersTab.focus();
@@ -635,6 +654,7 @@ describe("MarketOverview page", () => {
     renderPage();
 
     const dateInput = await screen.findByLabelText("Session date");
+    expect(dateInput).toHaveClass("focus-within:outline-2", "scheme-dark");
     const limitSelect = screen.getByLabelText("Rows per list");
 
     fireEvent.change(dateInput, { target: { value: "2026-08-20" } });

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { matchPath, NavLink, useLocation } from "react-router-dom";
 import { useI18n } from "@/i18n/context";
 import { useNavigationGroups } from "@/components/navigation";
+import { useDialogFocus } from "@/components/useDialogFocus";
 import { useCollapsedGroups } from "@/components/useCollapsedGroups";
 
 /**
@@ -45,7 +46,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       {groups.map((group) => {
         const open = !(collapsed[group.label] ?? false);
         const here = holdsCurrentPage(group);
-        const listId = `nav-group-${group.label.replaceAll(".", "-")}`;
+        const listId = `${onNavigate ? "drawer" : "nav"}-group-${group.label.replaceAll(".", "-")}`;
         return (
           <div key={group.label}>
             <button
@@ -116,6 +117,8 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
  */
 export function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const location = useLocation();
+  const { t } = useI18n();
+  const panel = useDialogFocus(open, onClose);
 
   // The path this drawer was last closed for. Compared rather than relying on
   // the effect's dependency list, and that is the whole fix: `onClose` is an
@@ -138,12 +141,10 @@ export function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () =>
   }, [location.pathname, onClose]);
 
   useEffect(() => {
-    if (!open) return;
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
+    if (!open || !window.matchMedia) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    desktop.addEventListener("change", onClose);
+    return () => desktop.removeEventListener("change", onClose);
   }, [open, onClose]);
 
   if (!open) return null;
@@ -156,7 +157,13 @@ export function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () =>
         onClick={onClose}
         className="absolute inset-0 bg-black/50"
       />
-      <div className="absolute inset-y-0 left-0 w-64 overflow-y-auto border-r border-line bg-surface px-2 shadow-xl">
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("landing.nav.menu")}
+        className="absolute inset-y-0 left-0 w-64 overflow-y-auto border-r border-line bg-surface px-2 shadow-xl"
+      >
         <SidebarNav onNavigate={onClose} />
       </div>
     </div>
