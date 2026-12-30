@@ -9,7 +9,6 @@ import {
   Card,
   Caveat,
   ErrorNote,
-  Field,
   inputClass,
   Loading,
 } from "@/components/primitives";
@@ -115,7 +114,7 @@ export function PlatformSettingsPanel() {
 
       <div className="space-y-5">
         <div>
-          <label className="flex items-center gap-2 text-sm text-ink">
+          <label className="flex items-center gap-2 text-sm text-ink max-sm:min-h-11">
             <input
               type="checkbox"
               className="accent-rise"
@@ -149,42 +148,37 @@ export function PlatformSettingsPanel() {
           </div>
         </div>
 
-        <Field
-          label={t("admin.settings.marketCron")}
-          hint={t("admin.settings.marketCronHint")}
-        >
-          <div className="space-y-2">
-            <CronPicker
-              value={marketCron}
-              busy={save.isPending}
-              onSave={(cron) => {
-                setMarketCron(cron);
-                save.mutate({
-                  market_scan_cron: cron,
-                  market_scan_jitter_seconds: Number(jitter) || 0,
-                });
-              }}
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-muted">{t("admin.settings.marketCron")}</p>
+          <CronPicker
+            value={marketCron}
+            busy={save.isPending}
+            onSave={(cron) => {
+              setMarketCron(cron);
+              save.mutate({
+                market_scan_cron: cron,
+                market_scan_jitter_seconds: Number(jitter) || 0,
+              });
+            }}
+          />
+          <p className="text-xs text-faint">{t("admin.settings.marketCronHint")}</p>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <label className="text-xs text-faint" htmlFor="scan-jitter">
+              {t("admin.settings.jitter")}
+            </label>
+            <input
+              id="scan-jitter"
+              type="number"
+              className={`${inputClass} w-28 text-xs`}
+              value={jitter}
+              onChange={(event) => setJitter(event.target.value)}
             />
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="text-xs text-faint" htmlFor="scan-jitter">
-                {t("admin.settings.jitter")}
-              </label>
-              <input
-                id="scan-jitter"
-                type="number"
-                className={`${inputClass} w-28 text-xs`}
-                value={jitter}
-                onChange={(event) => setJitter(event.target.value)}
-              />
-            </div>
           </div>
-        </Field>
-        <p className="-mt-3 text-xs text-faint">{t("admin.settings.jitterHint")}</p>
+          <p className="text-xs text-faint">{t("admin.settings.jitterHint")}</p>
+        </div>
 
-        <Field
-          label={t("admin.settings.newsCron")}
-          hint={t("admin.settings.newsCronHint")}
-        >
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-muted">{t("admin.settings.newsCron")}</p>
           <CronPicker
             value={cron}
             busy={save.isPending}
@@ -193,7 +187,8 @@ export function PlatformSettingsPanel() {
               save.mutate({ news_sweep_cron: next });
             }}
           />
-        </Field>
+          <p className="text-xs text-faint">{t("admin.settings.newsCronHint")}</p>
+        </div>
       </div>
 
       <Caveat>{t("admin.settings.caveat")}</Caveat>

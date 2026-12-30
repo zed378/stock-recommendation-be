@@ -83,7 +83,7 @@ export function KronosForecastPanel({
               <span className="rounded border border-watch/40 bg-watch/10 px-2 py-0.5 text-xs font-medium text-watch">
                 {t("kronos.badge")}
               </span>
-              <h3 className="text-sm font-medium text-ink">{t("kronos.title")}</h3>
+              <h2 className="text-sm font-medium text-ink">{t("kronos.title")}</h2>
             </div>
             <p className="text-xs leading-relaxed text-faint">{t("kronos.subtitle")}</p>
           </div>

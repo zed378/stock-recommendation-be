@@ -46,19 +46,21 @@ export function LanguageSwitch({
       className="flex items-center overflow-hidden rounded-md border border-line"
     >
       <button
+        type="button"
         onClick={onOriginal}
         aria-pressed={!showing}
-        className={`px-2.5 py-1 text-xs uppercase transition-colors ${
+        className={`px-2.5 py-1 text-xs uppercase transition-colors max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
           !showing ? "bg-hover text-ink" : "text-faint hover:text-muted"
         }`}
       >
         {original}
       </button>
       <button
+        type="button"
         onClick={onTranslate}
         aria-pressed={showing}
         disabled={isPending}
-        className={`flex items-center gap-1.5 px-2.5 py-1 text-xs uppercase transition-colors disabled:opacity-60 ${
+        className={`flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs uppercase transition-colors disabled:opacity-60 max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
           showing ? "bg-hover text-ink" : "text-faint hover:text-muted"
         }`}
       >

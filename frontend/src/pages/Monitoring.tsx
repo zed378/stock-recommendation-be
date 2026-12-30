@@ -17,6 +17,7 @@ import {
   ErrorNote,
   inputClass,
   Loading,
+  tickerLinkHitArea,
 } from "@/components/primitives";
 
 export function Monitoring() {
@@ -241,18 +242,22 @@ export function Monitoring() {
                             {quote.ticker}
                           </Link>
                         </td>
-                        <td className="text-right font-mono tnum text-ink/90 md:py-2.5 md:pr-4">
+                        <td
+                          className={`font-mono tnum text-ink/90 md:py-2.5 md:pr-4 md:text-right ${
+                            hasPrice ? "text-right" : "max-md:col-span-3 max-md:text-left"
+                          }`}
+                        >
                           {hasPrice ? money(quote.price) : (
                             <span className="font-sans text-xs text-muted">{t("monitoring.noQuote")}</span>
                           )}
                         </td>
                         <td
-                          className={`text-right font-mono tnum md:py-2.5 md:pr-4 ${
+                          className={`font-mono tnum md:py-2.5 md:pr-4 md:text-right ${
                             change === null
-                              ? "text-faint"
+                              ? "text-faint max-md:col-span-3 max-md:text-left"
                               : change >= 0
-                                ? "text-rise"
-                                : "text-fall"
+                                ? "text-right text-rise"
+                                : "text-right text-fall"
                           }`}
                         >
                           {change === null
@@ -290,7 +295,7 @@ export function Monitoring() {
         action={
           <div className="flex flex-wrap items-center gap-3">
             {scope !== "watchlist" ? null : (
-              <label className="flex items-center gap-1.5 text-xs text-muted">
+              <label className="flex items-center gap-1.5 text-xs text-muted max-sm:min-h-11">
                 <input
                   type="checkbox"
                   checked={unreadOnly}
@@ -421,7 +426,7 @@ export function Monitoring() {
             )}
 
             {visibleAlerts.length > 0 && (
-              <label className="mb-2 flex items-center gap-2 text-xs text-muted">
+              <label className="mb-2 flex items-center gap-2 text-xs text-muted max-sm:min-h-11">
                 <input
                   type="checkbox"
                   className="accent-rise"
@@ -465,19 +470,21 @@ export function Monitoring() {
               <ul className="max-h-104 divide-y divide-line overflow-y-auto">
                 {alerts.data.map((alert) => (
                   <li key={alert.id} className="py-3 first:pt-0 last:pb-0">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <input
-                        type="checkbox"
-                        className="accent-rise"
-                        checked={selected.has(alert.id)}
-                        onChange={() => toggleSelected(alert.id)}
-                        aria-label={t("alerts.selectOne", {
-                          ticker: alert.ticker,
-                        })}
-                      />
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <label className="inline-flex cursor-pointer items-center justify-center max-sm:-ml-3 max-sm:min-h-11 max-sm:min-w-11">
+                        <input
+                          type="checkbox"
+                          className="accent-rise"
+                          checked={selected.has(alert.id)}
+                          onChange={() => toggleSelected(alert.id)}
+                          aria-label={t("alerts.selectOne", {
+                            ticker: alert.ticker,
+                          })}
+                        />
+                      </label>
                       <Link
                         to={`/assets/${alert.ticker}`}
-                        className="font-mono text-sm text-ink hover:text-rise"
+                        className={`font-mono text-sm text-ink hover:text-rise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${tickerLinkHitArea}`}
                       >
                         {alert.ticker}
                       </Link>

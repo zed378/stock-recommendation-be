@@ -143,10 +143,11 @@ export function NotificationBell() {
     >
       <button
         ref={bell}
+        type="button"
         onClick={() => setOpen((was) => !was)}
         aria-label={count > 0 ? t("notif.unread", { count }) : t("notif.open")}
         aria-expanded={open}
-        className={`relative rounded-md px-2 py-1.5 transition-colors max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center ${
+        className={`relative rounded-md px-2 py-1.5 transition-colors max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
           open ? "bg-hover text-ink" : "text-muted hover:bg-hover/60 hover:text-ink"
         }`}
       >
@@ -221,20 +222,21 @@ function NotificationPanel({ onClose, focusBell }: { onClose: () => void; focusB
     <div
       role="dialog"
       aria-label={t("notif.title")}
-      className="absolute right-4 top-full z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-line bg-surface shadow-lg sm:right-0"
+      className="z-30 overflow-hidden rounded-lg border border-line bg-surface shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:mt-0 max-sm:w-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[min(24rem,calc(100vw-2rem))]"
     >
       <div className="flex items-center gap-2 border-b border-line px-3 py-2">
         <span className="text-sm font-medium text-ink">{t("notif.title")}</span>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-3 max-sm:gap-1">
           {unreadRows.length > 0 && (
             <button
+              type="button"
               onClick={() => {
                 focusBell();
                 markRead.reset();
                 markAllRead.mutate();
               }}
               disabled={markAllRead.isPending}
-              className="text-xs text-muted transition-colors hover:text-ink disabled:opacity-50 max-sm:min-h-11 max-sm:min-w-11"
+              className="rounded px-1 text-xs text-muted transition-colors hover:text-ink disabled:opacity-50 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
             >
               {t("notif.markAllRead")}
             </button>
@@ -269,13 +271,13 @@ function NotificationPanel({ onClose, focusBell }: { onClose: () => void; focusB
         ))}
       </div>
 
-      <div className="border-t border-line px-3 py-2">
+      <div className="border-t border-line px-3 py-2 max-sm:py-0.5">
         <label className="flex cursor-pointer items-center gap-2 text-xs text-muted max-sm:min-h-11">
           <input
             type="checkbox"
             checked={includeRead}
             onChange={(event) => setIncludeRead(event.target.checked)}
-            className="h-3.5 w-3.5 rounded border-line"
+            className="h-3.5 w-3.5 rounded border-line accent-rise"
           />
           {t("notif.showRead")}
         </label>
@@ -313,7 +315,7 @@ function MuteToggle() {
       aria-pressed={muted}
       title={muted ? t("notif.unmute") : t("notif.mute")}
       aria-label={muted ? t("notif.unmute") : t("notif.mute")}
-      className="inline-flex items-center justify-center text-faint transition-colors hover:text-ink max-sm:size-11"
+      className="rounded text-faint transition-colors hover:text-ink max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
     >
       {muted ? <MutedIcon /> : <SoundIcon />}
     </button>
@@ -390,15 +392,16 @@ function NotificationRow({
           <Link
             to={destination.to}
             onClick={onNavigate}
-            className="inline-flex items-center text-muted transition-colors hover:text-rise max-sm:min-h-11"
+            className="rounded text-muted transition-colors hover:text-rise max-sm:inline-flex max-sm:min-h-11 max-sm:items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
           >
             {destination.label}
           </Link>
         )}
         {isUnread && (
           <button
+            type="button"
             onClick={onRead}
-            className="ml-auto text-faint transition-colors hover:text-muted max-sm:min-h-11"
+            className="ml-auto rounded text-faint transition-colors hover:text-muted max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
           >
             {t("notif.markRead")}
           </button>

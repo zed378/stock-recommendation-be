@@ -128,17 +128,22 @@ export function RiskScreening() {
                 <span className="mr-2 font-mono text-xs text-faint">{index + 1}</span>
                 {t(`risk.q.${question.key}` as MessageKey)}
               </p>
-              <div className="flex flex-col gap-1.5">
+              <div
+                role="group"
+                aria-label={t(`risk.q.${question.key}` as MessageKey)}
+                className="flex flex-col gap-1.5"
+              >
                 {question.options.map((option) => {
                   const active = answers[question.key] === option;
                   return (
                     <button
                       key={option}
                       type="button"
+                      aria-pressed={active}
                       onClick={() =>
                         setAnswers((current) => ({ ...current, [question.key]: option }))
                       }
-                      className={`rounded-md border px-3 py-2 text-left text-sm transition-colors ${
+                      className={`rounded-md border px-3 py-2 text-left text-sm transition-colors max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
                         active
                           ? "border-rise/50 bg-rise/10 text-ink"
                           : "border-line text-muted hover:text-ink"

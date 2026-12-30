@@ -87,13 +87,13 @@ export function AssetNewsTab({
                 )}
 
                 {others.length > 0 && (
-                  <span className="flex flex-wrap items-center gap-1 text-xs text-faint">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-faint">
                     {t("news.alsoAbout")}
                     {others.slice(0, 6).map((code) => (
                       <Link
                         key={code}
                         to={`/assets/${code}`}
-                        className="font-mono text-xs text-muted hover:text-rise"
+                        className="rounded font-mono text-xs text-muted hover:text-rise max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
                       >
                         {code}
                       </Link>
