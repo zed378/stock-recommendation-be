@@ -12,6 +12,13 @@ import { locales } from "@/i18n/messages";
 vi.mock("@/realtime/useEvents", () => ({ useEvents: () => {} }));
 vi.mock("@/components/Notifications", () => ({ NotificationBell: () => null }));
 vi.mock("@/trader/StateBar", () => ({ StateBar: () => null }));
+vi.mock("@/components/TickerSearch", () => ({
+  TickerSearch: () => (
+    <button type="button" aria-label="Open ticker search" className="max-sm:size-11 max-sm:shrink-0 sm:hidden">
+      Search
+    </button>
+  ),
+}));
 
 const KEY = "aidss.nav.sidebar";
 
@@ -111,9 +118,9 @@ describe("collapsible desktop sidebar", () => {
 
   it("folds the groups inside the open sidebar independently of the sidebar itself", () => {
     renderShell();
-    const trading = screen.getByRole("button", { name: /trading/i });
-    fireEvent.click(trading);
-    expect(trading).toHaveAttribute("aria-expanded", "false");
+    const trader = screen.getByRole("button", { name: /^trader$/i });
+    fireEvent.click(trader);
+    expect(trader).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByRole("button", { name: "Hide menu" })).toHaveAttribute("aria-expanded", "true");
   });
 });
@@ -133,9 +140,14 @@ describe("header tap targets on phones", () => {
     expect(signOut).toHaveClass("max-sm:min-h-11", "max-sm:whitespace-nowrap");
   });
 
-  it("hides the brand text on very narrow phones so the larger controls still fit", () => {
+  it("hides the brand text on phones so the search trigger and controls fit at 390px", () => {
     const { container } = renderShell();
     const brand = container.querySelector<HTMLAnchorElement>("header a[href='/']");
     expect(brand).toHaveClass("max-sm:min-h-11", "max-[23rem]:hidden");
+    expect(brand?.querySelector("span")).toHaveClass("max-sm:hidden");
+    expect(screen.getByRole("button", { name: "Open ticker search" })).toHaveClass(
+      "max-sm:size-11",
+      "max-sm:shrink-0",
+    );
   });
 });

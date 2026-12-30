@@ -42,7 +42,7 @@ vi.mock("@/api/client", () => {
       GET: vi.fn().mockImplementation(async (path: string) => {
         if (path.includes("picks")) return { data: picksPayload };
         if (path.includes("candles") || path.includes("news")) return { data: [] };
-        if (path.includes("analysis")) return { data: null };
+        if (path.includes("analysis")) return { data: null, response: { status: 404 } };
         return { data: {} };
       }),
       POST: vi.fn().mockResolvedValue({ data: {} }),
@@ -83,7 +83,7 @@ describe("Mobile overflow guards", () => {
       "/assets/BBCA",
     );
 
-    const analysisTab = await screen.findByRole("button", { name: /Analysis|Analisis/i });
+    const analysisTab = await screen.findByRole("tab", { name: /Analysis|Analisis/i });
     fireEvent.click(analysisTab);
 
     const modeSelects = await screen.findAllByLabelText("Analysis mode");

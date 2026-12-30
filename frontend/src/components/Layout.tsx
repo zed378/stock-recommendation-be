@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/context";
 import type { Locale } from "@/i18n/context";
 import { NotificationBell } from "@/components/Notifications";
 import { SidebarDrawer, SidebarNav } from "@/components/Sidebar";
+import { TickerSearch } from "@/components/TickerSearch";
 import { useSidebarVisible } from "@/components/useSidebarVisible";
 import { useEvents } from "@/realtime/useEvents";
 import { StateBar } from "@/trader/StateBar";
@@ -85,7 +86,7 @@ export function Layout() {
 
       <div className="flex min-h-screen w-full min-w-0 flex-col">
         <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
-          <div className="flex items-center gap-3 px-4 py-3 max-sm:gap-1 max-sm:py-1.5">
+          <div className="flex items-center gap-3 px-4 py-3 max-sm:gap-1 max-sm:px-2 max-sm:py-1.5">
             <button
               onClick={() => setDrawerOpen(true)}
               aria-label={t("nav.openMenu")}
@@ -127,15 +128,16 @@ export function Layout() {
 
             <NavLink
               to="/"
-              className={`flex items-center gap-2 text-sm font-semibold tracking-tight text-ink max-sm:min-h-11 max-[23rem]:hidden ${
+              className={`flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight text-ink max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center max-[23rem]:hidden ${
                 sidebar.visible ? "lg:hidden" : ""
               }`}
             >
               <img src="/logo-symbol.svg" alt="" className="h-5 w-5" />
-              {t("app.shortName")}
+              <span className="max-sm:hidden">{t("app.shortName")}</span>
             </NavLink>
 
-            <div className="ml-auto flex items-center gap-3 max-sm:gap-1">
+            <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-3 max-sm:gap-1">
+              {user && <TickerSearch />}
               {user && <NotificationBell />}
               <LocaleSwitch
                 locale={locale}
@@ -144,12 +146,12 @@ export function Layout() {
               />
               {user && (
                 <>
-                  <span className="hidden text-xs text-faint md:inline">
+                  <span className="hidden max-w-40 truncate text-xs text-faint md:inline">
                     {user.email}
                   </span>
                   <button
                     onClick={signOut}
-                    className="rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-ink max-sm:min-h-11 max-sm:whitespace-nowrap"
+                    className="shrink-0 rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-ink max-sm:min-h-11 max-sm:px-2 max-sm:whitespace-nowrap"
                   >
                     {t("nav.signOut")}
                   </button>
@@ -194,7 +196,7 @@ function LocaleSwitch({
     <div
       role="group"
       aria-label={label}
-      className="flex overflow-hidden rounded-md border border-line"
+      className="flex shrink-0 overflow-hidden rounded-md border border-line"
     >
       {(["id", "en"] as const).map((option) => (
         <button

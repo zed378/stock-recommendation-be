@@ -1,0 +1,410 @@
+import "@testing-library/jest-dom/vitest";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "@/i18n";
+import { AssetDetail } from "@/pages/AssetDetail";
+
+const mockGet = vi.fn();
+const mockPost = vi.fn();
+
+vi.mock("@/api/client", () => ({
+  api: {
+    GET: (...args: unknown[]) => mockGet(...args),
+    POST: (...args: unknown[]) => mockPost(...args),
+  },
+  errorMessage: (error: unknown, fallback: string) =>
+    error && typeof error === "object" && "detail" in error
+      ? String((error as { detail: unknown }).detail)
+      : fallback,
+}));
+
+vi.mock("@/components/PriceChart", () => ({
+  PriceChart: () => <div data-testid="mock-price-chart" />,
+}));
+
+vi.mock("@/components/EvidenceChart", () => ({
+  EvidenceChart: () => <div data-testid="mock-evidence-chart" />,
+}));
+
+vi.mock("@/components/Strategy", () => ({
+  Strategy: ({ ticker }: { ticker: string }) => (
+    <div data-testid="mock-strategy">{ticker}</div>
+  ),
+}));
+
+vi.mock("@/components/KronosForecastPanel", () => ({
+  KronosForecastPanel: ({ ticker, timeframe }: { ticker: string; timeframe: string }) => (
+    <div data-testid="mock-kronos">{`${ticker}:${timeframe}`}</div>
+  ),
+}));
+
+vi.mock("@/components/TradingAgentsPanel", () => ({
+  TradingAgentsPanel: () => <div data-testid="mock-trading-agents" />,
+}));
+
+vi.mock("@/components/Recommendation", () => ({
+  Recommendation: () => <div data-testid="mock-recommendation" />,
+}));
+
+function LocationEcho() {
+  const location = useLocation();
+  return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
+}
+
+function renderAsset(initialEntry: string) {
+  const qc = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={qc}>
+      <I18nProvider>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <Routes>
+            <Route
+              path="/assets/:ticker"
+              element={
+                <>
+                  <LocationEcho />
+                  <AssetDetail />
+                </>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </I18nProvider>
+    </QueryClientProvider>,
+  );
+}
+
+const sampleCandles = [
+  {
+    timestamp: "2026-12-29T00:00:00Z",
+    open: "9000",
+    high: "9100",
+    low: "8950",
+    close: "9050",
+    volume: "1000000",
+  },
+  {
+    timestamp: "2026-12-30T00:00:00Z",
+    open: "9050",
+    high: "9200",
+    low: "9000",
+    close: "9150",
+    volume: "1200000",
+  },
+];
+
+const sampleDecisions = [
+  {
+    id: "dec-1",
+    ticker: "BBCA",
+    exchange: "IDX",
+    trade_date: "2026-12-20T09:00:00Z",
+    final_rating: "buy",
+    confidence: 72.5,
+    entry_price: "9000",
+    investment_plan: "Accumulate on pullbacks near support.",
+    trader_proposal: "Swing entry above 9000.",
+    portfolio_decision: "Maintain buy stance with strict stop.",
+    settled_at: "2026-12-28T09:00:00Z",
+    settled_price: "9270",
+    realized_return_pct: 3.0,
+    outcome_label: "aligned",
+    reflection_lesson: "Support held after earnings.",
+  },
+  {
+    id: "dec-2",
+    ticker: "BBCA",
+    exchange: "IDX",
+    trade_date: "2026-12-29T09:00:00Z",
+    final_rating: "watchlist",
+    confidence: 48.0,
+    entry_price: null,
+    investment_plan: "Wait for volume confirmation.",
+    trader_proposal: "No entry until breakout.",
+    portfolio_decision: "Stay on watchlist pending confirmation.",
+    settled_at: null,
+    settled_price: null,
+    realized_return_pct: null,
+    outcome_label: null,
+    reflection_lesson: null,
+  },
+];
+
+beforeEach(() => {
+  localStorage.setItem("aidss.locale", "en");
+  mockGet.mockReset();
+  mockPost.mockReset();
+  mockGet.mockImplementation(async (path: string) => {
+    if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+    if (path === "/assets/{ticker}/indicators") {
+      return {
+        data: {
+          snapshot: { bars: 2, as_of: "2026-12-30", last_close: 9150, indicators: {} },
+          features: {},
+        },
+        response: { status: 200 },
+      };
+    }
+    if (path === "/assets/{ticker}/fundamentals") return { data: [], response: { status: 200 } };
+    if (path === "/assets/{ticker}/analysis") return { data: null, response: { status: 404 } };
+    if (path === "/assets/{ticker}/news") return { data: [], response: { status: 200 } };
+    if (path === "/assets/{ticker}/decisions") return { data: sampleDecisions, response: { status: 200 } };
+    return { data: null, response: { status: 200 } };
+  });
+  mockPost.mockResolvedValue({ data: [], response: { status: 200 } });
+});
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+describe("AssetDetail workspace tabs", () => {
+  it("renders the seven arranged tabs in order and defaults to Overview with strategy reachable", async () => {
+    renderAsset("/assets/BBCA");
+
+    const tablist = await screen.findByRole("tablist");
+    expect(tablist).toHaveClass("overflow-x-auto");
+
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      "Overview",
+      "Technical",
+      "Fundamental",
+      "AI analysis",
+      "Forecast",
+      "News",
+      "Decisions",
+    ]);
+    for (const tab of tabs) {
+      expect(tab).toHaveClass("shrink-0", "whitespace-nowrap");
+    }
+
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toBeInTheDocument();
+    expect(await screen.findByTestId("mock-price-chart")).toBeInTheDocument();
+    expect(screen.getByTestId("mock-strategy")).toHaveTextContent("BBCA");
+    expect(screen.getByTestId("mock-evidence-chart")).toBeInTheDocument();
+  });
+
+  it("deep-links directly to ?tab=forecast and moves Kronos out of AI analysis", async () => {
+    renderAsset("/assets/BBCA?tab=forecast");
+
+    expect(await screen.findByTestId("mock-kronos")).toHaveTextContent("BBCA:1d");
+    expect(screen.getByRole("tab", { name: "Forecast" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("does not duplicate Kronos inside the AI analysis tab", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/analysis") {
+        return {
+          data: {
+            ticker: "BBCA",
+            timeframe: "1d",
+            analysis_result_id: "res-1",
+            agents: { technical: { language: "en", summary: "Price above average." } },
+            skipped: [],
+            failed: [],
+            usage: { total_tokens: 100, estimated_cost: "0.01" },
+            disclaimer: "Info only.",
+            mode: "standard",
+            recommendation: {
+              label: "hold",
+              confidence: 55,
+              reasoning: "Mixed signals.",
+            },
+          },
+          response: { status: 200 },
+        };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=analysis");
+
+    expect(await screen.findByText("Price above average.")).toBeInTheDocument();
+    expect(screen.queryByTestId("mock-kronos")).not.toBeInTheDocument();
+  });
+
+  it("falls back to Overview on an unknown ?tab= value without crashing", async () => {
+    renderAsset("/assets/BBCA?tab=nonexistent");
+
+    expect(screen.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByTestId("mock-price-chart")).toBeInTheDocument();
+  });
+
+  it("updates the URL query string and preserves unrelated params when switching tabs", async () => {
+    renderAsset("/assets/BBCA?from=picks");
+
+    fireEvent.click(screen.getByRole("tab", { name: "News" }));
+
+    expect(screen.getByTestId("location")).toHaveTextContent("/assets/BBCA?from=picks&tab=news");
+    expect(screen.getByRole("tab", { name: "News" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("supports keyboard navigation with ArrowRight, ArrowLeft, End, and Home", async () => {
+    renderAsset("/assets/BBCA");
+
+    const overview = screen.getByRole("tab", { name: "Overview" });
+    overview.focus();
+
+    fireEvent.keyDown(overview, { key: "ArrowRight" });
+    const technical = screen.getByRole("tab", { name: "Technical" });
+    expect(technical).toHaveFocus();
+    expect(technical).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByTestId("location")).toHaveTextContent("tab=technical");
+
+    fireEvent.keyDown(technical, { key: "ArrowLeft" });
+    expect(overview).toHaveFocus();
+    expect(overview).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(overview, { key: "ArrowLeft" });
+    const decisions = screen.getByRole("tab", { name: "Decisions" });
+    expect(decisions).toHaveFocus();
+    expect(decisions).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(decisions, { key: "Home" });
+    expect(overview).toHaveFocus();
+    expect(overview).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(overview, { key: "End" });
+    expect(decisions).toHaveFocus();
+    expect(decisions).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("shows an error note with retry when AI analysis fails to load", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/analysis") {
+        return { error: { detail: "Analysis service down" }, response: { status: 500 } };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=analysis");
+
+    expect(await screen.findByText("Analysis service down")).toBeInTheDocument();
+    expect(screen.queryByText("No analysis for this ticker yet.")).not.toBeInTheDocument();
+  });
+
+  it("labels missing fundamental values explicitly rather than showing zero or a bare dash", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/fundamentals") {
+        return {
+          data: [
+            {
+              metric: "net_margin",
+              period: "2026-09-30",
+              period_type: "quarterly",
+              value: null,
+              source: "yahoo",
+            },
+          ],
+          response: { status: 200 },
+        };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=fundamental");
+
+    expect(await screen.findByText("Unavailable")).toBeInTheDocument();
+  });
+});
+
+describe("AssetDetail Decisions tab", () => {
+  it("renders settled and pending decisions honestly without treating confidence as a percentage probability", async () => {
+    renderAsset("/assets/BBCA?tab=decisions");
+
+    expect(await screen.findByText("Maintain buy stance with strict stop.")).toBeInTheDocument();
+    expect(screen.getByText("Stay on watchlist pending confirmation.")).toBeInTheDocument();
+    expect(screen.getByText("Aligned")).toBeInTheDocument();
+    expect(screen.getByText("Support held after earnings.")).toBeInTheDocument();
+
+    // Confidence is a score, not a probability percentage.
+    expect(screen.getByText("72.5")).toBeInTheDocument();
+    expect(screen.queryByText(/72[.,]5%/)).not.toBeInTheDocument();
+
+    // Realized return is explicitly reported in percentage points.
+    expect(screen.getByText("+3.00%")).toBeInTheDocument();
+
+    // Missing entry_price stays explicit, never Rp 0.
+    expect(screen.getByText("Not recorded")).toBeInTheDocument();
+    expect(
+      screen.getByText("Cannot settle without a recorded entry price."),
+    ).toBeInTheDocument();
+
+    // Plan and proposal live inside a keyboard-operable disclosure.
+    const detailToggle = screen.getAllByText("Investment plan and trader proposal")[0];
+    fireEvent.click(detailToggle);
+    expect(screen.getByText("Accumulate on pullbacks near support.")).toBeVisible();
+  });
+
+  it("shows empty state when no decisions exist", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/decisions") return { data: [], response: { status: 200 } };
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=decisions");
+
+    expect(await screen.findByText("No decision log entries yet.")).toBeInTheDocument();
+  });
+
+  it("shows error state with retry when decisions fetch fails", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/decisions") {
+        return { error: { detail: "Decisions endpoint failed" }, response: { status: 500 } };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=decisions");
+
+    expect(await screen.findByText("Decisions endpoint failed")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+
+  it("settles matured decisions and reports the count", async () => {
+    mockPost.mockResolvedValueOnce({ data: [sampleDecisions[0]], response: { status: 200 } });
+
+    renderAsset("/assets/BBCA?tab=decisions");
+
+    const settleBtn = await screen.findByRole("button", { name: "Settle matured" });
+    fireEvent.click(settleBtn);
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith("/assets/{ticker}/decisions/settle", {
+        params: { path: { ticker: "BBCA" } },
+      });
+    });
+    expect(await screen.findByText("1 matured decision settled.")).toBeInTheDocument();
+  });
+
+  it("shows unregistered empty state instead of firing decisions error when ticker is not added", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") {
+        return {
+          error: { detail: "BBCA is listed on IDX but not yet added to your platform." },
+          response: { status: 404 },
+        };
+      }
+      return { data: null, response: { status: 404 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=decisions");
+
+    expect(
+      await screen.findAllByText("BBCA is listed on the exchange but has not been added yet"),
+    ).not.toHaveLength(0);
+    expect(mockGet).not.toHaveBeenCalledWith("/assets/{ticker}/decisions", expect.anything());
+  });
+});

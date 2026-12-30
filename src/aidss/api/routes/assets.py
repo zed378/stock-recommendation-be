@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
 from aidss.api.deps import CommitBeforeResponse, get_db, require_permission
@@ -24,6 +24,7 @@ from aidss.api.schemas import (
     IndicatorSnapshotResponse,
     IngestRequest,
     IngestResponse,
+    TickerSearchResult,
 )
 from aidss.collectors.market_data import (
     FundamentalCollector,
@@ -32,7 +33,7 @@ from aidss.collectors.market_data import (
 )
 from aidss.collectors.normalization import normalize_ticker
 from aidss.collectors.registration import SOURCE, directory_entry, register, seed_prices
-from aidss.db.models import Asset, FundamentalMetric, User
+from aidss.db.models import Asset, FundamentalMetric, Issuer, User
 from aidss.domain.types import Timeframe
 from aidss.indicators.engine import IndicatorEngine
 from aidss.indicators.features import compute_features, persist_features
@@ -98,6 +99,134 @@ def register_issuer(
             ),
         )
     return result.as_payload()
+
+
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+@router.get("/search", response_model=list[TickerSearchResult])
+def search_tickers(
+    q: str = Query(min_length=1, max_length=80, description="Matches ticker code or company name"),
+    limit: int = Query(default=15, ge=1, le=25),
+    session: Session = Depends(get_db),
+    _: User = Depends(require_permission(Permission.READ_ANALYSIS)),
+) -> list[TickerSearchResult]:
+    """Read-only ticker lookup for any role allowed to read analysis.
+
+    `/admin/issuers` stays restricted to admins, so the header search reads
+    only non-editorial fields from listed issuers and active assets here.
+    """
+    term = q.strip()
+    if not term:
+        return []
+
+    lower_term = term.lower()
+    escaped = _escape_like(lower_term)
+    prefix = f"{escaped}%"
+    contains = f"%{escaped}%"
+
+    issuer_ticker = func.lower(Issuer.ticker)
+    issuer_name = func.lower(Issuer.name)
+    issuer_rank = case(
+        (issuer_ticker == lower_term, 0),
+        (issuer_ticker.like(prefix, escape="\\"), 1),
+        (issuer_ticker.like(contains, escape="\\"), 2),
+        else_=3,
+    )
+    issuers = session.scalars(
+        select(Issuer)
+        .where(
+            Issuer.is_listed.is_(True),
+            or_(
+                issuer_ticker.like(contains, escape="\\"),
+                issuer_name.like(contains, escape="\\"),
+            ),
+        )
+        .order_by(issuer_rank, Issuer.ticker)
+        .limit(limit)
+    ).all()
+
+    asset_ticker = func.lower(Asset.ticker)
+    asset_name = func.lower(Asset.name)
+    asset_rank = case(
+        (asset_ticker == lower_term, 0),
+        (asset_ticker.like(prefix, escape="\\"), 1),
+        (asset_ticker.like(contains, escape="\\"), 2),
+        else_=3,
+    )
+    assets = session.scalars(
+        select(Asset)
+        .where(
+            Asset.is_active.is_(True),
+            or_(
+                asset_ticker.like(contains, escape="\\"),
+                asset_name.like(contains, escape="\\"),
+            ),
+        )
+        .order_by(asset_rank, Asset.ticker)
+        .limit(limit)
+    ).all()
+
+    issuer_tickers = [row.ticker for row in issuers]
+    registered_by_ticker = (
+        {
+            ticker: exchange
+            for ticker, exchange in session.execute(
+                select(Asset.ticker, Asset.exchange).where(
+                    Asset.ticker.in_(issuer_tickers),
+                    Asset.is_active.is_(True),
+                )
+            ).all()
+        }
+        if issuer_tickers
+        else {}
+    )
+
+    merged: dict[str, TickerSearchResult] = {}
+    for row in issuers:
+        exchange = registered_by_ticker.get(row.ticker, "IDX")
+        merged[row.ticker] = TickerSearchResult(
+            ticker=row.ticker,
+            name=row.name,
+            exchange=exchange,
+            sector=row.sector,
+            sub_sector=row.sub_sector,
+            registered=row.ticker in registered_by_ticker,
+        )
+
+    for row in assets:
+        existing = merged.get(row.ticker)
+        if existing is None:
+            merged[row.ticker] = TickerSearchResult(
+                ticker=row.ticker,
+                name=row.name,
+                exchange=row.exchange,
+                sector=row.sector,
+                sub_sector=None,
+                registered=True,
+            )
+        else:
+            merged[row.ticker] = existing.model_copy(
+                update={
+                    "registered": True,
+                    "exchange": row.exchange,
+                    "name": existing.name or row.name,
+                    "sector": existing.sector or row.sector,
+                }
+            )
+
+    def _rank(item: TickerSearchResult) -> tuple[int, str]:
+        code = item.ticker.lower()
+        if code == lower_term:
+            return (0, item.ticker)
+        if code.startswith(lower_term):
+            return (1, item.ticker)
+        if lower_term in code:
+            return (2, item.ticker)
+        return (3, item.ticker)
+
+    return sorted(merged.values(), key=_rank)[:limit]
 
 
 @router.get("", response_model=list[AssetResponse])
