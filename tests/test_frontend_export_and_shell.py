@@ -19,7 +19,7 @@ import pytest
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "src"
 EXPORT = FRONTEND / "export" / "analysisPdf.ts"
-ASSET_DETAIL = FRONTEND / "pages" / "AssetDetail.tsx"
+ASSET_DETAIL = FRONTEND / "components" / "asset" / "AssetAnalysisTab.tsx"
 SIDEBAR = FRONTEND / "components" / "Sidebar.tsx"
 NAVIGATION = FRONTEND / "components" / "navigation.ts"
 

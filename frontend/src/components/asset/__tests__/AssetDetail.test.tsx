@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/i18n";
 import { AssetDetail } from "@/pages/AssetDetail";
@@ -45,7 +45,32 @@ vi.mock("@/components/TradingAgentsPanel", () => ({
 }));
 
 vi.mock("@/components/Recommendation", () => ({
-  Recommendation: () => <div data-testid="mock-recommendation" />,
+  Recommendation: ({
+    rec,
+    skipped,
+    failed,
+    invalidation,
+    provenance,
+  }: {
+    rec: { label?: string };
+    skipped?: { agent: string; reason?: string | null }[];
+    failed?: { agent: string; reason?: string | null }[];
+    invalidation?: { status: string; groups?: { label: string; conditions: string[] }[] };
+    provenance?: { timeframe?: string | null; mode?: string | null; analysisResultId?: string | null; asOf?: string | null };
+  }) => (
+    <div data-testid="mock-recommendation">
+      <span data-testid="rec-label">{rec.label}</span>
+      <span data-testid="rec-skipped">{skipped?.map((s) => `${s.agent}:${s.reason ?? ""}`).join(",")}</span>
+      <span data-testid="rec-failed">{failed?.map((f) => `${f.agent}:${f.reason ?? ""}`).join(",")}</span>
+      <span data-testid="rec-invalidation-status">{invalidation?.status ?? "none"}</span>
+      <span data-testid="rec-invalidation-text">
+        {invalidation?.groups?.flatMap((g) => g.conditions).join("|") ?? ""}
+      </span>
+      <span data-testid="rec-provenance">
+        {`${provenance?.timeframe ?? ""}|${provenance?.mode ?? ""}|${provenance?.analysisResultId ?? ""}|${provenance?.asOf ?? ""}`}
+      </span>
+    </div>
+  ),
 }));
 
 function LocationEcho() {
@@ -89,6 +114,8 @@ const sampleCandles = [
   },
   {
     timestamp: "2026-12-30T00:00:00Z",
+    data_source: "candle-feed",
+    latest_data_at: "2026-12-30T00:00:00Z",
     open: "9050",
     high: "9200",
     low: "9000",
@@ -143,7 +170,9 @@ beforeEach(() => {
     if (path === "/assets/{ticker}/indicators") {
       return {
         data: {
-          snapshot: { bars: 2, as_of: "2026-12-30", last_close: 9150, indicators: {} },
+          snapshot: { bars: 2, as_of: "2026-12-29T00:00:00Z", last_close: 9050, indicators: { sma: { value: 9000 } } },
+          data_source: "indicator-feed",
+          latest_data_at: "2026-12-29T00:00:00Z",
           features: {},
         },
         response: { status: 200 },
@@ -164,6 +193,33 @@ afterEach(() => {
 });
 
 describe("AssetDetail workspace tabs", () => {
+  it("shows the IDX session without treating its midnight bar key as a trade time", async () => {
+    mockGet.mockResolvedValueOnce({ data: [{ ...sampleCandles[1], data_source: "idx_trading_summary" }] });
+    renderAsset("/assets/BBCA");
+    const header = screen.getByRole("banner");
+    expect(await screen.findByText("Source: IDX trading summary")).toBeVisible();
+    expect(header).toHaveTextContent("Session: Dec 30, 2026");
+    expect(header.querySelector("time")).toHaveAttribute("datetime", "2026-12-30");
+  });
+
+  it("keeps the latest candle and indicator snapshot tied to their own prices", async () => {
+    renderAsset("/assets/BBCA?tab=technical");
+    const header = screen.getByRole("banner");
+    expect(await screen.findByText("Source: indicator-feed")).toBeVisible();
+    expect(header).toHaveTextContent("Source: candle-feed");
+    expect(header.querySelector("time")).toHaveAttribute("datetime", sampleCandles[1].timestamp);
+    expect(header).toHaveTextContent("Delay unknown");
+    expect(screen.getByRole("tabpanel").querySelector("time")).toHaveAttribute("datetime", "2026-12-29T00:00:00Z");
+    expect(screen.queryByText(/\{date\}/)).toBeNull();
+  });
+
+  it("shows a missing close without making the entire previous price a loss", async () => {
+    mockGet.mockResolvedValueOnce({ data: [sampleCandles[0], { ...sampleCandles[1], close: null }] });
+    renderAsset("/assets/BBCA");
+    expect(await screen.findByText("No closing price recorded")).toBeVisible();
+    expect(screen.getByRole("banner")).not.toHaveTextContent(/Rp 0|-100\.00%/);
+  });
+
   it("renders the seven arranged tabs in order and defaults to Overview with strategy reachable", async () => {
     renderAsset("/assets/BBCA");
 
@@ -207,6 +263,8 @@ describe("AssetDetail workspace tabs", () => {
             ticker: "BBCA",
             timeframe: "1d",
             analysis_result_id: "res-1",
+            data_source: "analysis-feed",
+            latest_data_at: "2026-12-20T00:00:00Z",
             agents: { technical: { language: "en", summary: "Price above average." } },
             skipped: [],
             failed: [],
@@ -228,6 +286,7 @@ describe("AssetDetail workspace tabs", () => {
     renderAsset("/assets/BBCA?tab=analysis");
 
     expect(await screen.findByText("Price above average.")).toBeInTheDocument();
+    expect(screen.getByText("Source: analysis-feed")).toBeVisible();
     expect(screen.queryByTestId("mock-kronos")).not.toBeInTheDocument();
   });
 
@@ -319,12 +378,26 @@ describe("AssetDetail workspace tabs", () => {
 });
 
 describe("AssetDetail Decisions tab", () => {
+  it("keeps blank entry and settlement prices out of the figures", async () => {
+    mockGet.mockImplementation(async (path: string) => ({
+      data: path.endsWith("/decisions")
+        ? [{ ...sampleDecisions[0], entry_price: "  ", settled_price: "  " }]
+        : sampleCandles,
+      response: { status: 200 },
+    }));
+    renderAsset("/assets/BBCA?tab=decisions");
+    const row = (await screen.findByText("Maintain buy stance with strict stop.")).closest("li");
+    expect(row).not.toHaveTextContent("Rp 0");
+    expect(row).toHaveTextContent("Not recorded");
+  });
+
   it("renders settled and pending decisions honestly without treating confidence as a percentage probability", async () => {
     renderAsset("/assets/BBCA?tab=decisions");
 
     expect(await screen.findByText("Maintain buy stance with strict stop.")).toBeInTheDocument();
+    expect(screen.getByText("Maintain buy stance with strict stop.").closest("li")).toHaveTextContent("Price time: Unknown");
     expect(screen.getByText("Stay on watchlist pending confirmation.")).toBeInTheDocument();
-    expect(screen.getByText("Aligned")).toBeInTheDocument();
+    expect(within(screen.getByRole("list")).getByText("Aligned")).toBeInTheDocument();
     expect(screen.getByText("Support held after earnings.")).toBeInTheDocument();
 
     // Confidence is a score, not a probability percentage.
@@ -389,6 +462,79 @@ describe("AssetDetail Decisions tab", () => {
     expect(await screen.findByText("1 matured decision settled.")).toBeInTheDocument();
   });
 
+  it("summarizes loaded outcomes, filters settled vs pending entries, and handles missing reflection and empty entry price", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/decisions") {
+        return {
+          data: [
+            ...sampleDecisions,
+            {
+              id: "dec-3",
+              ticker: "BBCA",
+              exchange: "IDX",
+              trade_date: "2026-12-10T09:00:00Z",
+              final_rating: "sell",
+              confidence: 60.0,
+              entry_price: "",
+              investment_plan: "Trim position.",
+              trader_proposal: "Reduce exposure.",
+              portfolio_decision: "Settled without recorded reflection.",
+              settled_at: "2026-12-18T09:00:00Z",
+              settled_price: "8900",
+              realized_return_pct: -2.0,
+              outcome_label: "aligned",
+              reflection_lesson: null,
+            },
+          ],
+          response: { status: 200 },
+        };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=decisions");
+
+    const summary = await screen.findByRole("region", { name: "Loaded entries summary" });
+    expect(summary).toHaveTextContent("3");
+    expect(summary).toHaveTextContent("2");
+    expect(summary).toHaveTextContent("1");
+    expect(
+      screen.getByText("Counts cover only the 3 most recent entries loaded for this issuer."),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText("No reflection lesson was recorded for this settled decision."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Not recorded")).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Settled (2)" }));
+    expect(screen.getByText("Maintain buy stance with strict stop.")).toBeInTheDocument();
+    expect(screen.getByText("Settled without recorded reflection.")).toBeInTheDocument();
+    expect(screen.queryByText("Stay on watchlist pending confirmation.")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Pending (1)" }));
+    expect(screen.getByText("Stay on watchlist pending confirmation.")).toBeInTheDocument();
+    expect(screen.queryByText("Maintain buy stance with strict stop.")).not.toBeInTheDocument();
+  });
+
+  it("shows a filtered empty message when switching to Settled with only pending decisions", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/decisions") {
+        return { data: [sampleDecisions[1]], response: { status: 200 } };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=decisions");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Settled (0)" }));
+    expect(
+      screen.getByText("No settled decisions for this issuer yet."),
+    ).toBeInTheDocument();
+  });
+
   it("shows unregistered empty state instead of firing decisions error when ticker is not added", async () => {
     mockGet.mockImplementation(async (path: string) => {
       if (path === "/assets/{ticker}/candles") {
@@ -406,5 +552,164 @@ describe("AssetDetail Decisions tab", () => {
       await screen.findAllByText("BBCA is listed on the exchange but has not been added yet"),
     ).not.toHaveLength(0);
     expect(mockGet).not.toHaveBeenCalledWith("/assets/{ticker}/decisions", expect.anything());
+  });
+});
+
+describe("AssetDetail AI analysis recommendation composition", () => {
+  it.each(["res-older", null])("rejects a strategy with the same score but an unverified analysis ID (%s)", async (id) => {
+    const stance = { label: "buy", confidence: 65 };
+    mockGet.mockImplementation(async (path: string) => {
+      const data = path.endsWith("/analysis")
+        ? { ticker: "BBCA", timeframe: "1d", analysis_result_id: "res-42", agents: {}, skipped: [], failed: [],
+            usage: { total_tokens: 100, estimated_cost: "0.01" }, recommendation: stance }
+        : path.endsWith("/strategy")
+          ? { ...stance, analysis_result_id: id, as_of: "2026-12-25T10:00:00Z" }
+          : sampleCandles;
+      return { data, response: { status: 200 } };
+    });
+    renderAsset("/assets/BBCA?tab=analysis");
+    await waitFor(() => expect(screen.getByTestId("rec-invalidation-status")).toHaveTextContent("mismatch"));
+    expect(screen.getByTestId("rec-provenance")).not.toHaveTextContent("2026-12-25");
+  });
+
+  it("passes skipped, failed, matching strategy invalidation, and provenance into Recommendation ahead of agent reports", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/analysis") {
+        return {
+          data: {
+            ticker: "BBCA",
+            timeframe: "1d",
+            analysis_result_id: "res-42",
+            agents: { technical: { language: "en", summary: "Price above average." } },
+            skipped: [{ agent: "news_analyzer", reason: "No articles" }],
+            failed: [{ agent: "macro_analyzer", reason: "Timeout" }],
+            usage: { total_tokens: 100, estimated_cost: "0.01" },
+            disclaimer: "Info only.",
+            mode: "standard",
+            recommendation: {
+              label: "buy",
+              confidence: 65,
+              reasoning: "Constructive structure.",
+            },
+          },
+          response: { status: 200 },
+        };
+      }
+      if (path === "/assets/{ticker}/strategy") {
+        return {
+          data: {
+            ticker: "BBCA",
+            label: "buy",
+            confidence: 65,
+            analysis_result_id: "res-42",
+            as_of: "2026-12-30T10:00:00Z",
+            not_holding: {
+              position: "not_holding",
+              stance: "entry_candidate",
+              rationale: "Buy stance.",
+              conditions: [],
+              invalidated_if: ["price closes below support at 9,000.00"],
+              reference_levels: {},
+            },
+            holding: {
+              position: "holding",
+              stance: "maintain",
+              rationale: "Maintain.",
+              conditions: [],
+              invalidated_if: ["price reaches stop at 8,700.00"],
+              reference_levels: {},
+            },
+            disclaimer: "Info only.",
+            translations: {},
+          },
+          response: { status: 200 },
+        };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=analysis");
+
+    const recNode = await screen.findByTestId("mock-recommendation");
+    const agentReportText = await screen.findByText("Price above average.");
+    expect(recNode.compareDocumentPosition(agentReportText) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    expect(screen.getByTestId("rec-skipped")).toHaveTextContent("news_analyzer:No articles");
+    expect(screen.getByTestId("rec-failed")).toHaveTextContent("macro_analyzer:Timeout");
+    await waitFor(() => {
+      expect(screen.getByTestId("rec-invalidation-status")).toHaveTextContent("ready");
+    });
+    expect(screen.getByTestId("rec-invalidation-text")).toHaveTextContent(
+      "price closes below support at 9,000.00|price reaches stop at 8,700.00",
+    );
+    expect(screen.getByTestId("rec-provenance")).toHaveTextContent(
+      "1d|standard|res-42|2026-12-30T10:00:00Z",
+    );
+  });
+
+  it("reports mismatch and omits strategy as_of when stored strategy does not match the displayed recommendation", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/analysis") {
+        return {
+          data: {
+            ticker: "BBCA",
+            timeframe: "1d",
+            analysis_result_id: "res-99",
+            agents: { technical: { language: "en", summary: "Fresh analysis." } },
+            skipped: [],
+            failed: [],
+            usage: { total_tokens: 100, estimated_cost: "0.01" },
+            disclaimer: "Info only.",
+            mode: "standard",
+            recommendation: {
+              label: "sell",
+              confidence: 71,
+              reasoning: "Downtrend confirmed.",
+            },
+          },
+          response: { status: 200 },
+        };
+      }
+      if (path === "/assets/{ticker}/strategy") {
+        return {
+          data: {
+            ticker: "BBCA",
+            label: "buy",
+            confidence: 65,
+            as_of: "2026-12-20T10:00:00Z",
+            not_holding: {
+              position: "not_holding",
+              stance: "entry_candidate",
+              rationale: "Old stance.",
+              conditions: [],
+              invalidated_if: ["stale rule"],
+              reference_levels: {},
+            },
+            holding: {
+              position: "holding",
+              stance: "maintain",
+              rationale: "Old stance.",
+              conditions: [],
+              invalidated_if: ["stale rule 2"],
+              reference_levels: {},
+            },
+            disclaimer: "Info only.",
+            translations: {},
+          },
+          response: { status: 200 },
+        };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=analysis");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("rec-invalidation-status")).toHaveTextContent("mismatch");
+    });
+    expect(screen.getByTestId("rec-invalidation-text")).toHaveTextContent("");
+    expect(screen.getByTestId("rec-provenance")).toHaveTextContent("1d|standard|res-99|");
   });
 });

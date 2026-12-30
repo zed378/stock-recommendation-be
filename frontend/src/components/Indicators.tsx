@@ -1,5 +1,7 @@
 import { useI18n, type MessageKey } from "@/i18n/context";
 import { Card, Caveat, Empty, Stat } from "@/components/primitives";
+import { Freshness, type PriceMetadata } from "@/components/Freshness";
+import { isMarketValue } from "@/components/market/values";
 
 /**
  * The indicator snapshot, rendered by shape rather than assumed to be flat.
@@ -71,11 +73,13 @@ function readableName(key: string): string {
 export function IndicatorSnapshotView({
   snapshot,
   features,
+  provenance,
 }: {
   snapshot: unknown;
   features: unknown;
+  provenance?: PriceMetadata;
 }) {
-  const { t, n, money, date } = useI18n();
+  const { t, n, money } = useI18n();
 
   const data = (snapshot ?? {}) as IndicatorSnapshot;
   const indicators = data.indicators ?? {};
@@ -108,10 +112,12 @@ export function IndicatorSnapshotView({
   return (
     <div className="space-y-4">
       <Card>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
           <Stat label={t("indicators.bars")} value={n(data.bars ?? null, 0)} />
-          <Stat label={t("indicators.asOf")} value={date(data.as_of)} mono={false} />
-          <Stat label={t("indicators.lastClose")} value={money(data.last_close ?? null)} />
+          <Stat
+            label={t("indicators.lastClose")}
+            value={isMarketValue(data.last_close) ? money(data.last_close) : t("freshness.noClose")}
+          />
           <Stat
             label={t("indicators.structure")}
             // Falls back to the raw value rather than an empty cell: a new
@@ -121,6 +127,7 @@ export function IndicatorSnapshotView({
             mono={false}
           />
         </dl>
+        <Freshness data={{ ...provenance, latest_data_at: provenance?.latest_data_at ?? data.as_of }} />
       </Card>
 
       <Card title={t("indicators.title")}>
@@ -162,7 +169,7 @@ export function IndicatorSnapshotView({
         </div>
       </Card>
 
-      {(data.levels?.support?.length || data.levels?.resistance?.length) && (
+      {Boolean(data.levels?.support?.length || data.levels?.resistance?.length) && (
         <Card title={t("indicators.levels")}>
           <div className="grid gap-4 sm:grid-cols-2">
             <LevelList
@@ -199,7 +206,7 @@ export function IndicatorSnapshotView({
             />
             <Stat
               label={t("indicators.breakout.level")}
-              value={data.breakout.level != null ? money(data.breakout.level) : "—"}
+              value={isMarketValue(data.breakout.level) ? money(data.breakout.level) : t("freshness.noLevel")}
             />
             <Stat
               label={t("indicators.breakout.lookback")}

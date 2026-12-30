@@ -15,7 +15,8 @@ not one:
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from dataclasses import asdict
+from datetime import UTC, date, datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -27,6 +28,7 @@ from aidss.api.schemas import (
     AlertBatchRequest,
     AlertBatchResponse,
     AlertResponse,
+    MarketOverviewResponse,
     MarketScanResponse,
     Page,
     QuoteSnapshotResponse,
@@ -47,10 +49,12 @@ from aidss.db.models import (
 )
 from aidss.llm.provisioning import build_gateway
 from aidss.llm.router import Sensitivity
+from aidss.market.overview import DEFAULT_MOVERS_LIMIT, load_market_overview
 from aidss.monitoring.poller import latest_quotes, poll_watched_assets, recent_alerts
-from aidss.monitoring.scan import results_for
+from aidss.monitoring.scan import results_for, scan_provenance
 from aidss.plugins.registry import get_market_data_provider
 from aidss.prompts.translation import translate
+from aidss.recommendations.evidence import recommendation_provenance
 from aidss.recommendations.strategy import build_strategy
 from aidss.screener import Horizon, screen_stored
 from aidss.security.rbac import Permission
@@ -146,7 +150,7 @@ def asset_strategy(
         )
 
     row = session.execute(
-        select(Recommendation)
+        select(Recommendation, AnalysisResult)
         .join(AnalysisResult, AnalysisResult.id == Recommendation.analysis_result_id)
         .where(AnalysisResult.asset_id == asset.id)
         .order_by(Recommendation.created_at.desc())
@@ -161,7 +165,7 @@ def asset_strategy(
             ),
         )
 
-    recommendation = row[0]
+    recommendation, result = row
     view = build_strategy(
         recommendation.label,
         recommendation.confidence,
@@ -172,8 +176,9 @@ def asset_strategy(
     )
     payload = view.as_dict()
     payload["ticker"] = asset.ticker
+    payload["analysis_result_id"] = result.id
     payload["as_of"] = recommendation.created_at
-    return StrategyResponse(**payload)
+    return StrategyResponse(**payload, **recommendation_provenance(result).as_payload())
 
 
 # --- monitoring ------------------------------------------------------------
@@ -479,6 +484,7 @@ def market_scan(
             MarketScanResponse(
                 ticker=row.ticker,
                 session_date=row.session_date,
+                **scan_provenance(row).as_payload(),
                 close=row.close,
                 matched=[str(value) for value in (row.matched or [])],
                 matched_count=row.matched_count,
@@ -502,3 +508,32 @@ def scan_criteria(
     rules appears in the filter without a second edit somewhere else.
     """
     return sorted(kind.value for kind in AlertKind)
+
+
+# --- market overview -------------------------------------------------------
+
+
+@router.get("/market-overview", response_model=MarketOverviewResponse)
+def market_overview(
+    session_date: date | None = Query(
+        default=None,
+        description="End-of-session date to summarize. Defaults to the newest stored session.",
+    ),
+    movers_limit: int = Query(default=DEFAULT_MOVERS_LIMIT, ge=1, le=50),
+    session: Session = Depends(get_db),
+    _: User = Depends(require_permission(Permission.READ_ANALYSIS)),
+) -> MarketOverviewResponse:
+    """End-of-session breadth, totals, movers, and sector performance.
+
+    Read-only over stored `daily_trading_summaries` and sector metadata from
+    `assets` (falling back to `issuers` when an issuer has no `Asset` row or
+    blank sector). Every figure reports how many issuers it covers, how many
+    were excluded and why, and whether the session looks incomplete against the
+    previous 20 stored sessions.
+    """
+    overview = load_market_overview(
+        session,
+        on_date=session_date,
+        movers_limit=movers_limit,
+    )
+    return MarketOverviewResponse(**asdict(overview))

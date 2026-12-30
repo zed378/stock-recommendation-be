@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
+import { TOKEN_FALLBACKS } from "../tokens";
+
 const SURFACE_TOKENS = ["surface", "raised", "hover"] as const;
 const TEXT_TOKENS = [
   "ink",
@@ -18,17 +20,47 @@ const STANCE_TOKENS = ["buy", "hold", "watch", "sell"] as const;
 // Load node:fs via a runtime specifier so tsc -b passes with tsconfig.app.json's
 // browser-only types (["vite/client"]) and Vitest reads real CSS instead of its
 // empty CSS stub.
+interface DirEntry {
+  name: string;
+  isDirectory(): boolean;
+  isFile(): boolean;
+}
 interface NodeFs {
   readFileSync(path: URL, encoding: "utf8"): string;
   existsSync(path: URL): boolean;
+  readdirSync(path: URL, options: { withFileTypes: true }): DirEntry[];
 }
 const fsSpecifier = "node:fs";
 const fs = (await import(/* @vite-ignore */ fsSpecifier)) as NodeFs;
 
+const srcRootUrl = new URL("../../", import.meta.url);
 const indexCssUrl = new URL("../../index.css", import.meta.url);
 const primitivesUrl = new URL("../primitives.tsx", import.meta.url);
 const indexCss = fs.readFileSync(indexCssUrl, "utf8");
 const primitivesSource = fs.readFileSync(primitivesUrl, "utf8");
+
+const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".css", ".js", ".jsx"]);
+const TOKEN_FILES = new Set(["index.css", "components/tokens.ts"]);
+const EXCLUDED_FILES = new Set(["pages/Landing.tsx", "pages/__tests__/Landing.test.tsx"]);
+
+function collectSignedInSources(dirUrl = srcRootUrl, prefix = ""): string[] {
+  const results: string[] = [];
+  for (const entry of fs.readdirSync(dirUrl, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      if (rel === "landing") continue;
+      results.push(...collectSignedInSources(new URL(`${entry.name}/`, dirUrl), rel));
+      continue;
+    }
+    if (!entry.isFile()) continue;
+    if (entry.name.endsWith(".d.ts")) continue;
+    const dot = entry.name.lastIndexOf(".");
+    if (dot === -1 || !SOURCE_EXTENSIONS.has(entry.name.slice(dot))) continue;
+    if (EXCLUDED_FILES.has(rel)) continue;
+    results.push(rel);
+  }
+  return results;
+}
 
 // WCAG 2.x relative luminance and contrast ratio (unrounded 4.5:1 check).
 function parseHex(hex: string): [number, number, number] {
@@ -195,5 +227,79 @@ describe("primitives.tsx text and focus contrast", () => {
     expect(primitivesSource).not.toContain("focus:outline-none");
     expect(contrastRatio(colors.rise, colors.surface)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(colors.rise, colors.raised)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("signed-in app token discipline", () => {
+  const colors = readColorTokens(indexCss);
+  const sources = collectSignedInSources();
+  const nonTokenSources = sources.filter((rel) => !TOKEN_FILES.has(rel));
+
+  it("keeps TOKEN_FALLBACKS in exact parity with index.css", () => {
+    const expected: Record<string, string> = {};
+    for (const [name, hex] of Object.entries(colors)) {
+      expected[`--color-${name}`] = hex;
+    }
+    for (const family of ["sans", "mono"] as const) {
+      const value = readFontToken(indexCss, family);
+      expect(value, `missing --font-${family}`).not.toBeNull();
+      expected[`--font-${family}`] = value!;
+    }
+    expect(TOKEN_FALLBACKS).toEqual(expected);
+  });
+
+  it("has no hex colour literals outside the token files", () => {
+    const hits: string[] = [];
+    for (const rel of nonTokenSources) {
+      const content = fs.readFileSync(new URL(rel, srcRootUrl), "utf8");
+      const lines = content.split(/\r?\n/);
+      lines.forEach((line, index) => {
+        if (/#[0-9a-fA-F]{3,8}\b/.test(line)) {
+          hits.push(`${rel}:${index + 1}: ${line.trim()}`);
+        }
+      });
+    }
+    expect(hits, `Unexpected hex literals:\n${hits.join("\n")}`).toEqual([]);
+  });
+
+  it("has no hardcoded fontFamily or font-family literals outside the token files", () => {
+    const hits: string[] = [];
+    for (const rel of nonTokenSources) {
+      const content = fs.readFileSync(new URL(rel, srcRootUrl), "utf8");
+      const lines = content.split(/\r?\n/);
+      lines.forEach((line, index) => {
+        if (/font(?:Family|-family)\s*:\s*["'`]/.test(line)) {
+          hits.push(`${rel}:${index + 1}: ${line.trim()}`);
+        }
+      });
+    }
+    expect(hits, `Unexpected font literals:\n${hits.join("\n")}`).toEqual([]);
+  });
+
+  it("has no reduced-opacity text classes below 4.5:1 on surface, raised, or hover", () => {
+    const failures: string[] = [];
+    for (const rel of nonTokenSources) {
+      if (rel.includes("__tests__")) continue;
+      const content = fs.readFileSync(new URL(rel, srcRootUrl), "utf8");
+      const lines = content.split(/\r?\n/);
+      lines.forEach((line, index) => {
+        for (const match of line.matchAll(/\btext-([a-z-]+)\/(\d+)\b/g)) {
+          const token = match[1];
+          const alpha = Number(match[2]) / 100;
+          const fg = colors[token];
+          if (!fg) continue;
+          for (const surface of SURFACE_TOKENS) {
+            const bg = colors[surface];
+            const ratio = contrastRatio(blendOver(fg, bg, alpha), bg);
+            if (ratio < 4.5) {
+              failures.push(
+                `${rel}:${index + 1}: ${match[0]} on ${surface} = ${ratio.toFixed(2)}:1 (raw ${ratio.toFixed(4)})`,
+              );
+            }
+          }
+        }
+      });
+    }
+    expect(failures, `Failing reduced-opacity text:\n${failures.join("\n")}`).toEqual([]);
   });
 });

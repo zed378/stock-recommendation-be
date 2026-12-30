@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -83,7 +83,13 @@ class TickerSearchResult(BaseModel):
     registered: bool
 
 
-class CandleResponse(BaseModel):
+class PriceProvenanceResponse(BaseModel):
+    data_source: str | None = Field(None, description="Recorded source of the latest price bar.")
+    latest_data_at: datetime | None = Field(None, description="Timestamp of that price bar.")
+    is_delayed: bool | None = Field(None, description="Null when feed delay was not recorded.")
+
+
+class CandleResponse(PriceProvenanceResponse):
     timestamp: datetime
     open: Decimal
     high: Decimal
@@ -134,7 +140,7 @@ class FundamentalMetricResponse(BaseModel):
 # --- Indicators & features -------------------------------------------------
 
 
-class IndicatorSnapshotResponse(BaseModel):
+class IndicatorSnapshotResponse(PriceProvenanceResponse):
     ticker: str
     timeframe: Timeframe
     snapshot: dict[str, Any]
@@ -161,7 +167,7 @@ class AnalysisRequest(BaseModel):
     include_social_vendors: bool = False
 
 
-class RecommendationResponse(BaseModel):
+class RecommendationResponse(PriceProvenanceResponse):
     """The complete Section 14.4 structure.
 
     Prices are strings so a Decimal survives JSON without being rounded
@@ -220,7 +226,7 @@ class AnalysisUsageResponse(BaseModel):
     estimated_cost: str
 
 
-class AnalysisResponse(BaseModel):
+class AnalysisResponse(PriceProvenanceResponse):
     ticker: str
     timeframe: Timeframe
     analysis_result_id: uuid.UUID | None
@@ -283,7 +289,7 @@ class KronosForecastBarResponse(BaseModel):
     volume: float
 
 
-class KronosForecastResponse(BaseModel):
+class KronosForecastResponse(PriceProvenanceResponse):
     ticker: str
     exchange: str
     timeframe: str
@@ -466,8 +472,9 @@ class GuidanceResponse(BaseModel):
     reference_levels: dict[str, str]
 
 
-class StrategyResponse(BaseModel):
+class StrategyResponse(PriceProvenanceResponse):
     ticker: str
+    analysis_result_id: uuid.UUID | None = None
     label: str
     confidence: float
     as_of: datetime
@@ -1137,7 +1144,117 @@ class MarketScanResponse(BaseModel):
 
     ticker: str
     session_date: date
+    data_source: str | None = None
+    latest_data_at: date | None = None
+    is_delayed: bool | None = None
     close: Decimal | None = None
     matched: list[str] = Field(default_factory=list)
     matched_count: int
     signals: dict[str, Any] = Field(default_factory=dict)
+
+
+# --- Market overview (Phase 7) ---------------------------------------------
+
+
+class OverviewCoverageResponse(BaseModel):
+    """How many session rows fed a figure, and why the rest were excluded."""
+
+    total_rows: int
+    covered: int
+    excluded: int
+    excluded_reasons: dict[str, int] = Field(default_factory=dict)
+
+
+class SessionCompletenessResponse(BaseModel):
+    """Whether a session's stored row count matches the previous 20 sessions.
+
+    `is_incomplete` is null when fewer than 20 prior stored sessions exist or
+    when the session has no rows, rather than guessing completeness.
+    """
+
+    row_count: int
+    prior_sessions_available: int
+    prior_window: int
+    threshold_pct: Decimal
+    prior_median_row_count: Decimal | None = None
+    threshold_row_count: Decimal | None = None
+    is_incomplete: bool | None = None
+    status: Literal[
+        "complete",
+        "incomplete_session",
+        "insufficient_prior_sessions",
+        "no_data",
+    ]
+
+
+class MarketBreadthResponse(BaseModel):
+    advancers: int | None
+    decliners: int | None
+    unchanged: int | None
+    advancers_pct: Decimal | None
+    decliners_pct: Decimal | None
+    unchanged_pct: Decimal | None
+    coverage: OverviewCoverageResponse
+
+
+class MarketTotalsResponse(BaseModel):
+    total_value: Decimal | None
+    value_coverage: OverviewCoverageResponse
+    total_volume: Decimal | None
+    volume_coverage: OverviewCoverageResponse
+
+
+class MarketMoverResponse(BaseModel):
+    ticker: str
+    name: str | None = None
+    sector: str | None = None
+    close: Decimal | None = None
+    previous_close: Decimal | None = None
+    change: Decimal | None = None
+    change_pct: Decimal | None = None
+    volume: Decimal | None = None
+    value: Decimal | None = None
+
+
+class MarketMoversResponse(BaseModel):
+    limit: int
+    gainers: list[MarketMoverResponse] = Field(default_factory=list)
+    losers: list[MarketMoverResponse] = Field(default_factory=list)
+    price_change_coverage: OverviewCoverageResponse
+    by_value: list[MarketMoverResponse] = Field(default_factory=list)
+    value_coverage: OverviewCoverageResponse
+    by_volume: list[MarketMoverResponse] = Field(default_factory=list)
+    volume_coverage: OverviewCoverageResponse
+
+
+class SectorPerformanceItemResponse(BaseModel):
+    sector: str
+    issuers_covered: int
+    advancers: int
+    decliners: int
+    unchanged: int
+    equal_weight_change_pct: Decimal
+    median_change_pct: Decimal
+    total_value: Decimal | None = None
+    value_covered: int
+    value_excluded: int
+    total_volume: Decimal | None = None
+    volume_covered: int
+
+
+class SectorPerformanceResponse(BaseModel):
+    sectors: list[SectorPerformanceItemResponse] = Field(default_factory=list)
+    coverage: OverviewCoverageResponse
+
+
+class MarketOverviewResponse(BaseModel):
+    session_date: date | None
+    source: str
+    sector_source: str
+    completeness: SessionCompletenessResponse
+    coverage: OverviewCoverageResponse
+    breadth: MarketBreadthResponse
+    totals: MarketTotalsResponse
+    top_movers: MarketMoversResponse
+    sector_performance: SectorPerformanceResponse
+    caveat: str

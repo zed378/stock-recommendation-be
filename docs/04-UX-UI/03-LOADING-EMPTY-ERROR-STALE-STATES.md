@@ -31,3 +31,10 @@ Every panel has these states in addition to success. The distinction between the
 - A mutation (approve, promote, kill, save limit) shows pending, success, and failure states and never
   optimistically assumes success; the UI reflects the state the Trader reports.
 - Confirm dialogs for destructive actions work with the keyboard and are announced to assistive technology.
+
+## Analysis Platform Implementation Note
+
+On the analysis-platform screens (revamp commits `8bfc916..f1736f2`), missing prices, timestamps, and delay
+flags are rendered through `frontend/src/components/Freshness.tsx` and validated with `isMarketValue`
+(`frontend/src/components/market/values.ts`) so `null`, `undefined`, and `""` never coerce to `0`. See
+`04-ANALYSIS-PLATFORM-REVAMP.md`.

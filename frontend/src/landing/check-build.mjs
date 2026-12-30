@@ -482,7 +482,7 @@ try {
     await navigate(`/?locale=${locale}&signedIn`);
     await checkActions("signed in");
     assert.equal(await evaluate("initialPage.actionVisible"), false);
-    assert.ok(await evaluate(`document.querySelectorAll('#ruang a').length === 4 && !document.querySelector('a[href^="/login"]')`));
+    assert.ok(await evaluate(`document.querySelectorAll('#ruang a').length === 5 && !document.querySelector('a[href^="/login"]')`));
     const rest = await evaluate(`getComputedStyle(document.querySelector('.lp-stack')).getPropertyValue('--p')`);
     await evaluate(`document.querySelector('#kartu').scrollIntoView()`);
     await evaluate(frame);

@@ -51,6 +51,7 @@ class PortfolioContext:
                 "quantity": str(p.quantity),
                 "average_price": str(p.average_price),
                 "last_price": None if p.last_price is None else str(p.last_price),
+                **p.provenance.as_payload(),
                 "market_value": str(p.market_value),
                 "weight": round(weights.get(p.ticker, 0.0), 4),
                 "valued_at_cost": p.last_price is None,

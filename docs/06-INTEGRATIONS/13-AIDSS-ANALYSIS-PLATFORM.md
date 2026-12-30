@@ -14,9 +14,11 @@ a **gap that blocks the idea today**.
 
 | Capability | Where | Notes |
 |---|---|---|
-| Multi-agent analysis (analyzers, TradingAgents debate, recommendation) | `POST /assets/{ticker}/analysis` | Produces structured agent outputs and a calibrated recommendation |
-| Kronos-base forecast (CPU) | `POST /assets/{ticker}/forecast` | Projects OHLCV bars from stored candles; deterministic fixture mode exists |
-| Indicators | `GET /assets/{ticker}/indicators` | Deterministic, LLM-free |
+| Multi-agent analysis (analyzers, TradingAgents debate, recommendation) | `POST /assets/{ticker}/analysis` | Produces structured agent outputs and a calibrated recommendation; now carries `data_source`, `latest_data_at`, and `is_delayed` (nullable on older stored runs) |
+| Kronos-base forecast (CPU) | `POST /assets/{ticker}/forecast` | Projects OHLCV bars from stored candles; deterministic fixture mode exists; now carries `data_source`, `latest_data_at`, and `is_delayed` |
+| Indicators | `GET /assets/{ticker}/indicators` | Deterministic, LLM-free; now carries `data_source`, `latest_data_at`, and `is_delayed` |
+| Market overview (revamp, read-only) | `GET /market-overview` | End-of-session breadth, totals, movers, sector performance, completeness, and exclusion counts from `daily_trading_summaries` (`07-API-CONTRACTS/03-ANALYSIS-PLATFORM-API.md`) |
+| Ticker search (revamp, read-only) | `GET /assets/search` | Search listed `Issuer` and active `Asset` rows under `Permission.READ_ANALYSIS` (`07-API-CONTRACTS/03-ANALYSIS-PLATFORM-API.md`) |
 | Forecast in analysis | `ContextBuilder` | A 5-bar, 3-sample Kronos projection feeds the Technical Analyzer |
 
 All of this runs on **stored candles for an `Asset`**.

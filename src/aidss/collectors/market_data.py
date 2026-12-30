@@ -294,6 +294,7 @@ def load_candles(
             low=row.low,
             close=row.close,
             volume=row.volume,
+            source=row.source,
         )
         for row in rows
     ]

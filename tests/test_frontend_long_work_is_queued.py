@@ -24,7 +24,7 @@ from pathlib import Path
 import pytest
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "src"
-ASSET_DETAIL = FRONTEND / "pages" / "AssetDetail.tsx"
+ASSET_DETAIL = FRONTEND / "components" / "asset" / "AssetAnalysisTab.tsx"
 CLIENT = FRONTEND / "api" / "client.ts"
 
 

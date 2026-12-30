@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n } from "@/i18n/context";
+import { Freshness } from "@/components/Freshness";
 import {
   Button,
   Card,
@@ -11,7 +12,11 @@ import {
   inlineControlClass,
   Loading,
 } from "@/components/primitives";
-import { Recommendation } from "@/components/Recommendation";
+import {
+  Recommendation,
+  type RecommendationInvalidation,
+  type RecommendationProvenanceMeta,
+} from "@/components/Recommendation";
 import { LanguageSwitch, TranslationNotice } from "@/components/TranslateToggle";
 import { TradingAgentsPanel } from "@/components/TradingAgentsPanel";
 import { useTranslation } from "@/components/useTranslation";
@@ -36,7 +41,7 @@ export function AssetAnalysisTab({
   candlesPending?: boolean;
   unregistered?: boolean;
 }) {
-  const { t, dateTime } = useI18n();
+  const { t, dateTime, locale } = useI18n();
   const queryClient = useQueryClient();
 
   const existing = useQuery({
@@ -103,6 +108,8 @@ export function AssetAnalysisTab({
     if (status === "succeeded") {
       queryClient.invalidateQueries({ queryKey: ["analysis", ticker] });
       queryClient.invalidateQueries({ queryKey: ["trading-decisions", ticker] });
+      queryClient.invalidateQueries({ queryKey: ["strategy", ticker] });
+      queryClient.invalidateQueries({ queryKey: ["evidence", ticker] });
       setJobId(null);
     } else if (status === "failed" || status === "dead") {
       setJobError(job.data?.last_error || t("analysis.failed"));
@@ -135,13 +142,98 @@ export function AssetAnalysisTab({
   const strategy = useQuery({
     queryKey: ["strategy", ticker],
     queryFn: async () => {
-      const { data, error } = await api.GET("/assets/{ticker}/strategy", {
+      const { data, error, response } = await api.GET("/assets/{ticker}/strategy", {
         params: { path: { ticker } },
       });
-      return error ? null : data;
+      if (response.status === 404) return null;
+      if (error) throw new Error(errorMessage(error, t("common.error")));
+      return data ?? null;
     },
     enabled: Boolean(result),
   });
+
+  const {
+    data: strategyData,
+    isLoading: strategyLoading,
+    isError: strategyIsError,
+    error: strategyError,
+    refetch: refetchStrategy,
+  } = strategy;
+
+  const rec = result?.recommendation ?? null;
+  const strategyMatchesRec = Boolean(
+    rec &&
+      strategyData &&
+      result?.analysis_result_id &&
+      strategyData.analysis_result_id === result.analysis_result_id &&
+      strategyData.label === rec.label &&
+      Math.abs(strategyData.confidence - rec.confidence) < 0.01,
+  );
+
+  const invalidation: RecommendationInvalidation | undefined = useMemo(() => {
+    if (!rec) return undefined;
+    if (strategyLoading) return { status: "loading" };
+    if (strategyIsError) {
+      return {
+        status: "error",
+        errorMessage: (strategyError as Error).message,
+        onRetry: () => {
+          refetchStrategy();
+        },
+      };
+    }
+    if (!strategyData) return { status: "empty" };
+    if (!strategyMatchesRec) return { status: "mismatch" };
+
+    const activeLang = translation.showing ? translation.target : translation.source;
+    const translations = (strategyData.translations ?? {}) as Record<
+      string,
+      {
+        not_holding?: { invalidated_if?: string[] };
+        holding?: { invalidated_if?: string[] };
+      }
+    >;
+    const localized =
+      activeLang === "en"
+        ? strategyData
+        : (translations[activeLang] ?? translations[locale] ?? strategyData);
+
+    return {
+      status: "ready",
+      groups: [
+        {
+          label: t("strategy.notHolding"),
+          conditions: localized.not_holding?.invalidated_if ?? [],
+        },
+        {
+          label: t("strategy.holding"),
+          conditions: localized.holding?.invalidated_if ?? [],
+        },
+      ],
+    };
+  }, [
+    rec,
+    strategyLoading,
+    strategyIsError,
+    strategyError,
+    strategyData,
+    refetchStrategy,
+    strategyMatchesRec,
+    translation.showing,
+    translation.target,
+    translation.source,
+    locale,
+    t,
+  ]);
+
+  const provenanceMeta: RecommendationProvenanceMeta | undefined = result
+    ? {
+        timeframe: result.timeframe,
+        mode: result.mode,
+        analysisResultId: result.analysis_result_id,
+        asOf: strategyMatchesRec ? strategy.data?.as_of ?? null : null,
+      }
+    : undefined;
 
   const exportPdf = useMutation({
     mutationFn: async (language: string) => {
@@ -287,17 +379,22 @@ export function AssetAnalysisTab({
 
       {result && !running && (
         <>
-          <AgentRoster result={result} />
-          <AgentReports agents={result.agents} showing={translation.showing} />
-          <TradingAgentsPanel ticker={ticker} trace={result.trading_agents} />
+          <Freshness data={result} label="analysis.title" />
           {result.recommendation && (
             <RecommendationPanel
               rec={result.recommendation}
               rendered={translation.rendered}
               showing={translation.showing}
               error={translation.error}
+              skipped={result.skipped}
+              failed={result.failed}
+              invalidation={invalidation}
+              provenance={provenanceMeta}
             />
           )}
+          <AgentRoster result={result} showMissing={!result.recommendation} />
+          <AgentReports agents={result.agents} showing={translation.showing} />
+          <TradingAgentsPanel ticker={ticker} trace={result.trading_agents} provenance={result} />
         </>
       )}
     </div>
@@ -309,11 +406,19 @@ function RecommendationPanel({
   rendered,
   showing,
   error,
+  skipped,
+  failed,
+  invalidation,
+  provenance,
 }: {
   rec: NonNullable<components["schemas"]["AnalysisResponse"]["recommendation"]>;
   rendered: Record<string, unknown>;
   showing: boolean;
   error: string | null;
+  skipped: components["schemas"]["AnalysisResponse"]["skipped"];
+  failed: components["schemas"]["AnalysisResponse"]["failed"];
+  invalidation?: RecommendationInvalidation;
+  provenance?: RecommendationProvenanceMeta;
 }) {
   const { t } = useI18n();
 
@@ -323,7 +428,19 @@ function RecommendationPanel({
 
       <TranslationNotice showing={false} error={error} />
 
-      <Recommendation rec={{ ...rec, ...rendered } as typeof rec} />
+      <Recommendation
+        rec={{
+          ...rec,
+          ...rendered,
+          data_source: rec.data_source,
+          latest_data_at: rec.latest_data_at,
+          is_delayed: rec.is_delayed,
+        }}
+        skipped={skipped}
+        failed={failed}
+        invalidation={invalidation}
+        provenance={provenance}
+      />
 
       <TranslationNotice showing={showing} error={null} />
     </div>
@@ -422,7 +539,7 @@ function AgentReport({
           <ul className="mt-0.5 space-y-0.5">
             {(value as unknown[]).map((item, index) => (
               <li key={index} className="text-xs leading-relaxed text-muted">
-                — {typeof item === "string" ? item : JSON.stringify(item)}
+                {typeof item === "string" ? item : JSON.stringify(item)}
               </li>
             ))}
           </ul>
@@ -434,8 +551,10 @@ function AgentReport({
 
 function AgentRoster({
   result,
+  showMissing = true,
 }: {
   result: { agents?: unknown; skipped?: unknown; failed?: unknown };
+  showMissing?: boolean;
 }) {
   const { t } = useI18n();
 
@@ -444,8 +563,8 @@ function AgentRoster({
     result.agents && typeof result.agents === "object"
       ? Object.keys(result.agents as Record<string, unknown>)
       : [];
-  const skipped = Array.isArray(result.skipped) ? result.skipped : [];
-  const failed = Array.isArray(result.failed) ? result.failed : [];
+  const skipped = showMissing && Array.isArray(result.skipped) ? result.skipped : [];
+  const failed = showMissing && Array.isArray(result.failed) ? result.failed : [];
 
   const nameOf = (entry: unknown) =>
     typeof entry === "string" ? entry : String((entry as { agent?: string })?.agent ?? "");
@@ -463,7 +582,7 @@ function AgentRoster({
             {agents.map((agent, index) => (
               <span
                 key={index}
-                className="rounded border border-rise/25 bg-rise/5 px-2 py-0.5 font-mono text-xs text-rise/90"
+                className="rounded border border-rise/25 bg-rise/5 px-2 py-0.5 font-mono text-xs text-rise"
               >
                 {nameOf(agent).replace(/_/g, " ")}
               </span>
@@ -472,7 +591,7 @@ function AgentRoster({
         </div>
 
         {skipped.length > 0 && (
-          <div className="min-w-64 flex-1">
+          <div className="min-w-0 flex-1 basis-56">
             <p className="mb-1.5 text-xs text-faint">{t("analysis.skipped")}</p>
             <ul className="space-y-1">
               {skipped.map((entry, index) => (
@@ -480,7 +599,7 @@ function AgentRoster({
                   <span className="font-mono text-watch">
                     {nameOf(entry).replace(/_/g, " ")}
                   </span>
-                  {reasonOf(entry) && <span className="text-faint"> — {reasonOf(entry)}</span>}
+                  {reasonOf(entry) && <span className="text-faint">: {reasonOf(entry)}</span>}
                 </li>
               ))}
             </ul>
@@ -488,13 +607,13 @@ function AgentRoster({
         )}
 
         {failed.length > 0 && (
-          <div className="min-w-64 flex-1">
+          <div className="min-w-0 flex-1 basis-56">
             <p className="mb-1.5 text-xs text-faint">{t("analysis.agentFailed")}</p>
             <ul className="space-y-1">
               {failed.map((entry, index) => (
-                <li key={index} className="text-xs text-fall/80">
+                <li key={index} className="text-xs text-fall">
                   <span className="font-mono">{nameOf(entry).replace(/_/g, " ")}</span>
-                  {reasonOf(entry) && <span className="text-faint"> — {reasonOf(entry)}</span>}
+                  {reasonOf(entry) && <span className="text-faint">: {reasonOf(entry)}</span>}
                 </li>
               ))}
             </ul>

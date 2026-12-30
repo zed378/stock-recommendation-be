@@ -41,6 +41,10 @@ promotion. A CPU Kronos/AI worker with a scoped token was prepared (`533c782`), 
 unavailable; validation is recorded in
 `MEMORY/records/2026-11-20-signal-builder.md` for verification and limitations.
 
+### Analysis platform revamp (`8bfc916..f1736f2`, 2026-12-31)
+
+Built in git, **not deployed**: `GET /market-overview` and page, `GET /assets/search` and global ticker search, five-group navigation (plus Trader and System), portfolio risk/correlation/what-if simulation, 7 URL-addressable asset tabs (including decisions), recommendation evidence reading order, agent disagreement and labelled Kronos forecast, additive price provenance fields with shared `Freshness` strip, self-hosted `Inter`/`IBM Plex Mono` with AA text tokens, landing pre-render (`dist/landing.html`), `frontend/nginx.conf` updates, and `noindex`. Landing page implementation may still be replaced. Not verified: no live browser QA across the app, `nginx.conf` never run. See `docs/07-API-CONTRACTS/03-ANALYSIS-PLATFORM-API.md`, `docs/04-UX-UI/04-ANALYSIS-PLATFORM-REVAMP.md`, and `MEMORY/records/2026-12-31-aidss-revamp-docs.md`.
+
 ### The analysis platform (built; not changed by this plan)
 
 Python 3.11+, FastAPI, PostgreSQL 16 with pgvector, React and Vite. Market data, indicators, a multi-agent

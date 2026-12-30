@@ -41,7 +41,7 @@ from aidss.agents.context import AnalysisContext, ContextBuilder
 from aidss.agents.trading_agents import TradingAgentsPipeline, TradingAgentsTrace
 from aidss.agents.triage import Triage, triage_for
 from aidss.db.models import AIConversation, AnalysisResult, Asset, Recommendation
-from aidss.domain.types import Timeframe
+from aidss.domain.types import PriceProvenance, Timeframe
 from aidss.llm.errors import GatewayError
 from aidss.llm.gateway import LLMGateway
 from aidss.prompts.manager import PromptComposer
@@ -117,6 +117,7 @@ class AnalysisRun:
     triage: Triage | None = None
     mode: str = "standard"
     trading_agents: TradingAgentsTrace | None = None
+    provenance: PriceProvenance = field(default_factory=PriceProvenance)
 
     @property
     def synthesis(self) -> AgentRun | None:
@@ -135,9 +136,11 @@ class AnalysisRun:
         return sum(r.usage.total_tokens for r in self.runs)
 
     def as_payload(self) -> dict[str, Any]:
+        provenance = self.provenance.as_payload()
         return {
             "ticker": self.asset_ticker,
             "timeframe": self.timeframe.value,
+            **provenance,
             "agents": {
                 run.agent: {
                     **run.output.model_dump(mode="json"),
@@ -163,7 +166,7 @@ class AnalysisRun:
                 self.trading_agents.as_payload() if self.trading_agents else None
             ),
             "recommendation": (
-                self.recommendation.as_payload() if self.recommendation else None
+                {**self.recommendation.as_payload(), **provenance} if self.recommendation else None
             ),
         }
 
@@ -217,6 +220,7 @@ class AnalysisEngine:
         run = AnalysisRun(
             asset_ticker=asset.ticker,
             timeframe=timeframe,
+            provenance=context.candles[-1].provenance if context.candles else PriceProvenance(),
             # Taken from the composer, which is what actually told the model
             # which language to answer in. Reading the setting again here would
             # be a second source for one fact, and the two could disagree the

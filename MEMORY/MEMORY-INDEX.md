@@ -2,6 +2,8 @@
 
 One line per record, newest first. Add new entries at the top.
 
+- [Analysis platform revamp documentation (2026-12-31)](records/2026-12-31-aidss-revamp-docs.md) — documented `8bfc916..f1736f2` (market overview, ticker search, nav groups, portfolio risk, asset tabs, provenance/freshness, tokens/fonts, landing pre-render, nginx, `noindex`); not deployed, `nginx.conf` never run, no live browser QA
+
 - [Indodax Kronos worker activated (2026-11-21)](records/2026-11-21-kronos-worker.md) — CPU-only isolated worker, 300-second poll, exact-route token, idle pending builder definition; Trader remains HALTED
 
 - [Indodax builder deployment and image cleanup (2026-11-20)](records/2026-11-20-signal-builder-deploy.md) — 85f7f45 Trader/frontend healthy, migration 0013, HALTED; 15 server/11 Hub tags removed; audit link broken at 1423 predates deploy; model worker not activated

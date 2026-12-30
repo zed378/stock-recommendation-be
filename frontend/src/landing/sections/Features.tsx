@@ -4,6 +4,7 @@ import { useI18n } from "@/i18n/context";
 const WORKSPACES = [
   { to: "/watchlist", key: "watchlist" },
   { to: "/picks", key: "picks" },
+  { to: "/market-overview", key: "marketOverview" },
   { to: "/portfolio", key: "portfolio" },
   { to: "/monitoring", key: "monitoring" },
 ] as const;

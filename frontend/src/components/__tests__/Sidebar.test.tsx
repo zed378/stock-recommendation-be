@@ -61,7 +61,7 @@ const header = (name: RegExp | string) => screen.getByRole("button", { name });
 
 describe("navigation regrouping and role visibility", () => {
   const expectedBase: Array<[string, string[]]> = [
-    ["Intelligence", ["/picks"]],
+    ["Intelligence", ["/picks", "/market-overview"]],
     ["Research", ["/screens", "/market-chat", "/chat"]],
     ["Portfolio", ["/portfolio", "/journal"]],
     ["Monitoring", ["/watchlist", "/monitoring", "/agenda"]],

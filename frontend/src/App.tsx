@@ -22,6 +22,7 @@ import {
   Profile,
   Admin,
   StockPicks,
+  MarketOverview,
   Monitoring,
 } from "@/lazyPages";
 
@@ -149,6 +150,7 @@ export default function App() {
                 <Route path="/portfolio" element={<LazyRoute><Portfolio /></LazyRoute>} />
                 <Route path="/journal" element={<LazyRoute><Journal /></LazyRoute>} />
                 <Route path="/picks" element={<LazyRoute><StockPicks /></LazyRoute>} />
+                <Route path="/market-overview" element={<LazyRoute><MarketOverview /></LazyRoute>} />
                 <Route path="/monitoring" element={<LazyRoute><Monitoring /></LazyRoute>} />
                 {/* The Trader API enforces who may do what; the link is only hidden
                     for roles that cannot use it. */}

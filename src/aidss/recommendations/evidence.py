@@ -30,7 +30,18 @@ from sqlalchemy.orm import Session
 
 from aidss.collectors.market_data import load_candles
 from aidss.db.models import AnalysisResult, Asset, Recommendation
-from aidss.domain.types import Timeframe
+from aidss.domain.types import PriceProvenance, Timeframe
+
+
+def recommendation_provenance(result: AnalysisResult) -> PriceProvenance:
+    # Chart bars may have changed since these levels were generated.
+    stored = (result.context_snapshot or {}).get("result") or {}
+    rec = stored.get("recommendation") or {}
+    return PriceProvenance(
+        data_source=rec.get("data_source"),
+        latest_data_at=rec.get("latest_data_at"),
+        is_delayed=rec.get("is_delayed"),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,12 +72,14 @@ class ChartEvidence:
     #: evidence when it is a subset.
     marks: list[dict[str, Any]] = field(default_factory=list)
     caveat: str = ""
+    provenance: PriceProvenance = field(default_factory=PriceProvenance)
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "ticker": self.ticker,
             "timeframe": self.timeframe,
             "generated_at": self.generated_at.isoformat() if self.generated_at else None,
+            "recommendation_provenance": self.provenance.as_payload(),
             "bars": self.bars,
             "levels": [level.as_dict() for level in self.levels],
             "marks": list(self.marks),
@@ -94,6 +107,7 @@ def _bars(session: Session, asset: Asset, timeframe: Timeframe, limit: int) -> l
     return [
         {
             "t": candle.timestamp.isoformat(),
+            "data_source": candle.source,
             "o": str(candle.open),
             "h": str(candle.high),
             "l": str(candle.low),
@@ -137,6 +151,7 @@ def for_recommendation(
         ticker=asset.ticker,
         timeframe=timeframe.value,
         generated_at=result.generated_at,
+        provenance=recommendation_provenance(result),
         bars=_bars(session, asset, timeframe, bars),
         caveat=EVIDENCE_CAVEAT,
     )

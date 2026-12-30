@@ -3,6 +3,8 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n } from "@/i18n/context";
+import { Freshness } from "@/components/Freshness";
+import { isMarketValue } from "@/components/market/values";
 import { Button, ErrorNote } from "@/components/primitives";
 import { AssetTabs } from "@/components/asset/AssetTabs";
 import { AssetOverviewTab } from "@/components/asset/AssetOverviewTab";
@@ -24,7 +26,7 @@ import {
 export function AssetDetail() {
   const { ticker = "" } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { t, n, money, date } = useI18n();
+  const { t, n, money } = useI18n();
   const queryClient = useQueryClient();
 
   const tab = parseAssetTab(searchParams.get("tab"));
@@ -91,10 +93,10 @@ export function AssetDetail() {
 
   const latest = candles.data?.at(-1);
   const previous = candles.data?.at(-2);
-  const change =
-    latest && previous ? Number(latest.close) - Number(previous.close) : null;
-  const changePct =
-    change !== null && previous ? change / Number(previous.close) : null;
+  const close = latest?.close;
+  const priorClose = isMarketValue(previous?.close) ? Number(previous.close) : null;
+  const change = isMarketValue(close) && priorClose !== null ? Number(close) - priorClose : null;
+  const changePct = change !== null && priorClose !== null && priorClose > 0 ? change / priorClose : null;
 
   const tabs: { id: AssetTab; label: string }[] = [
     { id: "overview", label: t("tab.overview") },
@@ -109,13 +111,17 @@ export function AssetDetail() {
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <h1 className="font-mono text-2xl font-semibold tracking-tight text-ink">
             {ticker.toUpperCase()}
           </h1>
           {latest && (
             <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-mono text-lg tnum text-ink">{money(latest.close)}</span>
+              {isMarketValue(close) ? (
+                <span className="font-mono text-lg tnum text-ink">{money(close)}</span>
+              ) : (
+                <span className="text-sm text-muted">{t("freshness.noClose")}</span>
+              )}
               {change !== null && changePct !== null && (
                 <span
                   className={`font-mono text-sm tnum ${change >= 0 ? "text-rise" : "text-fall"}`}
@@ -125,8 +131,10 @@ export function AssetDetail() {
                   {n(changePct * 100, 2)}%)
                 </span>
               )}
-              <span className="text-xs text-faint">{date(latest.timestamp)}</span>
             </div>
+          )}
+          {latest && (
+            <Freshness data={{ ...latest, latest_data_at: latest.latest_data_at ?? latest.timestamp }} />
           )}
         </div>
 

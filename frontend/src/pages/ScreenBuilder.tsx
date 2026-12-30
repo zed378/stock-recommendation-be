@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
 import { useToast } from "@/components/toastContext";
+import { Freshness } from "@/components/Freshness";
+import { isMarketValue } from "@/components/market/values";
 import { CronPicker } from "@/components/CronPicker";
 import {
   Button,
@@ -36,10 +38,34 @@ interface RunResult {
   results: {
     ticker: string;
     close: string | null;
+    signals?: { data_source?: string | null; as_of?: string | null } | null;
     matched: string[];
     matched_count: number;
   }[];
   caveat: string;
+}
+
+function ScreenMatch({ row }: { row: RunResult["results"][number] }) {
+  const { t, money } = useI18n();
+  return (
+    <li className="py-2.5">
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <Link
+          to={`/assets/${row.ticker}`}
+          className="font-mono text-sm font-semibold text-ink hover:text-rise"
+        >
+          {row.ticker}
+        </Link>
+        <span className="font-mono text-sm tnum text-ink/90">
+          {isMarketValue(row.close) ? money(row.close) : t("freshness.noClose")}
+        </span>
+        <span className="min-w-0 flex-1 truncate text-xs text-faint">
+          {row.matched.join(", ").replace(/_/g, " ")}
+        </span>
+      </div>
+      <Freshness data={{ data_source: row.signals?.data_source, latest_data_at: row.signals?.as_of }} />
+    </li>
+  );
 }
 
 /**
@@ -53,7 +79,7 @@ interface RunResult {
  * 44% and 36% before anybody measured them.
  */
 export function ScreenBuilder() {
-  const { t, money, n } = useI18n();
+  const { t, n } = useI18n();
   const toast = useToast();
   const queryClient = useQueryClient();
 
@@ -263,25 +289,7 @@ export function ScreenBuilder() {
             <Empty message={t("screen.empty")} hint={t("screen.emptyHint")} />
           ) : (
             <ul className="max-h-104 divide-y divide-line overflow-y-auto">
-              {result.results.map((row) => (
-                <li
-                  key={row.ticker}
-                  className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-2.5"
-                >
-                  <Link
-                    to={`/assets/${row.ticker}`}
-                    className="font-mono text-sm font-semibold text-ink hover:text-rise"
-                  >
-                    {row.ticker}
-                  </Link>
-                  <span className="font-mono text-sm tnum text-ink/90">
-                    {money(row.close)}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-xs text-faint">
-                    {row.matched.join(", ").replace(/_/g, " ")}
-                  </span>
-                </li>
-              ))}
+              {result.results.map((row) => <ScreenMatch key={row.ticker} row={row} />)}
             </ul>
           )}
 
@@ -421,7 +429,7 @@ function ValueInput({
  * midway through composing.
  */
 function SavedScreens({ onLoad }: { onLoad: (rules: Rule[]) => void }) {
-  const { t, money, n, dateTime } = useI18n();
+  const { t, n, dateTime } = useI18n();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [ran, setRan] = useState<Record<string, RunResult>>({});
@@ -658,22 +666,7 @@ function SavedScreens({ onLoad }: { onLoad: (rules: Rule[]) => void }) {
                       <p className="text-xs text-faint">{t("screen.empty")}</p>
                     ) : (
                       <ul className="max-h-64 divide-y divide-line overflow-y-auto">
-                        {result.results.map((row) => (
-                          <li key={row.ticker} className="flex items-baseline gap-3 py-1.5">
-                            <Link
-                              to={`/assets/${row.ticker}`}
-                              className="font-mono text-sm text-ink hover:text-rise"
-                            >
-                              {row.ticker}
-                            </Link>
-                            <span className="font-mono text-xs tnum text-muted">
-                              {money(row.close)}
-                            </span>
-                            <span className="min-w-0 flex-1 truncate text-xs text-faint">
-                              {row.matched.join(", ").replace(/_/g, " ")}
-                            </span>
-                          </li>
-                        ))}
+                        {result.results.map((row) => <ScreenMatch key={row.ticker} row={row} />)}
                       </ul>
                     )}
                   </div>
