@@ -617,7 +617,7 @@ function ConfidenceBasisSection({ basis }: { basis: Basis | null }) {
 
       {basis && (
         <details className="mt-4 border-t border-line pt-3">
-          <summary className="rounded text-xs text-faint hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise">
+          <summary className="rounded text-xs text-faint hover:text-muted max-sm:flex max-sm:min-h-11 max-sm:items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise">
             {t("rec.rawBasis")}
           </summary>
           <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap wrap-break-word rounded bg-surface p-2.5 font-mono text-xs leading-relaxed text-muted">

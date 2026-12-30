@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/i18n/context";
 
@@ -58,6 +58,13 @@ export function Modal({
   wide?: boolean;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  // Captured before commit so a child's `autoFocus` (e.g. ConfirmDialog's Cancel)
+  // does not overwrite the trigger element that opened the dialog.
+  const [previousFocus] = useState<HTMLElement | null>(() =>
+    typeof document !== "undefined" && document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null,
+  );
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -95,8 +102,14 @@ export function Modal({
   // changes identity): see `lockScroll`.
   useEffect(() => {
     lockScroll();
-    return unlockScroll;
-  }, []);
+    return () => {
+      unlockScroll();
+      // Skip focus restore during StrictMode's dev-only effect remount when the panel stays mounted.
+      if (!panel.current?.isConnected && previousFocus?.isConnected) {
+        previousFocus.focus();
+      }
+    };
+  }, [previousFocus]);
 
   return createPortal(
     <div
@@ -196,7 +209,7 @@ export function Card({
       className={`rounded-lg border border-line bg-raised ${className}`}
     >
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
           {typeof title === "string" ? (
             <h2 className="text-sm font-medium text-ink">{title}</h2>
           ) : (

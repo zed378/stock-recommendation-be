@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import cronstrue from "cronstrue/i18n";
 import { useI18n } from "@/i18n/context";
 import { Button, inputClass } from "@/components/primitives";
@@ -109,6 +109,10 @@ export function CronPicker({
 }) {
   const { t, locale, dateTime } = useI18n();
   const [state, setState] = useState(() => parse(value));
+
+  useEffect(() => {
+    setState(parse(value));
+  }, [value]);
 
   const expression = compose(state);
 

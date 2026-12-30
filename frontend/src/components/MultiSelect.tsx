@@ -30,6 +30,7 @@ export function MultiSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const container = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Closed by clicking away, which is what people do instead of finding the
   // control again. Bound on the document rather than on a backdrop element so
@@ -40,7 +41,10 @@ export function MultiSelect({
       if (!container.current?.contains(event.target as Node)) setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("mousedown", away);
     document.addEventListener("keydown", escape);
@@ -68,6 +72,7 @@ export function MultiSelect({
   return (
     <div ref={container} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         aria-label={label}
         aria-expanded={open}
@@ -104,7 +109,7 @@ export function MultiSelect({
             <button
               type="button"
               onClick={() => onChange([])}
-              className="mb-1 w-full rounded px-2 py-1 text-left text-xs text-faint hover:bg-hover hover:text-ink"
+              className="mb-1 w-full rounded px-2 py-1 text-left text-xs text-faint hover:bg-hover hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise"
             >
               {t("multiSelect.clear")}
             </button>
@@ -116,7 +121,7 @@ export function MultiSelect({
             ) : (
               matching.map((option) => (
                 <li key={option}>
-                  <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs text-ink hover:bg-hover">
+                  <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs text-ink hover:bg-hover max-sm:min-h-11">
                     <input
                       type="checkbox"
                       className="accent-rise"
