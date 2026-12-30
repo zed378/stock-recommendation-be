@@ -32,27 +32,23 @@ export function Features({ signedIn }: { signedIn: boolean }) {
               {signedIn ? (
                 <Link
                   to={item.to}
-                  className="lp-index-link grid sm:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.3fr)]"
+                  className="lp-index-link sm:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.3fr)]"
                 >
-                  <span className="text-sm text-[var(--lp-faint)]">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="lp-index-name lp-display text-[1.65rem] leading-tight">
+                  <span className="text-sm tabular-nums text-[var(--lp-faint)]">{i + 1}</span>
+                  <span className="lp-index-name lp-display text-2xl leading-tight">
                     {t(`landing.spaces.${item.key}.name` as MessageKey)}
                   </span>
-                  <span className="text-[0.95rem] leading-relaxed text-[var(--lp-muted)]">
+                  <span className="text-[0.9375rem] leading-relaxed text-[var(--lp-muted)]">
                     {t(`landing.spaces.${item.key}.desc` as MessageKey)}
                   </span>
                 </Link>
               ) : (
                 <div className="grid items-baseline gap-x-6 gap-y-2 py-5 sm:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.3fr)]">
-                  <span className="text-sm text-[var(--lp-faint)]">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="lp-display text-[1.65rem] leading-tight text-[var(--lp-text)]">
+                  <span className="text-sm tabular-nums text-[var(--lp-faint)]">{i + 1}</span>
+                  <span className="lp-display text-2xl leading-tight text-[var(--lp-text)]">
                     {t(`landing.spaces.${item.key}.name` as MessageKey)}
                   </span>
-                  <span className="text-[0.95rem] leading-relaxed text-[var(--lp-muted)]">
+                  <span className="text-[0.9375rem] leading-relaxed text-[var(--lp-muted)]">
                     {t(`landing.spaces.${item.key}.desc` as MessageKey)}
                   </span>
                 </div>

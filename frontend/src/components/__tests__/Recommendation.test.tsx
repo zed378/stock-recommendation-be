@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import { I18nProvider } from "@/i18n";
 import { Recommendation } from "@/components/Recommendation";
 import { EvidenceChart } from "@/components/EvidenceChart";
@@ -103,21 +104,14 @@ afterEach(() => {
 });
 
 describe("Recommendation reading order and honesty", () => {
-  it("keeps past decision ratings separate from the active debate's inputs", async () => {
-    mockGet.mockResolvedValueOnce({ data: [{
-      id: "old", trade_date: "2026-10-20", final_rating: "hold", confidence: 70,
-      portfolio_decision: "An older decision.",
-    }] });
-    wrap(<TradingAgentsPanel
+  it("labels the active debate's price inputs and leaves past decisions to their own tab", () => {
+    wrap(<MemoryRouter><TradingAgentsPanel
       ticker="BBCA"
       trace={{ portfolio_manager: { final_rating: "buy" } }}
       provenance={{ data_source: "debate-input", latest_data_at: "2026-12-23T07:00:00Z" }}
-    />);
-    const row = (await screen.findByText("An older decision.")).parentElement;
-    expect(row).toHaveTextContent("Source: Unknown");
-    expect(row).toHaveTextContent("Price time: Unknown");
-    expect(row).not.toHaveTextContent(/debate-input|70%/);
+    /></MemoryRouter>);
     expect(screen.getByText("Source: debate-input")).toBeVisible();
+    expect(mockGet).not.toHaveBeenCalled();
   });
 
   it("keeps blank price levels separate from recorded zeroes", () => {

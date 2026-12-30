@@ -5,10 +5,10 @@ import { DecisionStack } from "@/landing/DecisionStack";
 import type { RegistrationState } from "@/landing/useRegistrationStatus";
 
 export const ACTION_CLASS =
-  "min-h-11 items-center justify-center rounded-[3px] px-6 text-[0.95rem] font-semibold transition-colors";
+  "min-h-11 items-center justify-center rounded-[3px] px-6 text-[0.9375rem] font-medium transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]";
 
 const SECONDARY_LINK_CLASS =
-  "inline-flex min-h-11 items-center text-[0.95rem] text-[var(--lp-text)] underline decoration-[var(--lp-faint)] underline-offset-[6px] transition-colors hover:decoration-[var(--lp-accent)]";
+  "inline-flex min-h-11 items-center text-[0.9375rem] text-[var(--lp-text)] underline decoration-[var(--lp-faint)] underline-offset-4 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:decoration-[var(--lp-accent)] active:text-[var(--lp-accent)]";
 
 export function RegistrationActions({
   state,
@@ -25,7 +25,7 @@ export function RegistrationActions({
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <Link
             to="/watchlist"
-            className={`${ACTION_CLASS} inline-flex bg-[var(--lp-accent-fill)] text-[var(--lp-ink)] hover:bg-[var(--lp-accent)] active:translate-y-px`}
+            className={`${ACTION_CLASS} inline-flex bg-[var(--lp-accent-fill)] text-[var(--lp-ink)] hover:bg-[var(--lp-accent)]`}
           >
             {t("landing.cta.open")}
           </Link>
@@ -34,7 +34,7 @@ export function RegistrationActions({
           </a>
         </div>
         {/* Reserves the closed-notice line so switching state never shifts vertical layout. */}
-        <p className="mt-3 min-h-[1.35rem] text-sm text-[var(--lp-faint)]" aria-hidden="true" />
+        <p className="mt-3 min-h-5 text-sm leading-5 text-[var(--lp-faint)]" aria-hidden="true" />
       </div>
     );
   }
@@ -45,7 +45,7 @@ export function RegistrationActions({
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <Link
             to="/login?mode=signup"
-            className={`${ACTION_CLASS} inline-flex bg-[var(--lp-accent-fill)] text-[var(--lp-ink)] hover:bg-[var(--lp-accent)] active:translate-y-px`}
+            className={`${ACTION_CLASS} inline-flex bg-[var(--lp-accent-fill)] text-[var(--lp-ink)] hover:bg-[var(--lp-accent)]`}
           >
             {t("landing.cta.createAccount")}
           </Link>
@@ -53,7 +53,7 @@ export function RegistrationActions({
             {t("landing.cta.seeCard")}
           </a>
         </div>
-        <p className="mt-3 min-h-[1.35rem] text-sm text-[var(--lp-faint)]" aria-hidden="true" />
+        <p className="mt-3 min-h-5 text-sm leading-5 text-[var(--lp-faint)]" aria-hidden="true" />
       </div>
     );
   }
@@ -63,7 +63,7 @@ export function RegistrationActions({
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
         <a
           href="#kartu"
-          className={`${ACTION_CLASS} inline-flex bg-[var(--lp-accent-fill)] text-[var(--lp-ink)] hover:bg-[var(--lp-accent)] active:translate-y-px`}
+          className={`${ACTION_CLASS} inline-flex bg-[var(--lp-accent-fill)] text-[var(--lp-ink)] hover:bg-[var(--lp-accent)]`}
         >
           {t("landing.cta.seeCard")}
         </a>
@@ -71,7 +71,7 @@ export function RegistrationActions({
           {t("landing.cta.signIn")}
         </Link>
       </div>
-      <p className="mt-3 min-h-[1.35rem] text-sm text-[var(--lp-faint)]">
+      <p className="mt-3 min-h-5 text-sm leading-5 text-[var(--lp-faint)]">
         {t("landing.cta.registrationClosed")}
       </p>
     </div>
@@ -89,25 +89,25 @@ export function Hero({
 }) {
   const { t } = useI18n();
   return (
-    <section ref={heroRef} aria-labelledby="lp-hero-title" className="relative overflow-hidden">
+    <section ref={heroRef} aria-labelledby="lp-hero-title" className="relative overflow-x-clip">
       <div className="mx-auto grid max-w-[88rem] gap-12 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-12 lg:gap-4 lg:pb-28 lg:pt-24">
         <div className="min-w-0 lg:col-span-7 lg:self-center lg:pr-12">
           <h1
             id="lp-hero-title"
-            className="lp-display text-[clamp(2rem,calc((100vw-40px)/8.1),2.75rem)] leading-[0.97] text-[var(--lp-text)] md:text-[clamp(2.75rem,5vw,4.3rem)]"
+            className="lp-display text-[clamp(2rem,calc((100vw-40px)/8.1),2.75rem)] leading-[1.05] text-[var(--lp-text)] md:text-[clamp(2.75rem,5vw,4.3rem)]"
           >
             {t("landing.hero.titleA")}{" "}
             <em className="text-[var(--lp-accent)]">{t("landing.hero.titleEm")}</em>
             {t("landing.hero.titleB")}
           </h1>
-          <p className="mt-8 max-w-[34rem] text-[1.075rem] leading-relaxed text-[var(--lp-muted)]">
+          <p className="mt-8 max-w-[34rem] text-lg leading-7 text-[var(--lp-muted)]">
             {t("landing.hero.lead")}
           </p>
           <RegistrationActions state={registrationState} className="mt-10" />
           <p className="mt-4 text-sm text-[var(--lp-faint)]">{t("landing.hero.note")}</p>
         </div>
 
-        <figure className="relative pt-4 lg:col-span-5 lg:-mr-10 lg:self-center lg:pt-0">
+        <figure className="relative pt-10 sm:pt-8 lg:col-span-5 lg:-mr-10 lg:self-center lg:pt-0">
           <div className="mx-auto w-full max-w-[30rem] lg:max-w-none">
             <div className="relative aspect-[5/4]">
               <DecisionStack ref={stackRef} />
