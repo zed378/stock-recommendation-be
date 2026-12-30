@@ -26,7 +26,7 @@ export const TRADER_STATUS: PublicStatus = {
     id: fillDate(idMessages["landing.trader.body"], TRADER_LAST_CHECKED),
     en: fillDate(enMessages["landing.trader.body"], TRADER_LAST_CHECKED),
   },
-  // Pending owner confirmation (decision L1). Do not add order claims here.
+  // Owner decision L1: short dated statement only; no order claims.
   lastChecked: TRADER_LAST_CHECKED,
   source: "CLAUDE.md; MEMORY/records/2026-12-17-master-key-permission.md",
 };

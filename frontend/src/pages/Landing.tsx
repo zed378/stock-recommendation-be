@@ -128,10 +128,10 @@ export function Landing() {
       </a>
 
       <header className="sticky top-0 z-30 border-b border-[var(--lp-line)] bg-[var(--lp-ink)]">
-        <div className="mx-auto flex max-w-[88rem] items-center gap-2 px-5 sm:gap-4 sm:px-8">
-          <Link to="/" className="flex min-h-14 shrink-0 items-center gap-2.5 text-[var(--lp-text)]">
+        <div className="mx-auto flex max-w-[88rem] items-center gap-2 px-5 sm:gap-2 sm:px-6 lg:gap-4 lg:px-8">
+          <Link to="/" className="flex min-h-14 shrink-0 items-center gap-2 text-[var(--lp-text)]">
             <img src="/logo-symbol.svg" alt="" width="22" height="22" className="h-[22px] w-[22px]" />
-            <span className="text-[0.95rem] font-semibold tracking-tight">{t("app.shortName")}</span>
+            <span className="text-base font-semibold">{t("app.shortName")}</span>
           </Link>
 
           <nav
@@ -163,7 +163,7 @@ export function Landing() {
               aria-expanded={menuOpen}
               aria-controls="lp-menu"
               onClick={() => setMenuOpen((was) => !was)}
-              className="lp-menu-toggle inline-flex min-h-11 min-w-11 items-center justify-center text-sm text-[var(--lp-text)] md:hidden"
+              className="lp-menu-toggle inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap px-2 text-sm text-[var(--lp-text)] transition-colors hover:text-[var(--lp-accent)] active:text-[var(--lp-accent)] md:hidden"
             >
               {menuOpen ? t("landing.nav.closeMenu") : t("landing.nav.menu")}
             </button>
@@ -182,7 +182,7 @@ export function Landing() {
                 href={`#${item.id}`}
                 aria-current={activeSection === item.id ? "location" : undefined}
                 onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center text-[var(--lp-text)]"
+                className="flex min-h-11 items-center text-[var(--lp-text)] transition-colors hover:text-[var(--lp-accent)] active:text-[var(--lp-accent)]"
               >
                 {t(item.label)}
               </a>
@@ -210,9 +210,9 @@ export function Landing() {
       <footer className="border-t border-[var(--lp-line)]">
         <div className="mx-auto grid max-w-[88rem] gap-10 px-5 py-12 sm:px-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <img src="/logo-symbol.svg" alt="" width="22" height="22" className="h-[22px] w-[22px]" />
-              <span className="font-semibold">{t("app.shortName")}</span>
+              <span className="text-base font-semibold">{t("app.shortName")}</span>
             </div>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--lp-muted)]">
               <span className="font-semibold text-[var(--lp-text)]">{t("disclaimer.title")}. </span>
@@ -225,7 +225,7 @@ export function Landing() {
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className="inline-flex min-h-11 items-center text-sm text-[var(--lp-muted)] hover:text-[var(--lp-text)]"
+                    className="inline-flex min-h-11 items-center text-sm text-[var(--lp-muted)] transition-colors hover:text-[var(--lp-text)]"
                   >
                     {t(item.label)}
                   </a>
@@ -238,7 +238,7 @@ export function Landing() {
               <li>
                 <Link
                   to={entryTo}
-                  className="inline-flex min-h-11 items-center text-sm text-[var(--lp-muted)] hover:text-[var(--lp-text)]"
+                  className="inline-flex min-h-11 items-center text-sm text-[var(--lp-muted)] transition-colors hover:text-[var(--lp-text)]"
                 >
                   {user ? t("landing.cta.open") : t("landing.footer.login")}
                 </Link>
@@ -246,7 +246,7 @@ export function Landing() {
               <li>
                 <a
                   href={REPO_URL}
-                  className="inline-flex min-h-11 items-center text-sm text-[var(--lp-muted)] hover:text-[var(--lp-text)]"
+                  className="inline-flex min-h-11 items-center text-sm text-[var(--lp-muted)] transition-colors hover:text-[var(--lp-text)]"
                 >
                   {t("landing.footer.repo")}
                 </a>
@@ -275,17 +275,17 @@ function LocaleSwitch({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex rounded-[3px] border border-[var(--lp-line)]">
+    <div role="group" aria-label={label} className="flex overflow-hidden rounded-[3px] border border-[var(--lp-line)]">
       {(["id", "en"] as const).map((option) => (
         <button
           key={option}
           type="button"
           onClick={() => onChange(option)}
           aria-pressed={locale === option}
-          className={`min-h-11 min-w-11 px-2.5 text-xs uppercase transition-colors ${
+          className={`min-h-11 min-w-11 px-2 text-xs uppercase transition-colors ${
             locale === option
-              ? "bg-[var(--lp-ink-raised)] text-[var(--lp-text)]"
-              : "text-[var(--lp-muted)] hover:text-[var(--lp-text)]"
+              ? "bg-[var(--lp-ink-raised)] text-[var(--lp-text)] shadow-[inset_0_-2px_0_var(--lp-accent)]"
+              : "text-[var(--lp-muted)] hover:text-[var(--lp-text)] active:text-[var(--lp-accent)]"
           }`}
         >
           {option}

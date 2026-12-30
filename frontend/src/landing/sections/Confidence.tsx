@@ -17,7 +17,7 @@ export function Confidence() {
             </h2>
           </div>
           <div className="lp-reveal lg:col-span-6">
-            <p className="text-[1.05rem] font-medium leading-relaxed text-[var(--lp-text)]">
+            <p className="text-lg font-medium leading-7 text-[var(--lp-text)]">
               {t("landing.confidence.note")}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--lp-muted)]">
@@ -29,10 +29,10 @@ export function Confidence() {
         <dl className="mt-12 grid gap-8 sm:grid-cols-3">
           {COMPONENTS.map((key) => (
             <div key={key} className="lp-reveal border-t border-[var(--lp-line)] pt-5">
-              <dt className="lp-display text-[1.55rem] leading-tight text-[var(--lp-text)]">
+              <dt className="lp-display text-2xl leading-tight text-[var(--lp-text)]">
                 {t(`landing.confidence.${key}.name` as MessageKey)}
               </dt>
-              <dd className="mt-2 text-[0.95rem] leading-relaxed text-[var(--lp-muted)]">
+              <dd className="mt-2 text-[0.9375rem] leading-relaxed text-[var(--lp-muted)]">
                 {t(`landing.confidence.${key}.body` as MessageKey)}
               </dd>
             </div>

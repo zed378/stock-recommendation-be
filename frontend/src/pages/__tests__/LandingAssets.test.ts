@@ -66,6 +66,15 @@ describe("landing.css invariants", () => {
   it("prints all revealed content and avoids sticky chrome in print media", () => {
     expect(css).toMatch(/@media print/);
   });
+
+  it("removes decorative separator comments, tightens mobile stack spread, and uses one easing curve under no-preference motion", () => {
+    expect(css).not.toMatch(/\/\*\s*-{4,}/);
+    expect(css).toContain("--gap: calc(8px + var(--p) * 26px);");
+    expect(css).toContain("cubic-bezier(0.22, 1, 0.36, 1)");
+    expect(css).not.toMatch(/\btransition\s*:[^;]*\bease(?:-out)?\b/);
+    expect(css).not.toMatch(/transition-property/);
+    expect(css).not.toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+  });
 });
 
 describe("metadata and crawler files", () => {

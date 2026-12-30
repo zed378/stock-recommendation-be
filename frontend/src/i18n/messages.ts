@@ -1947,7 +1947,7 @@ export const id = {
   "landing.footer.login": "Masuk",
   "landing.footer.repo": "Kode sumber di GitHub",
   "landing.footer.commit": "Build {commit}",
-  "landing.footer.copyright": "© {year} AIDSS.",
+  "landing.footer.copyright": "© {year} AIDSS",
 
   // --- trader paper assumptions --------------------------------------------
   "nav.traderPaper": "Asumsi paper",
@@ -4092,7 +4092,7 @@ export const en: Record<MessageKey, string> = {
   "landing.spaces.marketOverview.name": "Market overview",
   "landing.spaces.marketOverview.desc": "Read end-of-session breadth, top movers, total value and volume, and sector performance alongside issuer coverage and exclusions.",
   "landing.spaces.portfolio.name": "Portfolio and journal",
-  "landing.spaces.portfolio.desc": "Record positions and the reasons behind them, then check concentration, historical risk, correlation and what-if simulations.",
+  "landing.spaces.portfolio.desc": "Record positions and the reasons behind them, then check concentration, historical risk, correlation, and what-if simulations.",
   "landing.spaces.monitoring.name": "Monitoring",
   "landing.spaces.monitoring.desc": "Receive alerts and run market scans when something changes.",
   "landing.closing.title": "Start with the reasoning.",
@@ -4101,7 +4101,7 @@ export const en: Record<MessageKey, string> = {
   "landing.footer.login": "Sign in",
   "landing.footer.repo": "Source code on GitHub",
   "landing.footer.commit": "Build {commit}",
-  "landing.footer.copyright": "© {year} AIDSS.",
+  "landing.footer.copyright": "© {year} AIDSS",
 
   // --- trader paper assumptions --------------------------------------------
   "nav.traderPaper": "Paper assumptions",

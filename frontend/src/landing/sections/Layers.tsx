@@ -34,7 +34,7 @@ export function Layers({ layer }: { layer: number }) {
             >
               {t("landing.layers.title")}
             </h2>
-            <div className="mx-auto mt-28 hidden w-full max-w-[30rem] lg:block">
+            <div className="mx-auto mt-20 hidden w-full max-w-[30rem] lg:block">
               <div className="relative aspect-[6/5]">
                 <DecisionStackAtRest active={layer} />
               </div>
@@ -54,11 +54,11 @@ export function Layers({ layer }: { layer: number }) {
                 data-step={i}
                 className="lp-row grid gap-3 py-8 sm:grid-cols-[4rem_1fr] lg:min-h-[28vh] lg:py-10"
               >
-                <span className="lp-display text-3xl text-[var(--lp-accent)]" aria-hidden="true">
+                <span className="lp-display text-3xl tabular-nums text-[var(--lp-accent)]" aria-hidden="true">
                   {i + 1}
                 </span>
                 <div>
-                  <h3 className="lp-display text-[1.7rem] leading-tight">
+                  <h3 className="lp-display text-[1.75rem] leading-tight">
                     {t(`landing.layer.${key}.name` as MessageKey)}
                   </h3>
                   <p className="mt-3 max-w-xl leading-relaxed text-[var(--lp-muted)]">
@@ -74,14 +74,14 @@ export function Layers({ layer }: { layer: number }) {
             ))}
           </ol>
 
-          <div className="mt-10 border-t border-[var(--lp-line)] pt-8">
-            <h3 className="text-sm font-semibold text-[var(--lp-accent)]">
+          <div className="mt-12">
+            <h3 className="text-sm font-medium text-[var(--lp-accent)]">
               {t("landing.layers.optionalTitle")}
             </h3>
             <dl className="mt-5 grid gap-6 sm:grid-cols-2">
               {OPTIONAL.map((key) => (
                 <div key={key} className="border-t border-[var(--lp-line)] pt-4">
-                  <dt className="font-semibold text-[var(--lp-text)]">
+                  <dt className="font-medium text-[var(--lp-text)]">
                     {t(`landing.layers.optional.${key}.name` as MessageKey)}
                   </dt>
                   <dd className="mt-2 text-sm leading-relaxed text-[var(--lp-muted)]">

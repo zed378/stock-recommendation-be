@@ -12,7 +12,7 @@ export function Limits() {
       <div className="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 lg:py-28">
         <h2
           id="lp-limits-title"
-          className="lp-display lp-reveal max-w-4xl text-[clamp(2.2rem,5.4vw,4.8rem)] leading-[1.0]"
+          className="lp-display lp-reveal max-w-4xl text-[clamp(2.2rem,5.4vw,4.8rem)] leading-[1.04]"
         >
           {t("landing.limits.titleA")} <em>{t("landing.limits.titleEm")}</em>
           {t("landing.limits.titleB")}
@@ -24,7 +24,7 @@ export function Limits() {
             <p className="mt-3">
               <a
                 href={ARCH_TESTS_URL}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--lp-paper-accent)] underline underline-offset-4 hover:text-[var(--lp-paper-text)]"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--lp-paper-accent)] underline underline-offset-4 transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[var(--lp-paper-text)] active:text-[var(--lp-paper-text)]"
               >
                 {t("landing.limits.testsLink")}
               </a>
@@ -35,7 +35,7 @@ export function Limits() {
                   key={key}
                   className="lp-row flex items-baseline justify-between gap-6 py-4"
                 >
-                  <span className="lp-display text-[1.5rem]">
+                  <span className="lp-display text-[1.5rem] leading-tight">
                     {t(`landing.limits.item.${key}` as MessageKey)}
                   </span>
                   <span className="lp-muted shrink-0 text-sm">{t("landing.limits.none")}</span>
@@ -45,7 +45,7 @@ export function Limits() {
           </div>
 
           <div className="lp-reveal lg:col-span-4 lg:col-start-9 lg:pt-3">
-            <h3 className="font-semibold">{t("landing.trader.title")}</h3>
+            <h3 className="font-medium">{t("landing.trader.title")}</h3>
             <p className="lp-muted mt-3 leading-relaxed">{TRADER_STATUS.summary[locale]}</p>
           </div>
         </div>
