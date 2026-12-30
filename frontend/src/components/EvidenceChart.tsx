@@ -90,7 +90,7 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
       layout: {
         background: { color: "transparent" },
         textColor: "#8b98a9",
-        fontFamily: "JetBrains Mono, ui-monospace, monospace",
+        fontFamily: "IBM Plex Mono, ui-monospace, monospace",
         fontSize: 11,
       },
       grid: {
