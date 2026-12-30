@@ -1,5 +1,40 @@
 @import "tailwindcss";
 
+/* Self-hosted so no request leaves the origin for a third-party font host.
+   Latin subset only (Indonesian and English need nothing more); both families
+   are licensed under SIL OFL 1.1 (see public/fonts/README.md). */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* A dark, low-chroma surface. Financial dashboards are read for long stretches,
    so the palette keeps contrast for numbers and stays quiet everywhere else -
    which is what lets colour mean something on the rare occasions it appears. */
@@ -10,8 +45,11 @@
   --color-line: #1e2733;
 
   --color-ink: #e6edf3;
-  --color-muted: #8b98a9;
-  --color-faint: #5c6b7d;
+  /* Raised alongside faint (from #8b98a9 and #5c6b7d) so faint clears 4.5:1 on
+     surface, raised and hover while staying visibly dimmer than muted. Matches
+     the landing page's --lp-muted. */
+  --color-muted: #9aa7b8;
+  --color-faint: #7a8a9e;
 
   /* Direction colours follow the local convention: on IDX green is a rise and
      red a fall, the same way round as most Western markets. */
@@ -20,14 +58,16 @@
 
   /* Stance colours are deliberately not a green-to-red gradient. A `watchlist`
      verdict is not a weak buy, and colouring it as one invites reading a
-     spectrum where there are only distinct stances. */
+     spectrum where there are only distinct stances. Hold is raised from #6b7f95
+     to clear 4.5:1 on raised, hover, and tinted badges while staying a cooler
+     steel blue distinct from the neutral text greys. */
   --color-buy: #26a69a;
-  --color-hold: #6b7f95;
+  --color-hold: #7c98ba;
   --color-watch: #b8893f;
   --color-sell: #ef5350;
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
 }
 
 html,
