@@ -53,3 +53,16 @@ unless the stored record is a balance snapshot. See `../09-SECURITY-PRIVACY/05-S
 Backups of the `trading` schema are a recovery asset and a leak risk. They contain the encrypted credential
 but **not** the master key; the key and the dump are never stored together
 (`../10-OPERATIONS/04-BACKUP-RESTORE-AND-RECOVERY.md`).
+
+## Analysis Platform Price Provenance
+
+For the analysis platform (`src/aidss/domain/types.py`), `PriceProvenance` attaches `data_source`,
+`latest_data_at`, and `is_delayed` across candles, indicator snapshots, analyses, recommendations, Kronos
+forecasts, strategy views, market scan results, stock picks, chart evidence, and portfolio analysis
+holdings (`../07-API-CONTRACTS/03-ANALYSIS-PLATFORM-API.md`).
+
+- Historical rows have `is_delayed = null`; current provider settings are never applied retroactively.
+- `idx_trading_summary` rows represent a session date with no recorded time of day (`MarketScanResponse`
+  returns `date` for `latest_data_at`; the frontend renders it as a session date).
+- Older stored analysis payloads and `TradingDecisionResponse` / `AlertResponse` lack these fields and
+  display as unknown.
