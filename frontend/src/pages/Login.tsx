@@ -192,7 +192,7 @@ export function Login() {
             </Field>
 
             {error && (
-              <p className="rounded-md border border-fall/25 bg-fall/5 px-3 py-2 text-xs text-fall/90">
+              <p className="rounded-md border border-fall/25 bg-fall/5 px-3 py-2 text-xs text-fall">
                 {error}
               </p>
             )}

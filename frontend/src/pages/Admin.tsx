@@ -181,7 +181,7 @@ function Overview() {
           "the panel failed to load" must not look the same. */}
       <Card title={t("admin.attention")}>
         {attention.length === 0 ? (
-          <p className="text-sm text-rise/80">{t("admin.attentionNone")}</p>
+          <p className="text-sm text-rise">{t("admin.attentionNone")}</p>
         ) : (
           <ul className="space-y-2">
             {attention.map((item, index) => (
@@ -270,11 +270,11 @@ function Ingestion({ data }: { data: unknown }) {
           <dd className="mt-0.5 text-sm">
             {failures.length === 0 ? (
               // "None" rather than an empty array printed literally.
-              <span className="text-rise/80">{t("admin.noFailures")}</span>
+              <span className="text-rise">{t("admin.noFailures")}</span>
             ) : (
               <ul className="space-y-1">
                 {failures.map((failure, index) => (
-                  <li key={index} className="text-xs leading-relaxed text-fall/90">
+                  <li key={index} className="text-xs leading-relaxed text-fall">
                     {typeof failure === "string" ? failure : JSON.stringify(failure)}
                   </li>
                 ))}
@@ -430,7 +430,7 @@ function Queue() {
               </dl>
             ) : (
               <div>
-                <p className="text-sm text-fall/90">{t("admin.queue.noLeader")}</p>
+                <p className="text-sm text-fall">{t("admin.queue.noLeader")}</p>
                 <Caveat>{t("admin.queue.noLeaderWarning")}</Caveat>
               </div>
             )}

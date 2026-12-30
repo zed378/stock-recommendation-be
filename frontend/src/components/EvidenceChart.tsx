@@ -12,6 +12,7 @@ import { useI18n, type MessageKey } from "@/i18n/context";
 import { Freshness, type PriceMetadata } from "@/components/Freshness";
 import { isMarketValue } from "@/components/market/values";
 import { Card, Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
+import { readToken, type TokenName } from "@/components/tokens";
 
 interface Bar {
   t: string;
@@ -45,38 +46,28 @@ interface EvidencePayload {
   caveat: string;
 }
 
-const LEVEL_TOKEN: Record<string, { cssVar: string; fallback: string; lineStyle: LineStyle; swatch: string }> = {
+const LEVEL_TOKEN: Record<string, { cssVar: TokenName; lineStyle: LineStyle; swatch: string }> = {
   support_level: {
     cssVar: "--color-rise",
-    fallback: "#26a69a",
     lineStyle: LineStyle.Dashed,
     swatch: "border-t-2 border-dashed border-rise",
   },
   resistance_level: {
     cssVar: "--color-fall",
-    fallback: "#ef5350",
     lineStyle: LineStyle.Dashed,
     swatch: "border-t-2 border-dashed border-fall",
   },
   target_price: {
     cssVar: "--color-hold",
-    fallback: "#7c98ba",
     lineStyle: LineStyle.Dotted,
     swatch: "border-t-2 border-dotted border-hold",
   },
   suggested_stop: {
     cssVar: "--color-watch",
-    fallback: "#b8893f",
     lineStyle: LineStyle.LargeDashed,
     swatch: "border-t-2 border-dashed border-watch",
   },
 };
-
-function cssToken(name: string, fallback: string): string {
-  if (typeof window === "undefined") return fallback;
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return value || fallback;
-}
 
 /**
  * Price series with the levels named by the latest stored recommendation.
@@ -110,17 +101,18 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
   useEffect(() => {
     if (!container.current || !bars?.length) return;
 
-    const riseColor = cssToken("--color-rise", "#26a69a");
-    const fallColor = cssToken("--color-fall", "#ef5350");
-    const mutedColor = cssToken("--color-muted", "#9aa7b8");
-    const lineColor = cssToken("--color-line", "#1e2733");
+    const riseColor = readToken("--color-rise");
+    const fallColor = readToken("--color-fall");
+    const mutedColor = readToken("--color-muted");
+    const lineColor = readToken("--color-line");
+    const monoFont = readToken("--font-mono");
 
     const instance = createChart(container.current, {
       height: 320,
       layout: {
         background: { color: "transparent" },
         textColor: mutedColor,
-        fontFamily: "IBM Plex Mono, ui-monospace, monospace",
+        fontFamily: monoFont,
         fontSize: 11,
       },
       grid: {
@@ -158,7 +150,7 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
       const translatedTitle = t(levelKey);
       series.createPriceLine({
         price: Number(level.price),
-        color: meta ? cssToken(meta.cssVar, meta.fallback) : mutedColor,
+        color: meta ? readToken(meta.cssVar) : mutedColor,
         lineWidth: 1,
         lineStyle: meta?.lineStyle ?? LineStyle.Dashed,
         axisLabelVisible: true,

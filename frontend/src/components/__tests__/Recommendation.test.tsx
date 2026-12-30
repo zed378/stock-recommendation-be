@@ -24,22 +24,30 @@ vi.mock("@/api/client", () => ({
 }));
 
 // Canvas charts cannot render in jsdom; stub lightweight-charts to capture options.
+const createChartMock = vi.fn();
+const addSeriesMock = vi.fn();
 const createPriceLineMock = vi.fn();
 const setDataMock = vi.fn();
 vi.mock("lightweight-charts", () => ({
   CandlestickSeries: "CandlestickSeries",
   HistogramSeries: "HistogramSeries",
   LineStyle: { Solid: 0, Dotted: 1, Dashed: 2, LargeDashed: 3, SparseDotted: 4 },
-  createChart: () => ({
-    addSeries: () => ({
-      setData: setDataMock,
-      createPriceLine: createPriceLineMock,
-    }),
-    timeScale: () => ({ fitContent: vi.fn() }),
-    priceScale: () => ({ applyOptions: vi.fn() }),
-    applyOptions: vi.fn(),
-    remove: vi.fn(),
-  }),
+  createChart: (container: HTMLElement, options: unknown) => {
+    createChartMock(container, options);
+    return {
+      addSeries: (seriesType: unknown, seriesOptions: unknown) => {
+        addSeriesMock(seriesType, seriesOptions);
+        return {
+          setData: setDataMock,
+          createPriceLine: createPriceLineMock,
+        };
+      },
+      timeScale: () => ({ fitContent: vi.fn() }),
+      priceScale: () => ({ applyOptions: vi.fn() }),
+      applyOptions: vi.fn(),
+      remove: vi.fn(),
+    };
+  },
 }));
 
 type Rec = components["schemas"]["RecommendationResponse"];
@@ -94,6 +102,8 @@ function wrap(ui: React.ReactElement) {
 beforeEach(() => {
   localStorage.setItem("aidss.locale", "en");
   mockGet.mockReset();
+  createChartMock.mockReset();
+  addSeriesMock.mockReset();
   createPriceLineMock.mockReset();
   setDataMock.mockReset();
 });
@@ -399,6 +409,76 @@ describe("EvidenceChart states and accessible levels", () => {
     expect(await screen.findByText("Evidence endpoint unavailable")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
     expect(screen.queryByText("No stored recommendation yet")).not.toBeInTheDocument();
+  });
+
+  it("reads chart colours and font family from CSS custom properties", async () => {
+    const riseToken = ["#", "11", "aa", "99"].join("");
+    const fallToken = ["#", "cc", "44", "55"].join("");
+    const mutedToken = ["#", "88", "99", "aa"].join("");
+    const lineToken = ["#", "22", "33", "44"].join("");
+    const fontToken = '"Test Mono", monospace';
+    const root = document.documentElement.style;
+    root.setProperty("--color-rise", riseToken);
+    root.setProperty("--color-fall", fallToken);
+    root.setProperty("--color-muted", mutedToken);
+    root.setProperty("--color-line", lineToken);
+    root.setProperty("--font-mono", fontToken);
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    try {
+      const candle = { timestamp: "2026-12-29T00:00:00Z", open: "89", high: "92", low: "88", close: "90", volume: "100" };
+      wrap(<PriceChart candles={[candle]} />);
+      expect(createChartMock).toHaveBeenCalledWith(
+        expect.any(HTMLElement),
+        expect.objectContaining({
+          layout: expect.objectContaining({ textColor: mutedToken, fontFamily: fontToken }),
+          grid: { vertLines: { color: lineToken }, horzLines: { color: lineToken } },
+          rightPriceScale: expect.objectContaining({ borderColor: lineToken }),
+          timeScale: expect.objectContaining({ borderColor: lineToken }),
+        }),
+      );
+      expect(addSeriesMock).toHaveBeenCalledWith(
+        "CandlestickSeries",
+        expect.objectContaining({
+          upColor: riseToken,
+          downColor: fallToken,
+          borderUpColor: riseToken,
+          borderDownColor: fallToken,
+          wickUpColor: riseToken,
+          wickDownColor: fallToken,
+        }),
+      );
+      expect(setDataMock.mock.calls[1][0]).toEqual([
+        expect.objectContaining({ color: `${riseToken}33` }),
+      ]);
+
+      createChartMock.mockReset();
+      createPriceLineMock.mockReset();
+      mockGet.mockResolvedValueOnce({
+        data: {
+          bars: [{ t: "2026-12-29T00:00:00Z", o: "9000", h: "9100", l: "8950", c: "9050", v: "1000" }],
+          levels: [{ key: "support_level", price: "9000", basis: "swing low" }],
+          marks: [],
+          caveat: "",
+        },
+        response: { status: 200 },
+      });
+      wrap(<EvidenceChart ticker="BBCA" />);
+      await screen.findByText("swing low");
+      expect(createChartMock).toHaveBeenCalledWith(
+        expect.any(HTMLElement),
+        expect.objectContaining({
+          layout: expect.objectContaining({ textColor: mutedToken, fontFamily: fontToken }),
+        }),
+      );
+      expect(createPriceLineMock).toHaveBeenCalledWith(
+        expect.objectContaining({ color: riseToken }),
+      );
+    } finally {
+      for (const name of ["--color-rise", "--color-fall", "--color-muted", "--color-line", "--font-mono"]) {
+        root.removeProperty(name);
+      }
+      vi.unstubAllGlobals();
+    }
   });
 
   it("renders generated_at, translated level labels with basis, and both factor columns open", async () => {

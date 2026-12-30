@@ -10,6 +10,7 @@ import type { components } from "@/api/schema";
 import { useI18n } from "@/i18n/context";
 import { Freshness } from "@/components/Freshness";
 import { isMarketValue } from "@/components/market/values";
+import { readToken, withAlpha } from "@/components/tokens";
 
 type Candle = components["schemas"]["CandleResponse"];
 
@@ -38,32 +39,40 @@ export function PriceChart({ candles, height = 420 }: { candles: Candle[]; heigh
   useEffect(() => {
     if (!container.current) return;
 
+    const riseColor = readToken("--color-rise");
+    const fallColor = readToken("--color-fall");
+    const mutedColor = readToken("--color-muted");
+    const lineColor = readToken("--color-line");
+    const monoFont = readToken("--font-mono");
+    const riseVolumeColor = withAlpha(riseColor, 0x33 / 255);
+    const fallVolumeColor = withAlpha(fallColor, 0x33 / 255);
+
     const instance = createChart(container.current, {
       height,
       layout: {
         background: { color: "transparent" },
-        textColor: "#8b98a9",
-        fontFamily: "IBM Plex Mono, ui-monospace, monospace",
+        textColor: mutedColor,
+        fontFamily: monoFont,
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: "#1e2733" },
-        horzLines: { color: "#1e2733" },
+        vertLines: { color: lineColor },
+        horzLines: { color: lineColor },
       },
-      rightPriceScale: { borderColor: "#1e2733", scaleMargins: { top: 0.08, bottom: 0.26 } },
-      timeScale: { borderColor: "#1e2733", timeVisible: false },
+      rightPriceScale: { borderColor: lineColor, scaleMargins: { top: 0.08, bottom: 0.26 } },
+      timeScale: { borderColor: lineColor, timeVisible: false },
       crosshair: { mode: 1 },
       localization: { locale: locale === "id" ? "id-ID" : "en-US" },
     });
     chart.current = instance;
 
     const priceSeries = instance.addSeries(CandlestickSeries, {
-      upColor: "#26a69a",
-      downColor: "#ef5350",
-      borderUpColor: "#26a69a",
-      borderDownColor: "#ef5350",
-      wickUpColor: "#26a69a",
-      wickDownColor: "#ef5350",
+      upColor: riseColor,
+      downColor: fallColor,
+      borderUpColor: riseColor,
+      borderDownColor: fallColor,
+      wickUpColor: riseColor,
+      wickDownColor: fallColor,
     });
 
     const volumeSeries = instance.addSeries(HistogramSeries, {
@@ -93,7 +102,7 @@ export function PriceChart({ candles, height = 420 }: { candles: Candle[]; heigh
       parsed.flatMap((bar) => bar.volume === null ? [] : [{
         time: bar.time,
         value: bar.volume,
-        color: bar.close >= bar.open ? "#26a69a33" : "#ef535033",
+        color: bar.close >= bar.open ? riseVolumeColor : fallVolumeColor,
       }]),
     );
     instance.timeScale().fitContent();

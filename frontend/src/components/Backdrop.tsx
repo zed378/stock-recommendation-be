@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { readToken } from "@/components/tokens";
 
 /**
  * The moving backdrop on the sign-in screen.
@@ -36,6 +37,8 @@ export function Backdrop() {
     if (!context) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const linkColor = readToken("--color-rise");
+    const pointColor = readToken("--color-muted");
 
     let width = 0;
     let height = 0;
@@ -85,7 +88,7 @@ export function Backdrop() {
           // Fades with distance, so links appear and dissolve rather than
           // switching on at the threshold.
           context.globalAlpha = 0.16 * (1 - distanceSq / LINK_DISTANCE_SQ);
-          context.strokeStyle = "#26a69a";
+          context.strokeStyle = linkColor;
           context.lineWidth = 1;
           context.beginPath();
           context.moveTo(points[i].x, points[i].y);
@@ -95,7 +98,7 @@ export function Backdrop() {
       }
 
       context.globalAlpha = 0.5;
-      context.fillStyle = "#8b98a9";
+      context.fillStyle = pointColor;
       for (const point of points) {
         context.beginPath();
         context.arc(point.x, point.y, 1.1, 0, Math.PI * 2);

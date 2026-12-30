@@ -205,7 +205,7 @@ export function StockPicks() {
                       listing them together would read as "and it also failed
                       these", which is the opposite of what happened. */}
                   {pick.unevaluable.length > 0 && (
-                    <p className="mt-1 text-xs text-faint/70">
+                    <p className="mt-1 text-xs text-faint">
                       {t("picks.unevaluable")}:{" "}
                       {pick.unevaluable.join(", ").replace(/_/g, " ")}
                     </p>
