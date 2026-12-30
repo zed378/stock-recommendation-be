@@ -3,6 +3,7 @@
 One line per record, newest first. Add new entries at the top.
 
 - [Analysis platform revamp documentation (2026-12-31)](records/2026-12-31-aidss-revamp-docs.md) — documented `8bfc916..f1736f2` (market overview, ticker search, nav groups, portfolio risk, asset tabs, provenance/freshness, tokens/fonts, landing pre-render, nginx, `noindex`); not deployed, `nginx.conf` never run, no live browser QA
+- [Analysis web app browser QA (2026-12-31)](records/2026-12-31-aidss-browser-qa.md): 390/1440 px and keyboard checks against a mock API, fixes merged; not deployed, real data, phones and screen readers unchecked
 
 - [Indodax Kronos worker activated (2026-11-21)](records/2026-11-21-kronos-worker.md) — CPU-only isolated worker, 300-second poll, exact-route token, idle pending builder definition; Trader remains HALTED
 

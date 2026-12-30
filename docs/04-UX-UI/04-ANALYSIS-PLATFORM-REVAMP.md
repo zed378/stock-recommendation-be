@@ -143,7 +143,7 @@ The implementation is in `frontend/src/pages/Landing.tsx` and `frontend/src/land
 
 ## 10. Not Verified
 
-- **No live browser QA** was run across the revamped application (layout, keyboard flows, mobile `390 px`, or screen-reader checks).
+- **Browser QA used a mock API.** Screens were checked in headless Chrome at 390 and 1440 px, in both languages and by keyboard. Real backend data, physical phones and screen readers were not checked (see `MEMORY/records/2026-12-31-aidss-browser-qa.md`).
 - **`frontend/nginx.conf` was never executed** against an nginx binary or container in this worktree.
 - **Not deployed:** none of the revamp commits are deployed to production.
 - **Landing page:** checked by `check-build.mjs` in headless Chrome and by unit tests; not on a physical phone, with a screen reader, or behind the real nginx.
