@@ -14,8 +14,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from aidss.collectors.market_data import load_candles
-from aidss.db.models import Asset, HistoricalPrice, Portfolio, PortfolioHolding
-from aidss.domain.types import Candle, Timeframe
+from aidss.db.models import Asset, Portfolio, PortfolioHolding
+from aidss.domain.types import Candle, PriceProvenance, Timeframe
 from aidss.portfolio.metrics import Position
 
 #: Bars loaded per holding for correlation and portfolio risk. A year of daily
@@ -33,34 +33,18 @@ def load_positions(session: Session, portfolio: Portfolio) -> list[Position]:
 
     positions: list[Position] = []
     for holding, asset in rows:
+        bars = load_candles(session, asset.id, Timeframe.D1, limit=1)
         positions.append(
             Position(
                 ticker=asset.ticker,
                 sector=asset.sector,
                 quantity=holding.quantity,
                 average_price=holding.average_price,
-                last_price=_latest_close(session, asset.id),
+                last_price=bars[-1].close if bars else None,
+                provenance=bars[-1].provenance if bars else PriceProvenance(),
             )
         )
     return positions
-
-
-def _latest_close(session: Session, asset_id: uuid.UUID):
-    """Most recent stored close, or None when the asset has never been ingested.
-
-    None rather than a guess: the metrics fall back to cost basis and report
-    how many positions that applied to, which is visible in a way a silent
-    substitution would not be.
-    """
-    return session.scalar(
-        select(HistoricalPrice.close)
-        .where(
-            HistoricalPrice.asset_id == asset_id,
-            HistoricalPrice.timeframe == Timeframe.D1.value,
-        )
-        .order_by(HistoricalPrice.timestamp.desc())
-        .limit(1)
-    )
 
 
 def load_price_series(

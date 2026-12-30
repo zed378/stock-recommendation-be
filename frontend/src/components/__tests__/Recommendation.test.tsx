@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/i18n";
 import { Recommendation } from "@/components/Recommendation";
 import { EvidenceChart } from "@/components/EvidenceChart";
+import { PriceChart } from "@/components/PriceChart";
 import { Strategy } from "@/components/Strategy";
+import { TradingAgentsPanel } from "@/components/TradingAgentsPanel";
 import type { components } from "@/api/schema";
 
 const mockGet = vi.fn();
@@ -25,6 +27,7 @@ const createPriceLineMock = vi.fn();
 const setDataMock = vi.fn();
 vi.mock("lightweight-charts", () => ({
   CandlestickSeries: "CandlestickSeries",
+  HistogramSeries: "HistogramSeries",
   LineStyle: { Solid: 0, Dotted: 1, Dashed: 2, LargeDashed: 3, SparseDotted: 4 },
   createChart: () => ({
     addSeries: () => ({
@@ -32,6 +35,7 @@ vi.mock("lightweight-charts", () => ({
       createPriceLine: createPriceLineMock,
     }),
     timeScale: () => ({ fitContent: vi.fn() }),
+    priceScale: () => ({ applyOptions: vi.fn() }),
     applyOptions: vi.fn(),
     remove: vi.fn(),
   }),
@@ -99,6 +103,45 @@ afterEach(() => {
 });
 
 describe("Recommendation reading order and honesty", () => {
+  it("keeps past decision ratings separate from the active debate's inputs", async () => {
+    mockGet.mockResolvedValueOnce({ data: [{
+      id: "old", trade_date: "2026-10-20", final_rating: "hold", confidence: 70,
+      portfolio_decision: "An older decision.",
+    }] });
+    wrap(<TradingAgentsPanel
+      ticker="BBCA"
+      trace={{ portfolio_manager: { final_rating: "buy" } }}
+      provenance={{ data_source: "debate-input", latest_data_at: "2026-12-23T07:00:00Z" }}
+    />);
+    const row = (await screen.findByText("An older decision.")).parentElement;
+    expect(row).toHaveTextContent("Source: Unknown");
+    expect(row).toHaveTextContent("Price time: Unknown");
+    expect(row).not.toHaveTextContent(/debate-input|70%/);
+    expect(screen.getByText("Source: debate-input")).toBeVisible();
+  });
+
+  it("keeps blank price levels separate from recorded zeroes", () => {
+    wrap(<Recommendation rec={{ ...fullRec, support_level: "  ", target_price: "  ", suggested_stop: "0" }} />);
+    const levels = within(screen.getByRole("region", { name: "Price levels and their method" }));
+    expect(levels.getAllByText("Unavailable")).toHaveLength(2);
+    expect(levels.getAllByText("Rp 0.00")).toHaveLength(1);
+    expect(levels.queryByText(/nearest confirmed swing resistance/i)).toBeNull();
+  });
+
+  it("distinguishes market data from the model and generation date", () => {
+    const barTime = "2026-12-23T07:00:00Z";
+    wrap(<Recommendation
+      rec={{ ...fullRec, data_source: "bar-feed", latest_data_at: barTime, is_delayed: true }}
+      provenance={{ asOf: "2026-12-30T09:00:00Z" }}
+    />);
+    const facts = screen.getByRole("region", { name: "Provenance" });
+    expect(facts).toHaveTextContent("Source: bar-feed");
+    expect(facts).toHaveTextContent("provider-one");
+    expect(facts).toHaveTextContent("Delayed");
+    expect(facts.querySelector("time")).toHaveAttribute("datetime", barTime);
+    expect(facts).not.toHaveTextContent(/not yet attached/);
+  });
+
   it("renders the six required sections in the exact reading order", () => {
     wrap(
       <Recommendation
@@ -266,11 +309,9 @@ describe("Recommendation reading order and honesty", () => {
 
     const provenanceSection = screen.getByRole("region", { name: "Provenance" });
     expect(within(provenanceSection).getByText("Not recorded on this response")).toBeInTheDocument();
-    expect(
-      within(provenanceSection).getByText(
-        "Market data source and generation timestamp are not yet attached directly to this recommendation record.",
-      ),
-    ).toBeInTheDocument();
+    expect(provenanceSection).toHaveTextContent("Source: Unknown");
+    expect(provenanceSection).toHaveTextContent("Price time: Unknown");
+    expect(provenanceSection).toHaveTextContent("Delay unknown");
   });
 
   it("renders Indonesian labels and caveats when locale is id", () => {
@@ -285,6 +326,8 @@ describe("Recommendation reading order and honesty", () => {
     expect(screen.getByRole("region", { name: "Level harga dan metodenya" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Kondisi pembatalan" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Asal keluaran" })).toBeInTheDocument();
+    expect(screen.getByText("Sumber: Tidak diketahui")).toBeVisible();
+    expect(screen.getByText("Waktu harga: Tidak diketahui")).toBeVisible();
   });
 
   it("renders neutral stance with no target explanation and does not invent invalidation rules", () => {
@@ -310,6 +353,38 @@ describe("Recommendation reading order and honesty", () => {
 });
 
 describe("EvidenceChart states and accessible levels", () => {
+  it("does not plot a missing close or volume as zero", () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    try {
+      const bar = { timestamp: "2026-12-29T00:00:00Z", open: "89", high: "92", low: "88", close: "90", volume: "" };
+      wrap(<PriceChart candles={[bar, { ...bar, timestamp: "2026-12-30T00:00:00Z", close: " " }]} />);
+      expect(setDataMock.mock.calls[0][0]).toHaveLength(1);
+      expect(setDataMock.mock.calls[1][0]).toEqual([]);
+      expect(screen.getByText(/Incomplete price or volume data/)).toBeVisible();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("identifies the last plotted bar when the latest price is missing", async () => {
+    mockGet.mockResolvedValueOnce({
+      data: {
+        bars: [
+          { t: "2026-12-29T00:00:00Z", data_source: "earlier", o: "89", h: "92", l: "88", c: "90" },
+          { t: "2026-12-30T00:00:00Z", data_source: "partial", o: "92", h: "95", l: "90", c: null },
+        ],
+        levels: [{ key: "support_level", price: null }],
+      },
+      response: { status: 200 },
+    });
+    wrap(<EvidenceChart ticker="BBCA" />);
+    expect(await screen.findByText("Source: earlier")).toBeVisible();
+    expect(screen.queryByText("Source: partial")).toBeNull();
+    expect(setDataMock.mock.calls[0][0]).toHaveLength(1);
+    expect(createPriceLineMock).not.toHaveBeenCalled();
+    expect(screen.getByText(/Incomplete price or volume data/)).toBeVisible();
+  });
+
   it("shows empty state when endpoint returns 404", async () => {
     mockGet.mockResolvedValueOnce({ data: null, error: { detail: "none" }, response: { status: 404 } });
 
@@ -338,9 +413,10 @@ describe("EvidenceChart states and accessible levels", () => {
         ticker: "BBCA",
         timeframe: "1d",
         generated_at: "2026-12-30T10:00:00Z",
+        recommendation_provenance: { data_source: "stored-feed", latest_data_at: "2026-12-28T07:00:00Z" },
         bars: [
           { t: "2026-12-29T00:00:00Z", o: "9000", h: "9100", l: "8950", c: "9050", v: "1000" },
-          { t: "2026-12-30T00:00:00Z", o: "9050", h: "9200", l: "9000", c: "9150", v: "1200" },
+          { t: "2026-12-30T00:00:00Z", data_source: "chart-feed", o: "9050", h: "9200", l: "9000", c: "9150", v: "1200" },
         ],
         levels: [
           { key: "support_level", price: "9000", basis: "nearest confirmed swing low below the close" },
@@ -355,6 +431,8 @@ describe("EvidenceChart states and accessible levels", () => {
     wrap(<EvidenceChart ticker="BBCA" />);
 
     expect(await screen.findByText("Analysis generated at:")).toBeInTheDocument();
+    expect(screen.getByText("Source: stored-feed")).toBeVisible();
+    expect(screen.getByText("Source: chart-feed")).toBeVisible();
     expect(screen.getByRole("img", { name: /Price chart with the support/i })).toBeInTheDocument();
     expect(screen.getByText("nearest confirmed swing low below the close")).toBeInTheDocument();
     expect(screen.getByText("Price above 50-bar average")).toBeInTheDocument();
@@ -373,6 +451,7 @@ describe("Strategy panel", () => {
         label: "buy",
         confidence: 66.5,
         as_of: "2026-12-30T10:00:00Z",
+        data_source: "strategy-input",
         not_holding: {
           position: "not_holding",
           stance: "entry_candidate",
@@ -418,6 +497,8 @@ describe("Strategy panel", () => {
     wrap(<Strategy ticker="BBCA" />);
 
     expect(await screen.findByText("Buy stance meets the evidence floor.")).toBeInTheDocument();
+    expect(screen.getByText("Source: strategy-input")).toBeVisible();
+    expect(screen.getByText("Price time: Unknown")).toBeVisible();
     expect(screen.getByText("As of")).toBeInTheDocument();
     expect(
       screen.getByText(

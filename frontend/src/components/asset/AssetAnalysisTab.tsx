@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n } from "@/i18n/context";
+import { Freshness } from "@/components/Freshness";
 import {
   Button,
   Card,
@@ -163,6 +164,8 @@ export function AssetAnalysisTab({
   const strategyMatchesRec = Boolean(
     rec &&
       strategyData &&
+      result?.analysis_result_id &&
+      strategyData.analysis_result_id === result.analysis_result_id &&
       strategyData.label === rec.label &&
       Math.abs(strategyData.confidence - rec.confidence) < 0.01,
   );
@@ -376,6 +379,7 @@ export function AssetAnalysisTab({
 
       {result && !running && (
         <>
+          <Freshness data={result} label="analysis.title" />
           {result.recommendation && (
             <RecommendationPanel
               rec={result.recommendation}
@@ -390,7 +394,7 @@ export function AssetAnalysisTab({
           )}
           <AgentRoster result={result} showMissing={!result.recommendation} />
           <AgentReports agents={result.agents} showing={translation.showing} />
-          <TradingAgentsPanel ticker={ticker} trace={result.trading_agents} />
+          <TradingAgentsPanel ticker={ticker} trace={result.trading_agents} provenance={result} />
         </>
       )}
     </div>
@@ -425,7 +429,13 @@ function RecommendationPanel({
       <TranslationNotice showing={false} error={error} />
 
       <Recommendation
-        rec={{ ...rec, ...rendered } as typeof rec}
+        rec={{
+          ...rec,
+          ...rendered,
+          data_source: rec.data_source,
+          latest_data_at: rec.latest_data_at,
+          is_delayed: rec.is_delayed,
+        }}
         skipped={skipped}
         failed={failed}
         invalidation={invalidation}

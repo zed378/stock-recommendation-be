@@ -6,7 +6,7 @@ must return these shapes, so Core Logic never sees a vendor's raw schema.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
@@ -90,6 +90,18 @@ class InvestmentHorizon(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
+class PriceProvenance:
+    """Latest price input. A session date has no recorded time of day."""
+
+    data_source: str | None = None
+    latest_data_at: str | None = None
+    is_delayed: bool | None = None
+
+    def as_payload(self) -> dict[str, str | bool | None]:
+        return asdict(self)
+
+
+@dataclass(frozen=True, slots=True)
 class Candle:
     """One normalised OHLCV bar. The timestamp is always timezone-aware UTC."""
 
@@ -99,6 +111,12 @@ class Candle:
     low: Decimal
     close: Decimal
     volume: Decimal
+    source: str | None = None
+
+    @property
+    def provenance(self) -> PriceProvenance:
+        # Historical rows have no delay flag. Today's provider settings cannot supply it.
+        return PriceProvenance(data_source=self.source, latest_data_at=self.timestamp.isoformat())
 
     def __post_init__(self) -> None:
         if self.timestamp.tzinfo is None:

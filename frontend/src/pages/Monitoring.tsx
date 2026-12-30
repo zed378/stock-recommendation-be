@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
 import { useToast } from "@/components/toastContext";
+import { Freshness } from "@/components/Freshness";
+import { isMarketValue } from "@/components/market/values";
 import { MarketScan, type Scope as AlertScope } from "@/components/MarketScan";
 import { TabStrip } from "@/components/TabStrip";
 import {
@@ -17,14 +19,6 @@ import {
   Loading,
 } from "@/components/primitives";
 
-/**
- * Near-real-time observation, presented as near-real-time.
- *
- * The delay is shown on every row rather than mentioned once in a footnote.
- * The free sources are roughly fifteen minutes behind, and an interface that
- * renders a delayed price the way a live one would invites decisions on numbers
- * that have already moved.
- */
 export function Monitoring() {
   const { t, money, dateTime, n } = useI18n();
   const queryClient = useQueryClient();
@@ -202,11 +196,16 @@ export function Monitoring() {
                 alerts below it off the bottom of the screen - so the card that
                 reports what happened became something you had to scroll past
                 to reach the card that says what to do about it. */}
-            <div className="max-h-104 overflow-auto">
-              <table className="w-full text-sm">
+            <div
+              className="max-h-104 overflow-auto focus-visible:outline-2 focus-visible:outline-rise"
+              tabIndex={0}
+              role="region"
+              aria-label={t("monitoring.quotes")}
+            >
+              <table className="w-full text-sm max-md:block">
                 {/* Sticky, and it needs the card's own background: without it
                     the rows scroll through the header rather than under it. */}
-                <thead className="sticky top-0 z-10 bg-raised">
+                <thead className="sticky top-0 z-10 bg-raised max-md:sr-only">
                   <tr className="border-b border-line text-left text-xs text-faint">
                     <th className="pb-2 pr-4 font-medium">
                       {t("portfolio.ticker")}
@@ -220,36 +219,35 @@ export function Monitoring() {
                     <th className="pb-2 pr-4 font-medium">
                       {t("monitoring.observedAt")}
                     </th>
-                    <th className="pb-2 font-medium" />
+                    <th className="pb-2 font-medium">{t("freshness.priceData")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody className="divide-y divide-line max-md:block">
                   {quotes.data.map((quote) => {
-                    const price =
-                      quote.price === null ? null : Number(quote.price);
-                    const previous =
-                      quote.previous_close === null
-                        ? null
-                        : Number(quote.previous_close);
-                    const change =
-                      price !== null && previous
-                        ? (price - previous) / previous
-                        : null;
+                    const hasPrice = isMarketValue(quote.price);
+                    const previous = isMarketValue(quote.previous_close) ? Number(quote.previous_close) : null;
+                    // Never-polled symbols have a default delay flag but no recorded quote.
+                    const observed = Boolean(quote.observed_at || quote.quoted_at || hasPrice);
+                    const change = hasPrice && previous !== null && previous > 0
+                      ? (Number(quote.price) - previous) / previous
+                      : null;
                     return (
-                      <tr key={quote.ticker}>
-                        <td className="py-2.5 pr-4">
+                      <tr key={quote.ticker} className="max-md:grid max-md:grid-cols-3 max-md:items-center max-md:gap-x-2 max-md:py-2.5">
+                        <td className="md:py-2.5 md:pr-4">
                           <Link
                             to={`/assets/${quote.ticker}`}
-                            className="font-mono text-ink hover:text-rise"
+                            className="inline-flex min-h-11 min-w-11 items-center font-mono text-ink hover:text-rise focus-visible:outline-2 focus-visible:outline-rise"
                           >
                             {quote.ticker}
                           </Link>
                         </td>
-                        <td className="py-2.5 pr-4 text-right font-mono tnum text-ink/90">
-                          {price === null ? "—" : money(price)}
+                        <td className="text-right font-mono tnum text-ink/90 md:py-2.5 md:pr-4">
+                          {hasPrice ? money(quote.price) : (
+                            <span className="font-sans text-xs text-muted">{t("monitoring.noQuote")}</span>
+                          )}
                         </td>
                         <td
-                          className={`py-2.5 pr-4 text-right font-mono tnum ${
+                          className={`text-right font-mono tnum md:py-2.5 md:pr-4 ${
                             change === null
                               ? "text-faint"
                               : change >= 0
@@ -258,22 +256,23 @@ export function Monitoring() {
                           }`}
                         >
                           {change === null
-                            ? "—"
+                            ? <span className="font-sans text-xs text-muted">{t("monitoring.noComparison")}</span>
                             : `${change >= 0 ? "+" : ""}${n(change * 100, 2)}%`}
                         </td>
-                        <td className="py-2.5 pr-4 text-xs text-faint">
-                          {/* Never observed and observed-but-unchanged are
-                              different facts, so they read differently. */}
-                          {quote.observed_at
-                            ? dateTime(quote.observed_at)
-                            : t("monitoring.neverPolled")}
+                        <td className="text-xs text-muted max-md:col-span-3 md:py-2.5 md:pr-4">
+                          {observed ? (
+                            <>
+                              <span className="md:hidden">{t("monitoring.observedAt")}: </span>
+                              {quote.observed_at ? dateTime(quote.observed_at) : t("freshness.unknown")}
+                            </>
+                          ) : t("monitoring.neverPolled")}
                         </td>
-                        <td className="py-2.5 text-right">
-                          {quote.is_delayed && quote.observed_at && (
-                            <span className="rounded border border-watch/30 px-1.5 py-0.5 text-xs text-watch">
-                              {t("monitoring.delayed")}
-                            </span>
-                          )}
+                        <td className="max-md:col-span-3 md:py-2.5">
+                          <Freshness data={{
+                            data_source: quote.source,
+                            latest_data_at: quote.quoted_at,
+                            is_delayed: observed ? quote.is_delayed : null,
+                          }} />
                         </td>
                       </tr>
                     );
@@ -529,6 +528,9 @@ export function Monitoring() {
                     <p className="mt-1 text-sm leading-relaxed text-ink/85">
                       {alert.message}
                     </p>
+                    {(alert.observed_price != null || alert.reference_price != null || Boolean(alert.context?.to)) && (
+                      <Freshness label="freshness.priceData" />
+                    )}
 
                     {/* Where a stance travels: as data, next to a link back to the
                     analysis. Never as a sentence in the message. */}

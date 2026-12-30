@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
+import { Freshness } from "@/components/Freshness";
+import { isMarketValue } from "@/components/market/values";
 import {
   Button,
   Card,
@@ -144,9 +146,8 @@ export function AssetDecisionsTab({
       <ul className="mt-4 divide-y divide-line">
         {rows.map((row) => {
           const settled = Boolean(row.settled_at);
-          const hasEntry = row.entry_price !== null && row.entry_price !== undefined;
-          const hasSettledPrice =
-            row.settled_price !== null && row.settled_price !== undefined;
+          const hasEntry = isMarketValue(row.entry_price);
+          const hasSettledPrice = isMarketValue(row.settled_price);
           const hasReturn =
             row.realized_return_pct !== null &&
             row.realized_return_pct !== undefined &&
@@ -176,6 +177,7 @@ export function AssetDecisionsTab({
                 </span>
               </div>
 
+              <Freshness label="freshness.priceData" />
               <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
                 <Stat
                   label={t("rec.confidence")}
@@ -192,7 +194,7 @@ export function AssetDecisionsTab({
                     settled
                       ? hasSettledPrice
                         ? money(row.settled_price)
-                        : t("asset.missingValue")
+                        : t("rec.missingField")
                       : t("decisions.pendingSettlement")
                   }
                   mono={settled && hasSettledPrice}

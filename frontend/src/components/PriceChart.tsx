@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   CandlestickSeries,
   createChart,
@@ -8,6 +8,8 @@ import {
 } from "lightweight-charts";
 import type { components } from "@/api/schema";
 import { useI18n } from "@/i18n/context";
+import { Freshness } from "@/components/Freshness";
+import { isMarketValue } from "@/components/market/values";
 
 type Candle = components["schemas"]["CandleResponse"];
 
@@ -26,7 +28,12 @@ type Candle = components["schemas"]["CandleResponse"];
 export function PriceChart({ candles, height = 420 }: { candles: Candle[]; height?: number }) {
   const container = useRef<HTMLDivElement>(null);
   const chart = useRef<IChartApi | null>(null);
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
+  const bars = useMemo(() => candles.filter((bar) =>
+    Number.isFinite(Date.parse(bar.timestamp)) && [bar.open, bar.high, bar.low, bar.close].every(isMarketValue),
+  ), [candles]);
+  const incomplete = bars.length !== candles.length || bars.some((bar) => !isMarketValue(bar.volume));
+  const latest = bars.at(-1);
 
   useEffect(() => {
     if (!container.current) return;
@@ -67,29 +74,27 @@ export function PriceChart({ candles, height = 420 }: { candles: Candle[]; heigh
       .priceScale("volume")
       .applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
 
-    const parsed = candles
+    const parsed = bars
       .map((candle) => {
         const time = Math.floor(Date.parse(candle.timestamp) / 1000) as UTCTimestamp;
         const open = Number(candle.open);
         const high = Number(candle.high);
         const low = Number(candle.low);
         const close = Number(candle.close);
-        const volume = Number(candle.volume);
-        if (![time, open, high, low, close].every(Number.isFinite)) return null;
-        return { time, open, high, low, close, volume: Number.isFinite(volume) ? volume : 0 };
+        const volume = isMarketValue(candle.volume) ? Number(candle.volume) : null;
+        return { time, open, high, low, close, volume };
       })
-      .filter((bar): bar is NonNullable<typeof bar> => bar !== null)
       // The API returns ascending order, but the chart *requires* it and fails
       // loudly rather than sorting for us, so this is not a redundant sort.
       .sort((a, b) => a.time - b.time);
 
     priceSeries.setData(parsed);
     volumeSeries.setData(
-      parsed.map((bar) => ({
+      parsed.flatMap((bar) => bar.volume === null ? [] : [{
         time: bar.time,
         value: bar.volume,
         color: bar.close >= bar.open ? "#26a69a33" : "#ef535033",
-      })),
+      }]),
     );
     instance.timeScale().fitContent();
 
@@ -103,7 +108,15 @@ export function PriceChart({ candles, height = 420 }: { candles: Candle[]; heigh
       instance.remove();
       chart.current = null;
     };
-  }, [candles, height, locale]);
+  }, [bars, height, locale]);
 
-  return <div ref={container} className="w-full" />;
+  return (
+    <>
+      {incomplete && <p className="text-xs text-muted">{t("freshness.chartGaps")}</p>}
+      {latest && latest !== candles.at(-1) && (
+        <Freshness label="freshness.chart" data={{ ...latest, latest_data_at: latest.timestamp }} />
+      )}
+      {latest && <div ref={container} className="w-full" />}
+    </>
+  );
 }

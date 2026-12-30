@@ -3016,6 +3016,21 @@ export interface components {
         };
         /** AnalysisResponse */
         AnalysisResponse: {
+            /**
+             * Data Source
+             * @description Recorded source of the latest price bar.
+             */
+            data_source?: string | null;
+            /**
+             * Latest Data At
+             * @description Timestamp of that price bar.
+             */
+            latest_data_at?: string | null;
+            /**
+             * Is Delayed
+             * @description Null when feed delay was not recorded.
+             */
+            is_delayed?: boolean | null;
             /** Ticker */
             ticker: string;
             timeframe: components["schemas"]["Timeframe"];
@@ -3143,6 +3158,21 @@ export interface components {
         };
         /** CandleResponse */
         CandleResponse: {
+            /**
+             * Data Source
+             * @description Recorded source of the latest price bar.
+             */
+            data_source?: string | null;
+            /**
+             * Latest Data At
+             * @description Timestamp of that price bar.
+             */
+            latest_data_at?: string | null;
+            /**
+             * Is Delayed
+             * @description Null when feed delay was not recorded.
+             */
+            is_delayed?: boolean | null;
             /**
              * Timestamp
              * Format: date-time
@@ -3321,6 +3351,21 @@ export interface components {
         Horizon: "1d" | "7d" | "14d" | "30d";
         /** IndicatorSnapshotResponse */
         IndicatorSnapshotResponse: {
+            /**
+             * Data Source
+             * @description Recorded source of the latest price bar.
+             */
+            data_source?: string | null;
+            /**
+             * Latest Data At
+             * @description Timestamp of that price bar.
+             */
+            latest_data_at?: string | null;
+            /**
+             * Is Delayed
+             * @description Null when feed delay was not recorded.
+             */
+            is_delayed?: boolean | null;
             /** Ticker */
             ticker: string;
             timeframe: components["schemas"]["Timeframe"];
@@ -3610,6 +3655,21 @@ export interface components {
         };
         /** KronosForecastResponse */
         KronosForecastResponse: {
+            /**
+             * Data Source
+             * @description Recorded source of the latest price bar.
+             */
+            data_source?: string | null;
+            /**
+             * Latest Data At
+             * @description Timestamp of that price bar.
+             */
+            latest_data_at?: string | null;
+            /**
+             * Is Delayed
+             * @description Null when feed delay was not recorded.
+             */
+            is_delayed?: boolean | null;
             /** Ticker */
             ticker: string;
             /** Exchange */
@@ -3737,6 +3797,12 @@ export interface components {
              * Format: date
              */
             session_date: string;
+            /** Data Source */
+            data_source?: string | null;
+            /** Latest Data At */
+            latest_data_at?: string | null;
+            /** Is Delayed */
+            is_delayed?: boolean | null;
             /** Close */
             close?: string | null;
             /** Matched */
@@ -4204,6 +4270,21 @@ export interface components {
          *     through a float on the way out.
          */
         RecommendationResponse: {
+            /**
+             * Data Source
+             * @description Recorded source of the latest price bar.
+             */
+            data_source?: string | null;
+            /**
+             * Latest Data At
+             * @description Timestamp of that price bar.
+             */
+            latest_data_at?: string | null;
+            /**
+             * Is Delayed
+             * @description Null when feed delay was not recorded.
+             */
+            is_delayed?: boolean | null;
             label: components["schemas"]["RecommendationLabel"];
             /** Confidence */
             confidence: number;
@@ -4592,8 +4673,25 @@ export interface components {
         };
         /** StrategyResponse */
         StrategyResponse: {
+            /**
+             * Data Source
+             * @description Recorded source of the latest price bar.
+             */
+            data_source?: string | null;
+            /**
+             * Latest Data At
+             * @description Timestamp of that price bar.
+             */
+            latest_data_at?: string | null;
+            /**
+             * Is Delayed
+             * @description Null when feed delay was not recorded.
+             */
+            is_delayed?: boolean | null;
             /** Ticker */
             ticker: string;
+            /** Analysis Result Id */
+            analysis_result_id?: string | null;
             /** Label */
             label: string;
             /** Confidence */

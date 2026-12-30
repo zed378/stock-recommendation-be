@@ -365,6 +365,32 @@ def test_clearing_the_market_cron_turns_the_import_off(session) -> None:
 # --- the picks screen reads the same pass ------------------------------------
 
 
+def test_price_provenance_uses_the_traded_session_even_when_scanned_later(
+    session, client, auth_headers
+) -> None:
+    seed(session, "QQQQ", sessions=140)
+    scan_tickers(session, ["QQQQ"], on_date=date(2026, 8, 6))
+    session.commit()
+
+    def results():
+        return (
+            client.get("/stock-picks", headers=auth_headers).json()["picks"][0],
+            client.get("/market-scan", headers=auth_headers).json()["items"][0],
+        )
+
+    for row in results():
+        assert row["data_source"] == "idx_trading_summary"
+        assert row["latest_data_at"] == "2026-05-22"
+        assert row["is_delayed"] is None
+
+    stored = session.scalar(select(MarketScanResult))
+    stored.signals = {}
+    session.commit()
+    for row in results():
+        assert row["data_source"] is None
+        assert row["latest_data_at"] is None
+
+
 def test_the_screen_covers_issuers_with_no_asset_row(session) -> None:
     """The point of the change. The horizon screener read `historical_prices`,
     which exist only for assets somebody registered - a dozen against the

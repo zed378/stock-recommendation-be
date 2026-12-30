@@ -31,6 +31,7 @@ from sqlalchemy import Text, cast, select
 from sqlalchemy.dialects.postgresql import JSONB, array
 from sqlalchemy.orm import Session
 
+from aidss.collectors.registration import SOURCE as SUMMARY_SOURCE
 from aidss.collectors.trading_summary import (
     candles_from_summaries,
     foreign_flow_history,
@@ -38,7 +39,7 @@ from aidss.collectors.trading_summary import (
     tickers_with_history,
 )
 from aidss.db.models import AlertKind, MarketScanResult
-from aidss.domain.types import Candle
+from aidss.domain.types import Candle, PriceProvenance
 from aidss.indicators import core
 from aidss.indicators.engine import candles_to_frame
 from aidss.monitoring.alerts import (
@@ -208,10 +209,18 @@ def _store(
     row.close = price
     row.matched = matched
     row.matched_count = len(matched)
-    row.signals = _serialisable(signals)
+    row.signals = {**_serialisable(signals), "data_source": SUMMARY_SOURCE}
     row.horizon_scores = horizon_scores
     row.limit_proximity = limit_proximity
     row.scanned_at = datetime.now(UTC)
+
+
+def scan_provenance(row: MarketScanResult) -> PriceProvenance:
+    # The scan date can be days later than an illiquid ticker's last trade.
+    signals = row.signals or {}
+    return PriceProvenance(
+        data_source=signals.get("data_source"), latest_data_at=signals.get("as_of")
+    )
 
 
 def _serialisable(signals: TechnicalSignals) -> dict[str, Any]:

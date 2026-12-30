@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from aidss.domain.types import Candle
+from aidss.domain.types import Candle, PriceProvenance
 
 #: Below this, a portfolio is concentrated enough that single-name risk
 #: dominates. The thresholds follow the usual Herfindahl reading: above 0.25 is
@@ -38,6 +38,7 @@ class Position:
     quantity: Decimal
     average_price: Decimal
     last_price: Decimal | None = None
+    provenance: PriceProvenance = field(default_factory=PriceProvenance)
 
     @property
     def cost_basis(self) -> Decimal:

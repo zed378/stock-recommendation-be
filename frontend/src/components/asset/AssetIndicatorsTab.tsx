@@ -45,6 +45,7 @@ export function AssetIndicatorsTab({
     <IndicatorSnapshotView
       snapshot={query.data?.snapshot}
       features={query.data?.features}
+      provenance={query.data}
     />
   );
 }

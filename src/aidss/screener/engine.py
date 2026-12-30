@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from aidss.collectors.market_data import load_candles
 from aidss.db.models import Asset
-from aidss.domain.types import Timeframe
+from aidss.domain.types import PriceProvenance, Timeframe
 from aidss.indicators.engine import IndicatorEngine
 from aidss.indicators.features import compute_features
 from aidss.market.idx_rules import auto_reject_band
@@ -95,6 +95,7 @@ class ScreenedAsset:
     #: the four things measurable here" rather than as a verdict.
     unevaluable: list[str] = field(default_factory=list)
     limit_proximity: LimitProximity | None = None
+    provenance: PriceProvenance = field(default_factory=PriceProvenance)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -104,6 +105,7 @@ class ScreenedAsset:
             "name": self.name,
             "sector": self.sector,
             "close": str(self.close) if self.close is not None else None,
+            **self.provenance.as_payload(),
             "as_of": self.as_of.isoformat() if self.as_of else None,
             "score": round(self.score, 3),
             "out_of": round(self.out_of, 3),
@@ -361,6 +363,7 @@ def screen(
                 name=asset.name,
                 sector=asset.sector,
                 close=candles[-1].close,
+                provenance=candles[-1].provenance,
                 as_of=candles[-1].timestamp,
                 score=score,
                 out_of=ceiling,
@@ -402,7 +405,7 @@ def screen_stored(
     different query, so a criterion means the same thing on both settings.
     """
     from aidss.db.models import Issuer, MarketScanResult
-    from aidss.monitoring.scan import latest_scan_date
+    from aidss.monitoring.scan import latest_scan_date, scan_provenance
 
     now = now or datetime.now(UTC)
     criteria = CRITERIA_BY_HORIZON[horizon]
@@ -485,6 +488,7 @@ def screen_stored(
                 name=(asset.name if asset else None) or (issuer.name if issuer else None),
                 sector=(asset.sector if asset else None) or (issuer.sector if issuer else None),
                 close=row.close,
+                provenance=scan_provenance(row),
                 as_of=row.scanned_at,
                 score=score,
                 out_of=reachable,

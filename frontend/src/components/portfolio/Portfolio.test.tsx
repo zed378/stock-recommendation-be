@@ -94,6 +94,23 @@ afterEach(() => {
 });
 
 describe("Portfolio risk", () => {
+  it("distinguishes holding edits from the prices used to value each position", async () => {
+    const priceTime = "2026-12-18T08:00:00Z";
+    openPortfolio({ ...analysis, holdings: [
+      { ...analysis.holdings[0], data_source: "holding-feed", latest_data_at: priceTime },
+      analysis.holdings[1],
+    ] });
+    expect(await screen.findByText("Source: holding-feed")).toBeVisible();
+    const first = screen.getByRole("link", { name: "BBCA" }).closest("tr")!;
+    expect(first).toHaveTextContent("Source: Manual entry");
+    expect(first).toHaveTextContent("Holding updated:");
+    expect(first.querySelector(`time[datetime="${priceTime}"]`)).toBeVisible();
+    const second = screen.getByRole("link", { name: "TLKM" }).closest("tr")!;
+    expect(second).toHaveTextContent("Source: Unknown");
+    expect(second).toHaveTextContent("Price time: Unknown");
+    expect(second).not.toHaveTextContent("holding-feed");
+  });
+
   it("reads historical risk without running a model and associates every signed figure with its sample", async () => {
     openPortfolio();
     const table = await screen.findByRole("table", { name: "Historical risk" });

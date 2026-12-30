@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
+import { Freshness, type PriceMetadata } from "@/components/Freshness";
+import { useI18n } from "@/i18n/context";
 import { Button, Card, ErrorNote } from "@/components/primitives";
 import type { components } from "@/api/schema";
 
@@ -63,10 +65,13 @@ interface TradingAgentsTrace {
 export function TradingAgentsPanel({
   ticker,
   trace,
+  provenance,
 }: {
   ticker: string;
   trace?: Record<string, unknown> | null;
+  provenance?: PriceMetadata;
 }) {
+  const { t, n, date } = useI18n();
   const queryClient = useQueryClient();
   const data = (trace ?? null) as TradingAgentsTrace | null;
 
@@ -181,6 +186,7 @@ export function TradingAgentsPanel({
                 )}
               </div>
 
+              <Freshness data={provenance} label="freshness.priceData" />
               {data.trader_proposal && (
                 <div className="rounded border border-line p-3 text-xs space-y-1">
                   <div className="flex items-center justify-between font-medium text-ink">
@@ -242,16 +248,16 @@ export function TradingAgentsPanel({
       {decisions.data && decisions.data.length > 0 && (
         <Card>
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
               <h3 className="text-sm font-medium text-ink">
-                Decision Memory &amp; Reflection Log
+                {t("decisions.title")}
               </h3>
               <Button
                 variant="ghost"
                 busy={settle.isPending}
                 onClick={() => settle.mutate()}
               >
-                Settle Matured
+                {t("decisions.settle")}
               </Button>
             </div>
             {settle.isError && <ErrorNote message={(settle.error as Error).message} />}
@@ -263,19 +269,20 @@ export function TradingAgentsPanel({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium text-ink uppercase">
-                      {d.final_rating.replace("_", " ")} ({Math.round(d.confidence)}%)
+                      {d.final_rating.replace(/_/g, " ")} · {t("rec.confidence")}: {Number.isFinite(d.confidence)
+                        ? n(d.confidence, 1) : t("rec.confidenceMissing")}
                     </span>
                     <span className="text-faint">
-                      {new Date(d.trade_date).toLocaleDateString()}
-                      {d.realized_return_pct !== null && d.realized_return_pct !== undefined
-                        ? ` · ${d.realized_return_pct >= 0 ? "+" : ""}${d.realized_return_pct.toFixed(2)}% (${d.outcome_label ?? "settled"})`
-                        : " · pending settlement"}
+                      {date(d.trade_date)} · {d.realized_return_pct != null
+                        ? `${d.realized_return_pct >= 0 ? "+" : ""}${n(d.realized_return_pct, 2)}% (${d.outcome_label ?? t("decisions.status.settled")})`
+                        : d.settled_at ? t("rec.missingField") : t("decisions.pendingSettlement")}
                     </span>
                   </div>
+                  <Freshness label="freshness.priceData" />
                   <p className="text-ink">{d.portfolio_decision}</p>
                   {d.reflection_lesson && (
                     <p className="text-faint">
-                      <span className="font-medium text-ink">Lesson: </span>
+                      <span className="font-medium text-ink">{t("decisions.lesson")}: </span>
                       {d.reflection_lesson}
                     </p>
                   )}

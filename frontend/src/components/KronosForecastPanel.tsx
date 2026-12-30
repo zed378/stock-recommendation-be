@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
+import { Freshness } from "@/components/Freshness";
 import { Button, Card, ErrorNote, inlineControlClass } from "@/components/primitives";
 import type { components } from "@/api/schema";
 
@@ -78,6 +79,7 @@ export function KronosForecastPanel({
 
         {forecast && (
           <div className="space-y-3">
+            <Freshness data={forecast} label="freshness.priceData" />
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-faint">
                 Last close:{" "}

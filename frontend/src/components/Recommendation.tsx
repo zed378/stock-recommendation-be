@@ -1,6 +1,8 @@
 import { useId, type ReactNode } from "react";
 import type { components } from "@/api/schema";
 import { useI18n, type MessageKey } from "@/i18n/context";
+import { Freshness } from "@/components/Freshness";
+import { isMarketValue } from "@/components/market/values";
 import { Caveat, ErrorNote, Loading, Stat } from "@/components/primitives";
 
 type Rec = components["schemas"]["RecommendationResponse"];
@@ -92,40 +94,44 @@ export function Recommendation({
     (signal) => typeof signal.sufficiency === "string" && signal.sufficiency.toLowerCase() === "insufficient",
   );
 
+  const hasSupport = isMarketValue(rec.support_level);
+  const hasResistance = isMarketValue(rec.resistance_level);
+  const hasTarget = isMarketValue(rec.target_price);
+  const hasStop = isMarketValue(rec.suggested_stop);
   const levelRows = [
     {
       key: "support",
       label: t("rec.support"),
-      value: rec.support_level ? money(rec.support_level) : t("rec.levelUnavailable"),
-      method: rec.support_level ? t("rec.method.supportDefault") : null,
+      value: hasSupport ? money(rec.support_level) : t("rec.levelUnavailable"),
+      method: hasSupport ? t("rec.method.supportDefault") : null,
     },
     {
       key: "resistance",
       label: t("rec.resistance"),
-      value: rec.resistance_level ? money(rec.resistance_level) : t("rec.levelUnavailable"),
-      method: rec.resistance_level ? t("rec.method.resistanceDefault") : null,
+      value: hasResistance ? money(rec.resistance_level) : t("rec.levelUnavailable"),
+      method: hasResistance ? t("rec.method.resistanceDefault") : null,
     },
     {
       key: "target",
       label: t("rec.target"),
-      value: rec.target_price
+      value: hasTarget
         ? money(rec.target_price)
         : neutral
           ? t("rec.noTarget")
           : t("rec.levelUnavailable"),
-      method: rec.target_price
+      method: hasTarget
         ? (rec.target_price_method ?? t("rec.methodNotRecorded"))
         : null,
     },
     {
       key: "stop",
       label: t("rec.stop"),
-      value: rec.suggested_stop
+      value: hasStop
         ? money(rec.suggested_stop)
         : neutral
           ? t("rec.noTarget")
           : t("rec.levelUnavailable"),
-      method: rec.suggested_stop
+      method: hasStop
         ? (rec.suggested_stop_method ?? t("rec.methodNotRecorded"))
         : null,
     },
@@ -338,7 +344,7 @@ export function Recommendation({
           ))}
         </dl>
 
-        {neutral && !rec.target_price && <Caveat>{t("rec.noTargetReason")}</Caveat>}
+        {neutral && !hasTarget && <Caveat>{t("rec.noTargetReason")}</Caveat>}
         <Caveat>{t("rec.levelsCaveat")}</Caveat>
       </EvidenceSection>
 
@@ -347,9 +353,10 @@ export function Recommendation({
       </EvidenceSection>
 
       <EvidenceSection headingId={`${baseId}-provenance`} title={t("rec.provenance")}>
+        <Freshness data={rec} label="freshness.priceData" />
         <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label={t("rec.model")} value={rec.model ?? t("rec.valueUnknown")} mono={false} />
-          <Stat label={t("rec.provider")} value={rec.provider ?? t("rec.valueUnknown")} mono={false} />
+          <Stat label={t("rec.modelProvider")} value={rec.provider ?? t("rec.valueUnknown")} mono={false} />
           <Stat
             label={t("rec.promptVersion")}
             value={rec.prompt_version ?? t("rec.valueUnknown")}

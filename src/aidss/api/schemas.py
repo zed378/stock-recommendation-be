@@ -83,7 +83,13 @@ class TickerSearchResult(BaseModel):
     registered: bool
 
 
-class CandleResponse(BaseModel):
+class PriceProvenanceResponse(BaseModel):
+    data_source: str | None = Field(None, description="Recorded source of the latest price bar.")
+    latest_data_at: datetime | None = Field(None, description="Timestamp of that price bar.")
+    is_delayed: bool | None = Field(None, description="Null when feed delay was not recorded.")
+
+
+class CandleResponse(PriceProvenanceResponse):
     timestamp: datetime
     open: Decimal
     high: Decimal
@@ -134,7 +140,7 @@ class FundamentalMetricResponse(BaseModel):
 # --- Indicators & features -------------------------------------------------
 
 
-class IndicatorSnapshotResponse(BaseModel):
+class IndicatorSnapshotResponse(PriceProvenanceResponse):
     ticker: str
     timeframe: Timeframe
     snapshot: dict[str, Any]
@@ -161,7 +167,7 @@ class AnalysisRequest(BaseModel):
     include_social_vendors: bool = False
 
 
-class RecommendationResponse(BaseModel):
+class RecommendationResponse(PriceProvenanceResponse):
     """The complete Section 14.4 structure.
 
     Prices are strings so a Decimal survives JSON without being rounded
@@ -220,7 +226,7 @@ class AnalysisUsageResponse(BaseModel):
     estimated_cost: str
 
 
-class AnalysisResponse(BaseModel):
+class AnalysisResponse(PriceProvenanceResponse):
     ticker: str
     timeframe: Timeframe
     analysis_result_id: uuid.UUID | None
@@ -283,7 +289,7 @@ class KronosForecastBarResponse(BaseModel):
     volume: float
 
 
-class KronosForecastResponse(BaseModel):
+class KronosForecastResponse(PriceProvenanceResponse):
     ticker: str
     exchange: str
     timeframe: str
@@ -466,8 +472,9 @@ class GuidanceResponse(BaseModel):
     reference_levels: dict[str, str]
 
 
-class StrategyResponse(BaseModel):
+class StrategyResponse(PriceProvenanceResponse):
     ticker: str
+    analysis_result_id: uuid.UUID | None = None
     label: str
     confidence: float
     as_of: datetime
@@ -1137,6 +1144,9 @@ class MarketScanResponse(BaseModel):
 
     ticker: str
     session_date: date
+    data_source: str | None = None
+    latest_data_at: date | None = None
+    is_delayed: bool | None = None
     close: Decimal | None = None
     matched: list[str] = Field(default_factory=list)
     matched_count: int

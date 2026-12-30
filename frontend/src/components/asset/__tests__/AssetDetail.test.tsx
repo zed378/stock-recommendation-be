@@ -114,6 +114,8 @@ const sampleCandles = [
   },
   {
     timestamp: "2026-12-30T00:00:00Z",
+    data_source: "candle-feed",
+    latest_data_at: "2026-12-30T00:00:00Z",
     open: "9050",
     high: "9200",
     low: "9000",
@@ -168,7 +170,9 @@ beforeEach(() => {
     if (path === "/assets/{ticker}/indicators") {
       return {
         data: {
-          snapshot: { bars: 2, as_of: "2026-12-30", last_close: 9150, indicators: {} },
+          snapshot: { bars: 2, as_of: "2026-12-29T00:00:00Z", last_close: 9050, indicators: { sma: { value: 9000 } } },
+          data_source: "indicator-feed",
+          latest_data_at: "2026-12-29T00:00:00Z",
           features: {},
         },
         response: { status: 200 },
@@ -189,6 +193,33 @@ afterEach(() => {
 });
 
 describe("AssetDetail workspace tabs", () => {
+  it("shows the IDX session without treating its midnight bar key as a trade time", async () => {
+    mockGet.mockResolvedValueOnce({ data: [{ ...sampleCandles[1], data_source: "idx_trading_summary" }] });
+    renderAsset("/assets/BBCA");
+    const header = screen.getByRole("banner");
+    expect(await screen.findByText("Source: IDX trading summary")).toBeVisible();
+    expect(header).toHaveTextContent("Session: Dec 30, 2026");
+    expect(header.querySelector("time")).toHaveAttribute("datetime", "2026-12-30");
+  });
+
+  it("keeps the latest candle and indicator snapshot tied to their own prices", async () => {
+    renderAsset("/assets/BBCA?tab=technical");
+    const header = screen.getByRole("banner");
+    expect(await screen.findByText("Source: indicator-feed")).toBeVisible();
+    expect(header).toHaveTextContent("Source: candle-feed");
+    expect(header.querySelector("time")).toHaveAttribute("datetime", sampleCandles[1].timestamp);
+    expect(header).toHaveTextContent("Delay unknown");
+    expect(screen.getByRole("tabpanel").querySelector("time")).toHaveAttribute("datetime", "2026-12-29T00:00:00Z");
+    expect(screen.queryByText(/\{date\}/)).toBeNull();
+  });
+
+  it("shows a missing close without making the entire previous price a loss", async () => {
+    mockGet.mockResolvedValueOnce({ data: [sampleCandles[0], { ...sampleCandles[1], close: null }] });
+    renderAsset("/assets/BBCA");
+    expect(await screen.findByText("No closing price recorded")).toBeVisible();
+    expect(screen.getByRole("banner")).not.toHaveTextContent(/Rp 0|-100\.00%/);
+  });
+
   it("renders the seven arranged tabs in order and defaults to Overview with strategy reachable", async () => {
     renderAsset("/assets/BBCA");
 
@@ -232,6 +263,8 @@ describe("AssetDetail workspace tabs", () => {
             ticker: "BBCA",
             timeframe: "1d",
             analysis_result_id: "res-1",
+            data_source: "analysis-feed",
+            latest_data_at: "2026-12-20T00:00:00Z",
             agents: { technical: { language: "en", summary: "Price above average." } },
             skipped: [],
             failed: [],
@@ -253,6 +286,7 @@ describe("AssetDetail workspace tabs", () => {
     renderAsset("/assets/BBCA?tab=analysis");
 
     expect(await screen.findByText("Price above average.")).toBeInTheDocument();
+    expect(screen.getByText("Source: analysis-feed")).toBeVisible();
     expect(screen.queryByTestId("mock-kronos")).not.toBeInTheDocument();
   });
 
@@ -344,10 +378,24 @@ describe("AssetDetail workspace tabs", () => {
 });
 
 describe("AssetDetail Decisions tab", () => {
+  it("keeps blank entry and settlement prices out of the figures", async () => {
+    mockGet.mockImplementation(async (path: string) => ({
+      data: path.endsWith("/decisions")
+        ? [{ ...sampleDecisions[0], entry_price: "  ", settled_price: "  " }]
+        : sampleCandles,
+      response: { status: 200 },
+    }));
+    renderAsset("/assets/BBCA?tab=decisions");
+    const row = (await screen.findByText("Maintain buy stance with strict stop.")).closest("li");
+    expect(row).not.toHaveTextContent("Rp 0");
+    expect(row).toHaveTextContent("Not recorded");
+  });
+
   it("renders settled and pending decisions honestly without treating confidence as a percentage probability", async () => {
     renderAsset("/assets/BBCA?tab=decisions");
 
     expect(await screen.findByText("Maintain buy stance with strict stop.")).toBeInTheDocument();
+    expect(screen.getByText("Maintain buy stance with strict stop.").closest("li")).toHaveTextContent("Price time: Unknown");
     expect(screen.getByText("Stay on watchlist pending confirmation.")).toBeInTheDocument();
     expect(screen.getByText("Aligned")).toBeInTheDocument();
     expect(screen.getByText("Support held after earnings.")).toBeInTheDocument();
@@ -435,6 +483,22 @@ describe("AssetDetail Decisions tab", () => {
 });
 
 describe("AssetDetail AI analysis recommendation composition", () => {
+  it.each(["res-older", null])("rejects a strategy with the same score but an unverified analysis ID (%s)", async (id) => {
+    const stance = { label: "buy", confidence: 65 };
+    mockGet.mockImplementation(async (path: string) => {
+      const data = path.endsWith("/analysis")
+        ? { ticker: "BBCA", timeframe: "1d", analysis_result_id: "res-42", agents: {}, skipped: [], failed: [],
+            usage: { total_tokens: 100, estimated_cost: "0.01" }, recommendation: stance }
+        : path.endsWith("/strategy")
+          ? { ...stance, analysis_result_id: id, as_of: "2026-12-25T10:00:00Z" }
+          : sampleCandles;
+      return { data, response: { status: 200 } };
+    });
+    renderAsset("/assets/BBCA?tab=analysis");
+    await waitFor(() => expect(screen.getByTestId("rec-invalidation-status")).toHaveTextContent("mismatch"));
+    expect(screen.getByTestId("rec-provenance")).not.toHaveTextContent("2026-12-25");
+  });
+
   it("passes skipped, failed, matching strategy invalidation, and provenance into Recommendation ahead of agent reports", async () => {
     mockGet.mockImplementation(async (path: string) => {
       if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
@@ -465,6 +529,7 @@ describe("AssetDetail AI analysis recommendation composition", () => {
             ticker: "BBCA",
             label: "buy",
             confidence: 65,
+            analysis_result_id: "res-42",
             as_of: "2026-12-30T10:00:00Z",
             not_holding: {
               position: "not_holding",

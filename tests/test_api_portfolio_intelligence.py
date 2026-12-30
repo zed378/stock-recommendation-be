@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -48,6 +50,21 @@ def test_analysis_reports_deterministic_metrics(client, auth_headers, funded) ->
     assert sum(metrics["weights"].values()) == pytest.approx(1.0)
     assert metrics["concentration_hhi"] > 0
     assert metrics["concentration_reading"]
+
+
+def test_price_provenance_belongs_to_each_holding_close(client, auth_headers, funded) -> None:
+    holdings = client.get("/portfolio/analysis", headers=auth_headers).json()["holdings"]
+    assert len(holdings) == 2
+    for holding in holdings:
+        bar = client.get(
+            f"/assets/{holding['ticker']}/candles?limit=1", headers=auth_headers
+        ).json()[0]
+        assert holding["last_price"] == bar["close"]
+        assert holding["data_source"] == "fixture"
+        assert datetime.fromisoformat(holding["latest_data_at"]) == datetime.fromisoformat(
+            bar["timestamp"]
+        )
+        assert holding["is_delayed"] is None
 
 
 def test_analysis_includes_both_agent_narratives(client, auth_headers, funded) -> None:
@@ -97,6 +114,10 @@ def test_a_holding_without_price_history_is_flagged_not_hidden(
     body = client.post("/portfolio/analysis", headers=auth_headers).json()
     assert body["metrics"]["priced_positions"] == 0
     assert body["holdings"][0]["valued_at_cost"] is True
+    assert body["holdings"][0]["last_price"] is None
+    assert body["holdings"][0]["data_source"] is None
+    assert body["holdings"][0]["latest_data_at"] is None
+    assert body["holdings"][0]["is_delayed"] is None
 
 
 def test_reading_the_analysis_does_not_call_a_model(client, auth_headers, funded) -> None:

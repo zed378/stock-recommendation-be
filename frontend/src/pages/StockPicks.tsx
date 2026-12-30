@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { MarketScan } from "@/components/MarketScan";
+import { Freshness, type PriceMetadata } from "@/components/Freshness";
+import { isMarketValue } from "@/components/market/values";
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n } from "@/i18n/context";
@@ -9,7 +11,7 @@ import { Card, Caveat, Empty, ErrorNote, Loading, tickerLinkHitArea } from "@/co
 const HORIZONS = ["1d", "7d", "14d", "30d"] as const;
 type Horizon = (typeof HORIZONS)[number];
 
-interface Pick {
+interface Pick extends PriceMetadata {
   ticker: string;
   name: string | null;
   sector: string | null;
@@ -166,7 +168,7 @@ export function StockPicks() {
                       </span>
                     )}
                     <span className="ml-auto font-mono text-sm tnum text-ink">
-                      {money(pick.close)}
+                      {isMarketValue(pick.close) ? money(pick.close) : t("freshness.noClose")}
                     </span>
                     {/* Reported with its ceiling, so the number is readable
                         rather than being on an unstated scale. */}
@@ -174,6 +176,8 @@ export function StockPicks() {
                       {t("picks.score")} {n(pick.score, 1)}/{n(pick.out_of, 1)}
                     </span>
                   </div>
+
+                  <Freshness data={pick} />
 
                   <div className="mt-3">
                     <p className="mb-1.5 text-xs text-faint">{t("picks.met")}</p>

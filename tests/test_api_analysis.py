@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
+from datetime import datetime, timedelta
+
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
+
+from aidss.db.models import AnalysisResult, HistoricalPrice
 
 
 @pytest.fixture(autouse=True)
@@ -39,6 +45,76 @@ def test_running_an_analysis_returns_agent_output(client, auth_headers, ingested
     assert "technical_analyzer" in body["agents"]
     assert "summary_agent" in body["agents"]
     assert body["analysis_result_id"]
+
+
+def test_price_provenance_follows_each_bar_and_the_latest_analysis_input(
+    client, auth_headers, session, ingested
+) -> None:
+    latest = session.scalar(select(HistoricalPrice).order_by(HistoricalPrice.timestamp.desc()))
+    latest.source = "stored-feed"
+    original_time = latest.timestamp
+    session.commit()
+
+    candles = client.get("/assets/BBCA/candles?limit=2", headers=auth_headers).json()
+    assert [c["data_source"] for c in candles] == ["fixture", "stored-feed"]
+    for candle in candles:
+        assert candle["latest_data_at"] == candle["timestamp"]
+        assert candle["is_delayed"] is None
+        assert isinstance(candle["close"], str)
+
+    run = client.post("/assets/BBCA/analysis", json={}, headers=auth_headers).json()
+    latest.source = "revised-feed"
+    latest.timestamp += timedelta(days=1)
+    session.commit()
+
+    stored = client.get("/assets/BBCA/analysis", headers=auth_headers).json()
+    rec = client.get("/assets/BBCA/recommendation", headers=auth_headers).json()
+    strategy = client.get("/assets/BBCA/strategy", headers=auth_headers).json()
+    evidence = client.get("/assets/BBCA/evidence", headers=auth_headers).json()
+    assert strategy["analysis_result_id"] == run["analysis_result_id"]
+    assert evidence["bars"][-1]["data_source"] == "revised-feed"
+    for item in (
+        run, run["recommendation"], stored, stored["recommendation"], rec, strategy,
+        evidence["recommendation_provenance"],
+    ):
+        assert item["data_source"] == "stored-feed"
+        assert datetime.fromisoformat(item["latest_data_at"]) == original_time
+        assert item["is_delayed"] is None
+
+
+def test_legacy_price_provenance_stays_unknown_despite_current_history(
+    client, auth_headers, session, ingested
+) -> None:
+    client.post("/assets/BBCA/analysis", json={}, headers=auth_headers)
+    row = session.scalar(select(AnalysisResult))
+    snapshot = deepcopy(row.context_snapshot)
+    fields = ("data_source", "latest_data_at", "is_delayed")
+    for item in (snapshot["result"], snapshot["result"]["recommendation"]):
+        for key in fields:
+            item.pop(key, None)
+    row.context_snapshot = snapshot
+    session.commit()
+
+    analysis = client.get("/assets/BBCA/analysis", headers=auth_headers).json()
+    rec = client.get("/assets/BBCA/recommendation", headers=auth_headers).json()
+    strategy = client.get("/assets/BBCA/strategy", headers=auth_headers).json()
+    for item in (analysis, analysis["recommendation"], rec, strategy):
+        assert all(item[key] is None for key in fields)
+
+
+def test_price_provenance_is_present_without_a_recommendation(
+    client, auth_headers, ingested
+) -> None:
+    last = client.get("/assets/BBCA/candles?limit=1", headers=auth_headers).json()[0]
+    run = client.post(
+        "/assets/BBCA/analysis", json={"include_recommendation": False}, headers=auth_headers
+    ).json()
+    indicators = client.get("/assets/BBCA/indicators", headers=auth_headers).json()
+    forecast = client.post("/assets/BBCA/forecast", json={}, headers=auth_headers).json()
+    for item in (run, indicators, forecast):
+        assert item["data_source"] == "fixture"
+        assert item["latest_data_at"] == last["timestamp"]
+        assert item["is_delayed"] is None
 
 
 def test_each_agent_output_carries_its_provenance(client, auth_headers, ingested) -> None:

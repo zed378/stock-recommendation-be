@@ -423,6 +423,8 @@ def get_candles(
     return [
         CandleResponse(
             timestamp=c.timestamp,
+            data_source=c.source,
+            latest_data_at=c.timestamp,
             open=c.open,
             high=c.high,
             low=c.low,
@@ -459,6 +461,7 @@ def get_indicator_snapshot(
     return IndicatorSnapshotResponse(
         ticker=asset.ticker,
         timeframe=timeframe,
+        **candles[-1].provenance.as_payload(),
         snapshot=IndicatorEngine().snapshot(candles),
         features=compute_features(candles),
         disclaimer=DISCLAIMER,

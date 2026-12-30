@@ -215,6 +215,9 @@ def _to_response(
         ticker=ticker,
         timeframe=timeframe,
         analysis_result_id=result_id,
+        data_source=payload.get("data_source"),
+        latest_data_at=payload.get("latest_data_at"),
+        is_delayed=payload.get("is_delayed"),
         recommendation=RecommendationResponse(**recommendation) if recommendation else None,
         agents=payload.get("agents", {}),
         skipped=[AgentSkipResponse(**s) for s in payload.get("skipped", [])],
@@ -405,4 +408,4 @@ def run_kronos_forecast(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
-    return KronosForecastResponse(**result.as_payload())
+    return KronosForecastResponse(**result.as_payload(), **candles[-1].provenance.as_payload())

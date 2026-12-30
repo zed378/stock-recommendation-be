@@ -158,6 +158,7 @@ describe("landing page content is honest", () => {
     expect(idText).toContain("Keyakinan dihitung, bukan diklaim.");
     expect(idText).toContain("Keyakinan mengukur kekuatan bukti, bukan peluang harga akan naik.");
     expect(idText).toContain("Data harga dapat tertunda. AIDSS bukan sumber harga real-time.");
+    expect(idText).toContain("sumber dan waktu harga");
     expect(idText).toContain("fundamental");
     expect(idText).toContain("berita");
     expect(idText).toContain("ditolak");
@@ -171,6 +172,7 @@ describe("landing page content is honest", () => {
     expect(enText).toContain("Confidence is calculated, not claimed.");
     expect(enText).toContain("Confidence measures the strength of the evidence, not the chance that a price will rise.");
     expect(enText).toContain("Price data may be delayed. AIDSS is not a real-time price source.");
+    expect(enText).toContain("price source and time");
     expect(enText).toContain("fundamental");
     expect(enText).toContain("news");
     expect(enText).toContain("rejected");

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
+import { Freshness } from "@/components/Freshness";
 import { Card, Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
 import type { components } from "@/api/schema";
 
@@ -102,6 +103,7 @@ export function Strategy({ ticker }: { ticker: string }) {
             </div>
           )}
         </div>
+        <Freshness data={data} label="freshness.priceData" />
         <Caveat>{t("rec.confidenceNotProbability")}</Caveat>
         <Caveat>{t("strategy.bothNote")}</Caveat>
       </Card>

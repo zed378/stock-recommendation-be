@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
+import { Freshness } from "@/components/Freshness";
+import { isMarketValue } from "@/components/market/values";
 import { Pager, type PageState } from "@/components/Pager";
 import { MultiSelect } from "@/components/MultiSelect";
 import { Card, Empty, ErrorNote, Loading, tickerLinkHitArea } from "@/components/primitives";
@@ -96,7 +98,7 @@ export function MarketScan({
         />
         {scan.data?.items?.[0] && (
           <span className="text-xs text-faint">
-            {t("scan.asOf", { when: date(scan.data.items[0].session_date) })}
+            {t("scan.ranOn", { when: date(`${scan.data.items[0].session_date}T00:00:00`) })}
           </span>
         )}
       </div>
@@ -123,13 +125,15 @@ export function MarketScan({
                 >
                   {row.ticker}
                 </Link>
-                {row.close !== null && row.close !== undefined && (
-                  <span className="font-mono text-xs tnum text-muted">{money(row.close)}</span>
-                )}
+                <span className="font-mono text-xs tnum text-muted">
+                  {isMarketValue(row.close) ? money(row.close) : t("freshness.noClose")}
+                </span>
                 <span className="ml-auto text-xs text-faint">
                   {t("scan.matchedCount", { count: String(row.matched_count) })}
                 </span>
               </div>
+
+              <Freshness data={row} />
 
               {/* The criteria themselves, not a score. A tally is a count of
                   conditions met; rendering it as a single number invites

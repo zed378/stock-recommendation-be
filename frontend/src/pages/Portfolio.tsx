@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
+import { Freshness } from "@/components/Freshness";
 import { PortfolioAnalysis } from "@/components/portfolio/PortfolioAnalysis";
 import { Simulation } from "@/components/portfolio/Simulation";
 import { amountChanged, figure } from "@/components/portfolio/figures";
@@ -242,6 +243,7 @@ export function Portfolio() {
                       </HoldingValue>
                       <HoldingValue label={t("portfolio.avgPrice")}>
                         {figure(i18n, holding.average_price, "money") ?? t("portfolio.noValue")}
+                        <Freshness holding={holding} />
                       </HoldingValue>
                       <HoldingValue label={t("portfolio.value")}>
                         {figure(i18n, valuation?.market_value, "money") ??
@@ -251,6 +253,7 @@ export function Portfolio() {
                             {t("portfolio.unpriced")}. {t("portfolio.atCost")}
                           </span>
                         )}
+                        {valuation && <Freshness data={atCost ? null : valuation} />}
                       </HoldingValue>
                       <td className="text-right sm:py-2.5 max-sm:col-start-2 max-sm:row-start-1">
                         <Button
@@ -296,7 +299,7 @@ function HoldingValue({ label, children }: { label: string; children: ReactNode 
   return (
     <td className="text-right sm:py-2.5 sm:pr-4 max-sm:col-span-2 max-sm:flex max-sm:justify-between max-sm:gap-3">
       <span aria-hidden className="text-muted sm:hidden">{label}</span>
-      <div className="font-mono tnum">{children}</div>
+      <div className="min-w-0 font-mono tnum [&>span]:justify-end">{children}</div>
     </td>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   CandlestickSeries,
@@ -9,10 +9,13 @@ import {
 } from "lightweight-charts";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
+import { Freshness, type PriceMetadata } from "@/components/Freshness";
+import { isMarketValue } from "@/components/market/values";
 import { Card, Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
 
 interface Bar {
   t: string;
+  data_source?: string | null;
   o: string;
   h: string;
   l: string;
@@ -35,6 +38,7 @@ interface EvidencePayload {
   ticker?: string;
   timeframe?: string;
   generated_at?: string | null;
+  recommendation_provenance?: PriceMetadata;
   bars: Bar[];
   levels: Level[];
   marks: Mark[];
@@ -97,7 +101,10 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
     retry: false,
   });
 
-  const bars = query.data?.bars;
+  const rawBars = query.data?.bars;
+  const bars = useMemo(() => rawBars?.filter((bar) =>
+    Number.isFinite(Date.parse(bar.t)) && [bar.o, bar.h, bar.l, bar.c].every(isMarketValue),
+  ), [rawBars]);
   const levels = query.data?.levels;
 
   useEffect(() => {
@@ -145,6 +152,7 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
     );
 
     for (const level of levels ?? []) {
+      if (!isMarketValue(level.price)) continue;
       const meta = LEVEL_TOKEN[level.key];
       const levelKey = `evidence.level.${level.key}` as MessageKey;
       const translatedTitle = t(levelKey);
@@ -212,12 +220,17 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
   if (!bars?.length) {
     return (
       <Card title={t("evidence.title")}>
-        <Empty message={t("evidence.noBars")} hint={t("evidence.noBarsHint")} />
+        {rawBars?.length ? (
+          <Empty message={t("freshness.chartGaps")} />
+        ) : (
+          <Empty message={t("evidence.noBars")} hint={t("evidence.noBarsHint")} />
+        )}
       </Card>
     );
   }
 
   const marks = query.data.marks ?? [];
+  const latest = bars[bars.length - 1];
   const supportingMarks = marks.filter((mark) => mark.side === "supporting");
   const conflictingMarks = marks.filter((mark) => mark.side === "conflicting");
 
@@ -233,8 +246,11 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
         </p>
       </div>
 
+      {bars.length !== rawBars?.length && <p className="text-xs text-muted">{t("freshness.chartGaps")}</p>}
+      <Freshness label="freshness.chart" data={{ data_source: latest.data_source, latest_data_at: latest.t }} />
       <div ref={container} role="img" aria-label={t("evidence.altText")} className="w-full" />
 
+      <Freshness label="rec.title" data={query.data.recommendation_provenance} />
       <ul className="mt-3 space-y-1.5">
         {(levels ?? []).map((level) => {
           const meta = LEVEL_TOKEN[level.key];
@@ -249,7 +265,9 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
               <span className="text-ink">
                 {label === levelKey ? level.key.replace(/_/g, " ") : label}
               </span>
-              <span className="font-mono tnum text-muted">{money(level.price)}</span>
+              <span className="font-mono tnum text-muted">
+                {isMarketValue(level.price) ? money(level.price) : t("freshness.noLevel")}
+              </span>
               <span className="text-faint">{level.basis}</span>
             </li>
           );
