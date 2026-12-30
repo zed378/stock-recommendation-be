@@ -382,3 +382,37 @@ describe("the five layers and active navigation", () => {
     expect(nav.getByRole("link", { name: "Batasan" }).getAttribute("aria-current")).toBeNull();
   });
 });
+
+describe("landing polish invariants", () => {
+  beforeEach(() => {
+    mockRegistrationStatus({ ok: true, open: false });
+  });
+
+  it("uses unpadded list numbering matching Layers and SampleCard, drops the copyright period, and keeps comfortable spacing and type", () => {
+    const { container } = render(<Harness initialLocale="id" />);
+
+    const wordmark = container.querySelector("header a span")!;
+    expect(wordmark.className).not.toContain("tracking-tight");
+
+    const h1 = container.querySelector("h1")!;
+    expect(h1.className).not.toContain("leading-[0.97]");
+
+    const heroFigure = container.querySelector("main section figure")!;
+    expect(heroFigure.className).toContain("pt-10");
+
+    const levelsList = container.querySelector("#kartu dl")!;
+    expect(levelsList.className).toContain("sm:grid-cols-3");
+    expect(levelsList.className).toContain("xl:grid-cols-5");
+    expect(levelsList.className).not.toContain(" sm:grid-cols-5");
+
+    const featureNumbers = Array.from(container.querySelectorAll("#ruang li > div > span:first-child")).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(featureNumbers).toEqual(["1", "2", "3", "4", "5"]);
+
+    const copyright = container.querySelector("footer")!.textContent ?? "";
+    const year = String(new Date().getFullYear());
+    expect(copyright).toContain(`© ${year} AIDSS`);
+    expect(copyright).not.toContain(`© ${year} AIDSS.`);
+  });
+});

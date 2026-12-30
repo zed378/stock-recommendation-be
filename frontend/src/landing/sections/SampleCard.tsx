@@ -16,7 +16,7 @@ const STANCES: ReadonlyArray<MessageKey> = [
 
 function FieldLabel({ n, text }: { n?: number; text: string }) {
   return (
-    <span className="flex items-center gap-2.5 text-sm font-semibold">
+    <span className="flex items-center gap-2 text-sm font-medium">
       {n !== undefined && <span className="lp-index text-[var(--lp-paper-accent)]">{n}</span>}
       {text}
     </span>
@@ -65,16 +65,18 @@ export function SampleCard() {
                     onClick={() => setSelected((prev) => (prev === name ? null : name))}
                     onMouseEnter={() => setHovered(name)}
                     onMouseLeave={() => setHovered(null)}
-                    className={`grid w-full min-h-11 grid-cols-[2rem_1fr] gap-x-3 py-4 text-left transition-colors ${
-                      isSelected ? "bg-[var(--lp-paper-raised)] px-2 -mx-2 rounded-[3px]" : ""
+                    className={`-mx-2 grid min-h-11 w-full grid-cols-[2rem_1fr] gap-x-3 rounded-[3px] px-2 py-4 text-left transition-colors ${
+                      isSelected
+                        ? "bg-[var(--lp-paper-raised)] shadow-[inset_0_0_0_1px_var(--lp-paper-accent)]"
+                        : "hover:bg-[var(--lp-paper-raised)]/60 active:bg-[var(--lp-paper-raised)]"
                     }`}
                   >
                     <span className="lp-index mt-0.5 text-[var(--lp-paper-accent)]">{i + 1}</span>
                     <span>
-                      <span className="block font-semibold">
+                      <span className="block font-medium">
                         {t(`landing.part.${name}.name` as MessageKey)}
                       </span>
-                      <span className="lp-muted mt-1 block text-[0.95rem] leading-relaxed">
+                      <span className="lp-muted mt-1 block text-[0.9375rem] leading-relaxed">
                         {t(`landing.part.${name}.rule` as MessageKey)}
                       </span>
                     </span>
@@ -98,7 +100,7 @@ export function SampleCard() {
             <div className="lp-field flex flex-wrap items-center justify-between gap-3 px-5 py-4">
               <span className="lp-display text-2xl">{t("landing.card.sampleIssuer")}</span>
               {/* Permanent functional label so the sample cannot be mistaken for a real recommendation. */}
-              <span className="rounded-[3px] border border-[var(--lp-paper-accent)] px-2.5 py-1 text-xs font-semibold tracking-wide text-[var(--lp-paper-accent)]">
+              <span className="rounded-[3px] border border-[var(--lp-paper-accent)] px-2 py-1 text-xs font-semibold tracking-wide text-[var(--lp-paper-accent)]">
                 {t("landing.card.sampleBadge")}
               </span>
             </div>
@@ -147,15 +149,15 @@ export function SampleCard() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="lp-field p-5" data-active={lit("factors")}>
+              <div className="lp-field p-4 xl:p-5" data-active={lit("factors")}>
                 <FieldLabel n={3} text={t("landing.card.factor.support")} />
                 <p className="lp-muted mt-3 text-sm leading-relaxed">{t("landing.card.sample.for")}</p>
               </div>
-              <div className="lp-field p-5" data-active={lit("factors")}>
+              <div className="lp-field p-4 xl:p-5" data-active={lit("factors")}>
                 <FieldLabel text={t("landing.card.factor.against")} />
                 <p className="lp-muted mt-3 text-sm leading-relaxed">{t("landing.card.sample.against")}</p>
               </div>
-              <div className="lp-field p-5" data-active={lit("factors")}>
+              <div className="lp-field p-4 xl:p-5" data-active={lit("factors")}>
                 <FieldLabel text={t("landing.card.factor.risk")} />
                 <p className="lp-muted mt-3 text-sm leading-relaxed">{t("landing.card.sample.risk")}</p>
                 <MobileRule text={t("landing.part.factors.rule")} />
@@ -176,7 +178,7 @@ export function SampleCard() {
 
             <div className="lp-field p-5" data-active={lit("levels")}>
               <FieldLabel n={5} text={t("landing.part.levels.name")} />
-              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-5">
+              <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
                 <div>
                   <dt className="text-sm font-medium">{t("landing.card.level.support")}</dt>
                   <dd className="lp-muted mt-1 text-sm">{t("landing.card.sample.levelMeasured")}</dd>
