@@ -9,7 +9,7 @@ import {
 } from "lightweight-charts";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
-import { Card, Caveat, Empty, Loading } from "@/components/primitives";
+import { Card, Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
 
 interface Bar {
   t: string;
@@ -31,51 +31,69 @@ interface Mark {
   side: "supporting" | "conflicting";
 }
 
-const LEVEL_COLOR: Record<string, string> = {
-  support_level: "#22c55e",
-  resistance_level: "#ef4444",
-  target_price: "#eab308",
-  suggested_stop: "#f97316",
+interface EvidencePayload {
+  ticker?: string;
+  timeframe?: string;
+  generated_at?: string | null;
+  bars: Bar[];
+  levels: Level[];
+  marks: Mark[];
+  caveat: string;
+}
+
+const LEVEL_TOKEN: Record<string, { cssVar: string; fallback: string; lineStyle: LineStyle; swatch: string }> = {
+  support_level: {
+    cssVar: "--color-rise",
+    fallback: "#26a69a",
+    lineStyle: LineStyle.Dashed,
+    swatch: "border-t-2 border-dashed border-rise",
+  },
+  resistance_level: {
+    cssVar: "--color-fall",
+    fallback: "#ef5350",
+    lineStyle: LineStyle.Dashed,
+    swatch: "border-t-2 border-dashed border-fall",
+  },
+  target_price: {
+    cssVar: "--color-hold",
+    fallback: "#7c98ba",
+    lineStyle: LineStyle.Dotted,
+    swatch: "border-t-2 border-dotted border-hold",
+  },
+  suggested_stop: {
+    cssVar: "--color-watch",
+    fallback: "#b8893f",
+    lineStyle: LineStyle.LargeDashed,
+    swatch: "border-t-2 border-dashed border-watch",
+  },
 };
 
+function cssToken(name: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
 /**
- * The price series with every level the recommendation named drawn onto it.
- *
- * Explainability has been text-only: a stance, a paragraph, and two lists of
- * factors. That is checkable in principle and hard in practice - "price is
- * above its 50-bar average" asks the reader to hold two numbers in their head
- * and trust the comparison. Drawn, the same claim is one glance.
- *
- * Built on `lightweight-charts` because `PriceChart` already is: a second
- * charting approach in one product means two crosshairs, two time-axis
- * behaviours, and two sets of bugs.
- *
- * **Every mark is horizontal.** A target drawn as a line sloping into the
- * empty space right of the last bar is a forecast whatever the legend calls
- * it, so targets are price lines with their stated basis beside them - the
- * same rule the PDF export follows, for the same reason.
+ * Price series with the levels named by the latest stored recommendation.
+ * Every mark is horizontal so a level cannot read as a sloped price projection.
  */
 export function EvidenceChart({ ticker }: { ticker: string }) {
-  const { t, money, locale } = useI18n();
+  const { t, money, dateTime, locale } = useI18n();
   const container = useRef<HTMLDivElement>(null);
   const chart = useRef<IChartApi | null>(null);
 
   const query = useQuery({
     queryKey: ["evidence", ticker],
     queryFn: async () => {
-      const { data, error } = await api.GET("/assets/{ticker}/evidence", {
+      const { data, error, response } = await api.GET("/assets/{ticker}/evidence", {
         params: { path: { ticker }, query: { bars: 180 } },
       });
-      if (error) throw new Error(errorMessage(error, t("common.error")));
-      return data as unknown as {
-        bars: Bar[];
-        levels: Level[];
-        marks: Mark[];
-        caveat: string;
-      };
+      // No stored recommendation is an ordinary empty state, not a request failure.
+      if (response.status === 404) return null;
+      if (error) throw new Error(errorMessage(error, t("evidence.error")));
+      return (data ?? null) as unknown as EvidencePayload | null;
     },
-    // An issuer with no stored recommendation is the ordinary case, not a
-    // fault. Retrying four times before saying so wastes the reader's time.
     retry: false,
   });
 
@@ -85,30 +103,35 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
   useEffect(() => {
     if (!container.current || !bars?.length) return;
 
+    const riseColor = cssToken("--color-rise", "#26a69a");
+    const fallColor = cssToken("--color-fall", "#ef5350");
+    const mutedColor = cssToken("--color-muted", "#9aa7b8");
+    const lineColor = cssToken("--color-line", "#1e2733");
+
     const instance = createChart(container.current, {
       height: 320,
       layout: {
         background: { color: "transparent" },
-        textColor: "#8b98a9",
+        textColor: mutedColor,
         fontFamily: "IBM Plex Mono, ui-monospace, monospace",
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: "rgba(139, 152, 169, 0.08)" },
-        horzLines: { color: "rgba(139, 152, 169, 0.08)" },
+        vertLines: { color: lineColor },
+        horzLines: { color: lineColor },
       },
-      rightPriceScale: { borderColor: "rgba(139, 152, 169, 0.2)" },
-      timeScale: { borderColor: "rgba(139, 152, 169, 0.2)" },
-      localization: { locale },
+      rightPriceScale: { borderColor: lineColor },
+      timeScale: { borderColor: lineColor },
+      localization: { locale: locale === "id" ? "id-ID" : "en-US" },
     });
     chart.current = instance;
 
     const series = instance.addSeries(CandlestickSeries, {
-      upColor: "#22c55e",
-      downColor: "#ef4444",
+      upColor: riseColor,
+      downColor: fallColor,
       borderVisible: false,
-      wickUpColor: "#22c55e",
-      wickDownColor: "#ef4444",
+      wickUpColor: riseColor,
+      wickDownColor: fallColor,
     });
 
     series.setData(
@@ -122,99 +145,158 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
     );
 
     for (const level of levels ?? []) {
+      const meta = LEVEL_TOKEN[level.key];
+      const levelKey = `evidence.level.${level.key}` as MessageKey;
+      const translatedTitle = t(levelKey);
       series.createPriceLine({
         price: Number(level.price),
-        color: LEVEL_COLOR[level.key] ?? "#8b98a9",
+        color: meta ? cssToken(meta.cssVar, meta.fallback) : mutedColor,
         lineWidth: 1,
-        // Dashed on purpose. A solid line reads as something that happened; a
-        // level is a number the analysis named, which is a different claim.
-        lineStyle: LineStyle.Dashed,
+        lineStyle: meta?.lineStyle ?? LineStyle.Dashed,
         axisLabelVisible: true,
-        title: level.key.replace(/_/g, " "),
+        title: translatedTitle === levelKey ? level.key.replace(/_/g, " ") : translatedTitle,
       });
     }
 
     instance.timeScale().fitContent();
 
-    const resize = () =>
-      container.current && instance.applyOptions({ width: container.current.clientWidth });
-    resize();
-    window.addEventListener("resize", resize);
+    const applyWidth = () => {
+      if (container.current) {
+        instance.applyOptions({ width: container.current.clientWidth });
+      }
+    };
+    applyWidth();
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(([entry]) => {
+        instance.applyOptions({ width: entry.contentRect.width });
+      });
+      observer.observe(container.current);
+    } else {
+      window.addEventListener("resize", applyWidth);
+    }
+
     return () => {
-      window.removeEventListener("resize", resize);
+      if (observer) {
+        observer.disconnect();
+      } else {
+        window.removeEventListener("resize", applyWidth);
+      }
       instance.remove();
       chart.current = null;
     };
-  }, [bars, levels, locale]);
+  }, [bars, levels, locale, t]);
 
-  if (query.isLoading) return <Loading />;
-  if (query.isError)
+  if (query.isLoading) {
+    return (
+      <Card title={t("evidence.title")}>
+        <Loading />
+      </Card>
+    );
+  }
+  if (query.isError) {
+    return (
+      <Card title={t("evidence.title")}>
+        <ErrorNote message={(query.error as Error).message} onRetry={() => query.refetch()} />
+      </Card>
+    );
+  }
+  if (!query.data) {
     return (
       <Card title={t("evidence.title")}>
         <Empty message={t("evidence.none")} hint={t("evidence.noneHint")} />
       </Card>
     );
-  if (!bars?.length)
+  }
+  if (!bars?.length) {
     return (
       <Card title={t("evidence.title")}>
         <Empty message={t("evidence.noBars")} hint={t("evidence.noBarsHint")} />
       </Card>
     );
+  }
 
-  const marks = query.data?.marks ?? [];
+  const marks = query.data.marks ?? [];
+  const supportingMarks = marks.filter((mark) => mark.side === "supporting");
+  const conflictingMarks = marks.filter((mark) => mark.side === "conflicting");
 
   return (
     <Card title={t("evidence.title")}>
-      <p className="mb-3 text-sm text-muted">{t("evidence.intro")}</p>
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-sm text-muted">{t("evidence.intro")}</p>
+        <p className="text-xs text-faint">
+          <span>{t("evidence.generatedAt")}:</span>{" "}
+          <span className="font-mono tnum text-muted">
+            {query.data.generated_at ? dateTime(query.data.generated_at) : t("rec.timeUnknown")}
+          </span>
+        </p>
+      </div>
 
-      <div ref={container} className="w-full" />
+      <div ref={container} role="img" aria-label={t("evidence.altText")} className="w-full" />
 
-      <ul className="mt-3 space-y-1">
-        {(levels ?? []).map((level) => (
-          <li key={level.key} className="flex flex-wrap items-baseline gap-2 text-xs">
-            <span
-              className="inline-block h-2 w-4 rounded-sm"
-              style={{ background: LEVEL_COLOR[level.key] ?? "#8b98a9" }}
-              aria-hidden
-            />
-            <span className="text-ink">{t(`evidence.level.${level.key}` as MessageKey)}</span>
-            <span className="font-mono tnum text-muted">{money(level.price)}</span>
-            {/* The basis on the same line as the number. A level with no
-                stated basis gets treated as more certain than it is. */}
-            <span className="text-faint">— {level.basis}</span>
-          </li>
-        ))}
+      <ul className="mt-3 space-y-1.5">
+        {(levels ?? []).map((level) => {
+          const meta = LEVEL_TOKEN[level.key];
+          const levelKey = `evidence.level.${level.key}` as MessageKey;
+          const label = t(levelKey);
+          return (
+            <li key={level.key} className="flex flex-wrap items-baseline gap-2 text-xs">
+              <span
+                className={`inline-block w-4 shrink-0 align-middle ${meta?.swatch ?? "border-t-2 border-dashed border-muted"}`}
+                aria-hidden="true"
+              />
+              <span className="text-ink">
+                {label === levelKey ? level.key.replace(/_/g, " ") : label}
+              </span>
+              <span className="font-mono tnum text-muted">{money(level.price)}</span>
+              <span className="text-faint">{level.basis}</span>
+            </li>
+          );
+        })}
       </ul>
 
       {marks.length > 0 && (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {(["supporting", "conflicting"] as const).map((side) => {
-            const rows = marks.filter((mark) => mark.side === side);
-            if (rows.length === 0) return null;
-            return (
-              <div key={side}>
-                <p className="mb-1.5 text-xs text-faint">
-                  {t(side === "supporting" ? "evidence.supporting" : "evidence.conflicting")}
-                </p>
-                <ul className="space-y-1">
-                  {rows.map((mark) => (
-                    <li
-                      key={mark.text}
-                      className={`relative pl-4 text-sm leading-relaxed text-ink/85 before:absolute before:left-0 before:top-2 before:size-1.5 before:rounded-full ${
-                        side === "supporting" ? "before:bg-rise/60" : "before:bg-fall/60"
-                      }`}
-                    >
-                      {mark.text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="min-w-0 rounded-md border border-line bg-surface p-3">
+            <p className="mb-1.5 text-xs font-medium text-rise">{t("evidence.supporting")}</p>
+            {supportingMarks.length > 0 ? (
+              <ul className="space-y-1.5">
+                {supportingMarks.map((mark, index) => (
+                  <li key={`${mark.text}-${index}`} className="flex gap-2 text-sm leading-relaxed text-ink/90">
+                    <span aria-hidden="true" className="shrink-0 font-mono text-rise">
+                      +
+                    </span>
+                    <span className="min-w-0">{mark.text}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted">{t("rec.noSupporting")}</p>
+            )}
+          </div>
+
+          <div className="min-w-0 rounded-md border border-line bg-surface p-3">
+            <p className="mb-1.5 text-xs font-medium text-fall">{t("evidence.conflicting")}</p>
+            {conflictingMarks.length > 0 ? (
+              <ul className="space-y-1.5">
+                {conflictingMarks.map((mark, index) => (
+                  <li key={`${mark.text}-${index}`} className="flex gap-2 text-sm leading-relaxed text-ink/90">
+                    <span aria-hidden="true" className="shrink-0 font-mono text-fall">
+                      -
+                    </span>
+                    <span className="min-w-0">{mark.text}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted">{t("rec.noConflicting")}</p>
+            )}
+          </div>
         </div>
       )}
 
-      <Caveat>{query.data?.caveat}</Caveat>
+      {query.data.caveat && <Caveat>{query.data.caveat}</Caveat>}
     </Card>
   );
 }
