@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/i18n";
 import { AssetDetail } from "@/pages/AssetDetail";
@@ -349,7 +349,7 @@ describe("AssetDetail Decisions tab", () => {
 
     expect(await screen.findByText("Maintain buy stance with strict stop.")).toBeInTheDocument();
     expect(screen.getByText("Stay on watchlist pending confirmation.")).toBeInTheDocument();
-    expect(screen.getByText("Aligned")).toBeInTheDocument();
+    expect(within(screen.getByRole("list")).getByText("Aligned")).toBeInTheDocument();
     expect(screen.getByText("Support held after earnings.")).toBeInTheDocument();
 
     // Confidence is a score, not a probability percentage.
@@ -412,6 +412,79 @@ describe("AssetDetail Decisions tab", () => {
       });
     });
     expect(await screen.findByText("1 matured decision settled.")).toBeInTheDocument();
+  });
+
+  it("summarizes loaded outcomes, filters settled vs pending entries, and handles missing reflection and empty entry price", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/decisions") {
+        return {
+          data: [
+            ...sampleDecisions,
+            {
+              id: "dec-3",
+              ticker: "BBCA",
+              exchange: "IDX",
+              trade_date: "2026-12-10T09:00:00Z",
+              final_rating: "sell",
+              confidence: 60.0,
+              entry_price: "",
+              investment_plan: "Trim position.",
+              trader_proposal: "Reduce exposure.",
+              portfolio_decision: "Settled without recorded reflection.",
+              settled_at: "2026-12-18T09:00:00Z",
+              settled_price: "8900",
+              realized_return_pct: -2.0,
+              outcome_label: "aligned",
+              reflection_lesson: null,
+            },
+          ],
+          response: { status: 200 },
+        };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=decisions");
+
+    const summary = await screen.findByRole("region", { name: "Loaded entries summary" });
+    expect(summary).toHaveTextContent("3");
+    expect(summary).toHaveTextContent("2");
+    expect(summary).toHaveTextContent("1");
+    expect(
+      screen.getByText("Counts cover only the 3 most recent entries loaded for this issuer."),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText("No reflection lesson was recorded for this settled decision."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Not recorded")).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Settled (2)" }));
+    expect(screen.getByText("Maintain buy stance with strict stop.")).toBeInTheDocument();
+    expect(screen.getByText("Settled without recorded reflection.")).toBeInTheDocument();
+    expect(screen.queryByText("Stay on watchlist pending confirmation.")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Pending (1)" }));
+    expect(screen.getByText("Stay on watchlist pending confirmation.")).toBeInTheDocument();
+    expect(screen.queryByText("Maintain buy stance with strict stop.")).not.toBeInTheDocument();
+  });
+
+  it("shows a filtered empty message when switching to Settled with only pending decisions", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/decisions") {
+        return { data: [sampleDecisions[1]], response: { status: 200 } };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=decisions");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Settled (0)" }));
+    expect(
+      screen.getByText("No settled decisions for this issuer yet."),
+    ).toBeInTheDocument();
   });
 
   it("shows unregistered empty state instead of firing decisions error when ticker is not added", async () => {
