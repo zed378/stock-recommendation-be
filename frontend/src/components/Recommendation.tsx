@@ -1,87 +1,204 @@
+import { useId, type ReactNode } from "react";
 import type { components } from "@/api/schema";
 import { useI18n, type MessageKey } from "@/i18n/context";
-import { Caveat, Card, Stat } from "@/components/primitives";
+import { Caveat, ErrorNote, Loading, Stat } from "@/components/primitives";
 
 type Rec = components["schemas"]["RecommendationResponse"];
 
+// Mirrors backend RecommendationLabel; `watchlist` is a distinct stance, not a weak buy.
+const STANCE_LABELS = [
+  "strong_buy",
+  "buy",
+  "watchlist",
+  "hold",
+  "reduce",
+  "sell",
+] as const;
+
+export interface MissingAgentEntry {
+  agent: string;
+  reason?: string | null;
+}
+
+export interface RecommendationInvalidationItem {
+  label: string;
+  conditions: string[];
+}
+
+export interface RecommendationInvalidation {
+  status: "loading" | "error" | "empty" | "mismatch" | "ready";
+  groups?: RecommendationInvalidationItem[];
+  errorMessage?: string;
+  onRetry?: () => void;
+}
+
+export interface RecommendationProvenanceMeta {
+  timeframe?: string | null;
+  mode?: string | null;
+  analysisResultId?: string | null;
+  /** Existing endpoint timestamp when matched (never invented on this component). */
+  asOf?: string | null;
+}
+
+function stanceTone(label: string): "buy" | "watch" | "hold" | "sell" {
+  if (label === "strong_buy" || label === "buy") return "buy";
+  if (label === "watchlist") return "watch";
+  if (label === "hold") return "hold";
+  return "sell";
+}
+
+const TONE_CLASSES: Record<"buy" | "watch" | "hold" | "sell", string> = {
+  buy: "border-buy/50 bg-buy/10 text-buy",
+  sell: "border-sell/50 bg-sell/10 text-sell",
+  watch: "border-watch/50 bg-watch/10 text-watch",
+  hold: "border-hold/50 bg-hold/10 text-hold",
+};
+
 /**
- * How a recommendation is presented is the product, not decoration.
- *
- * Three decisions carry most of the weight here, and each exists to stop a
- * particular misreading:
- *
- *  - **Conflicting factors get the same visual weight as supporting ones.**
- *    Section 14.4 requires counter-evidence to be shown; putting it in a
- *    collapsed section below the case *for* would satisfy the letter of that
- *    and defeat the point. They sit side by side.
- *  - **The stance is a label, not a position on a scale.** No green-to-red
- *    gradient, because `watchlist` is not a weak buy and a gradient invites
- *    reading it as one.
- *  - **Confidence says where it came from.** It is a calibrated figure derived
- *    from evidence coverage and agreement, and a percentage with no
- *    explanation reads as a probability of being right, which it is not.
+ * Recommendation evidence view in one fixed reading order:
+ * 1. Stance (six discrete labels) and confidence components
+ * 2. Supporting factors beside conflicting factors (never collapsed)
+ * 3. Missing evidence (skipped, failed, and insufficient-data agents)
+ * 4. Price levels and their method
+ * 5. Invalidation conditions
+ * 6. Provenance from fields that exist today
  */
-export function Recommendation({ rec }: { rec: Rec }) {
-  const { t, n, money } = useI18n();
+export function Recommendation({
+  rec,
+  skipped,
+  failed,
+  invalidation,
+  provenance,
+}: {
+  rec: Rec;
+  skipped?: MissingAgentEntry[];
+  failed?: MissingAgentEntry[];
+  invalidation?: RecommendationInvalidation;
+  provenance?: RecommendationProvenanceMeta;
+}) {
+  const { t, n, money, dateTime } = useI18n();
+  const baseId = useId();
 
   const label = rec.label ?? "hold";
   const labelKey = `rec.label.${label}` as MessageKey;
-  const tone =
-    label.includes("buy") ? "buy" : label.includes("sell") ? "sell" : label === "watchlist" ? "watch" : "hold";
-
-  const toneClasses: Record<string, string> = {
-    buy: "border-buy/40 bg-buy/10 text-buy",
-    sell: "border-sell/40 bg-sell/10 text-sell",
-    watch: "border-watch/40 bg-watch/10 text-watch",
-    hold: "border-hold/40 bg-hold/10 text-hold",
-  };
-
+  const translatedLabel = t(labelKey);
+  const labelText = translatedLabel === labelKey ? label.replace(/_/g, " ") : translatedLabel;
+  const tone = stanceTone(label);
   const neutral = label === "hold" || label === "watchlist";
+  const hasConfidence = typeof rec.confidence === "number" && Number.isFinite(rec.confidence);
   const basis = parseBasis(rec.confidence_basis);
 
+  const insufficientSignals = (basis?.signals ?? []).filter(
+    (signal) => typeof signal.sufficiency === "string" && signal.sufficiency.toLowerCase() === "insufficient",
+  );
+
+  const levelRows = [
+    {
+      key: "support",
+      label: t("rec.support"),
+      value: rec.support_level ? money(rec.support_level) : t("rec.levelUnavailable"),
+      method: rec.support_level ? t("rec.method.supportDefault") : null,
+    },
+    {
+      key: "resistance",
+      label: t("rec.resistance"),
+      value: rec.resistance_level ? money(rec.resistance_level) : t("rec.levelUnavailable"),
+      method: rec.resistance_level ? t("rec.method.resistanceDefault") : null,
+    },
+    {
+      key: "target",
+      label: t("rec.target"),
+      value: rec.target_price
+        ? money(rec.target_price)
+        : neutral
+          ? t("rec.noTarget")
+          : t("rec.levelUnavailable"),
+      method: rec.target_price
+        ? (rec.target_price_method ?? t("rec.methodNotRecorded"))
+        : null,
+    },
+    {
+      key: "stop",
+      label: t("rec.stop"),
+      value: rec.suggested_stop
+        ? money(rec.suggested_stop)
+        : neutral
+          ? t("rec.noTarget")
+          : t("rec.levelUnavailable"),
+      method: rec.suggested_stop
+        ? (rec.suggested_stop_method ?? t("rec.methodNotRecorded"))
+        : null,
+    },
+  ];
+
+  const hasMissingLists = skipped !== undefined || failed !== undefined;
+  const skippedList = skipped ?? [];
+  const failedList = failed ?? [];
+
   return (
-    <div className="space-y-4">
-      <Card>
+    <article aria-label={t("rec.title")} className="space-y-4">
+      <EvidenceSection headingId={`${baseId}-stance`} title={t("rec.section.stance")}>
         <div className="flex flex-wrap items-start gap-6">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs text-faint">{t("rec.title")}</p>
             <p
-              className={`mt-1.5 inline-block rounded-md border px-3 py-1.5 text-base font-semibold ${toneClasses[tone]}`}
+              className={`mt-1.5 inline-block rounded-md border px-3 py-1.5 text-base font-semibold ${TONE_CLASSES[tone]}`}
             >
-              {t(labelKey)}
+              {labelText}
             </p>
           </div>
 
-          <div className="min-w-64 flex-1">
+          <div className="min-w-0 flex-1 basis-56">
             <p className="text-xs text-faint">{t("rec.confidence")}</p>
             <p className="mt-1.5 font-mono text-2xl tnum text-ink">
-              {rec.confidence === null || rec.confidence === undefined
-                ? "—"
-                : `${n(rec.confidence, 1)}`}
+              {hasConfidence ? n(rec.confidence, 1) : t("rec.confidenceMissing")}
             </p>
-            <ConfidenceBar value={rec.confidence} />
-            {/* The backend's own sentence, which says how the number was
-                reached and why it is capped. It belongs beside the figure,
-                not buried in a JSON dump at the bottom of the page. */}
-            {basis?.explanation ? (
-              <Caveat>{basis.explanation}</Caveat>
-            ) : (
-              <Caveat>{t("rec.confidenceExplain")}</Caveat>
-            )}
+            {hasConfidence && <ConfidenceBar value={rec.confidence} />}
+            {/* Always shown alongside the figure so a backend explanation cannot omit this distinction. */}
+            <Caveat>{t("rec.confidenceNotProbability")}</Caveat>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              {basis?.explanation ? basis.explanation : t("rec.confidenceExplain")}
+            </p>
           </div>
 
-          {rec.horizon && (
-            <Stat label={t("rec.horizon")} value={rec.horizon} mono={false} />
-          )}
+          <Stat
+            label={t("rec.horizon")}
+            value={rec.horizon ? rec.horizon : t("rec.missingField")}
+            mono={false}
+          />
         </div>
 
-        {/* The model's own number is shown *beside* the calibrated one rather
-            than instead of it. Hiding it entirely would make the distinction
-            invisible; showing it without the note would suggest it counted. */}
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="mb-2 text-xs text-faint">{t("rec.allStances")}</p>
+          <ul aria-label={t("rec.allStances")} className="flex flex-wrap gap-2">
+            {STANCE_LABELS.map((item) => {
+              const active = item === label;
+              const itemTone = stanceTone(item);
+              return (
+                <li
+                  key={item}
+                  aria-current={active ? "true" : undefined}
+                  className={`rounded-md px-2.5 py-1 text-xs ${
+                    active
+                      ? `border-2 font-semibold ${TONE_CLASSES[itemTone]}`
+                      : "border border-line bg-surface text-faint"
+                  }`}
+                >
+                  {t(`rec.label.${item}` as MessageKey)}
+                  {active && <span className="sr-only"> ({t("rec.activeStance")})</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <ConfidenceBasisSection basis={basis} />
+
+        {/* Kept beside the calibrated score so the contrast stays visible without letting it count. */}
         {rec.model_self_reported_confidence !== null &&
           rec.model_self_reported_confidence !== undefined && (
             <div className="mt-4 border-t border-line pt-3">
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-xs text-faint">{t("rec.modelSelfReported")}</span>
                 <span className="font-mono text-sm tnum text-muted line-through decoration-faint/60">
                   {n(rec.model_self_reported_confidence, 1)}
@@ -90,91 +207,264 @@ export function Recommendation({ rec }: { rec: Rec }) {
               <Caveat>{t("rec.modelSelfReportedNote")}</Caveat>
             </div>
           )}
-      </Card>
+      </EvidenceSection>
 
-      {rec.reasoning && (
-        <Card title={t("rec.reasoning")}>
-          <p className="text-sm leading-relaxed text-ink/90">{rec.reasoning}</p>
-        </Card>
-      )}
-
-      {/* Side by side, deliberately. */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <FactorList title={t("rec.supporting")} items={rec.supporting_factors} tone="rise" />
-        <FactorList title={t("rec.conflicting")} items={rec.conflicting_factors} tone="fall" />
-      </div>
-
-      {rec.risk_factors?.length ? (
-        <FactorList title={t("rec.risks")} items={rec.risk_factors} tone="watch" />
-      ) : null}
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {rec.bullish_scenario && (
-          <Card title={t("rec.bullish")}>
-            <p className="text-sm leading-relaxed text-ink/85">{rec.bullish_scenario}</p>
-          </Card>
+      <EvidenceSection headingId={`${baseId}-factors`} title={t("rec.section.factors")}>
+        {rec.reasoning && (
+          <div className="mb-4 border-b border-line pb-4">
+            <p className="mb-1 text-xs text-faint">{t("rec.reasoning")}</p>
+            <p className="text-sm leading-relaxed text-ink/90">{rec.reasoning}</p>
+          </div>
         )}
-        {rec.bearish_scenario && (
-          <Card title={t("rec.bearish")}>
-            <p className="text-sm leading-relaxed text-ink/85">{rec.bearish_scenario}</p>
-          </Card>
-        )}
-      </div>
 
-      <Card>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-          <Stat label={t("rec.support")} value={rec.support_level ? money(rec.support_level) : "—"} />
-          <Stat
-            label={t("rec.resistance")}
-            value={rec.resistance_level ? money(rec.resistance_level) : "—"}
+        {/* Both lists stay open and side by side from md up so counter-evidence is never hidden. */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <FactorColumn
+            title={t("rec.supporting")}
+            items={rec.supporting_factors}
+            emptyMessage={t("rec.noSupporting")}
+            marker="+"
+            tone="rise"
           />
-          <Stat
-            label={t("rec.target")}
-            value={rec.target_price ? money(rec.target_price) : t("rec.noTarget")}
+          <FactorColumn
+            title={t("rec.conflicting")}
+            items={rec.conflicting_factors}
+            emptyMessage={t("rec.noConflicting")}
+            marker="-"
+            tone="fall"
           />
-          <Stat
-            label={t("rec.stop")}
-            value={rec.suggested_stop ? money(rec.suggested_stop) : t("rec.noTarget")}
-          />
-        </dl>
+        </div>
 
-        {/* An absent target on a neutral stance is a decision, not a gap, and
-            saying so stops it reading as missing data. */}
-        {neutral && !rec.target_price && <Caveat>{t("rec.noTargetReason")}</Caveat>}
+        {rec.risk_factors?.length ? (
+          <div className="mt-4">
+            <FactorColumn
+              title={t("rec.risks")}
+              items={rec.risk_factors}
+              emptyMessage={t("common.none")}
+              marker="!"
+              tone="watch"
+            />
+          </div>
+        ) : null}
 
-        {(rec.target_price_method || rec.suggested_stop_method) && (
-          <div className="mt-3 space-y-1 border-t border-line pt-3 text-xs text-faint">
-            {rec.target_price_method && (
-              <p>
-                {t("rec.target")} — {t("rec.method")}: {rec.target_price_method}
-              </p>
+        {(rec.bullish_scenario || rec.bearish_scenario) && (
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {rec.bullish_scenario && (
+              <div className="rounded-md border border-line bg-surface p-3">
+                <p className="mb-1.5 text-xs font-medium text-muted">{t("rec.bullish")}</p>
+                <p className="text-sm leading-relaxed text-ink/90">{rec.bullish_scenario}</p>
+              </div>
             )}
-            {rec.suggested_stop_method && (
-              <p>
-                {t("rec.stop")} — {t("rec.method")}: {rec.suggested_stop_method}
-              </p>
+            {rec.bearish_scenario && (
+              <div className="rounded-md border border-line bg-surface p-3">
+                <p className="mb-1.5 text-xs font-medium text-muted">{t("rec.bearish")}</p>
+                <p className="text-sm leading-relaxed text-ink/90">{rec.bearish_scenario}</p>
+              </div>
             )}
           </div>
         )}
-      </Card>
+      </EvidenceSection>
 
-      {basis && <ConfidenceBasis basis={basis} />}
+      <EvidenceSection headingId={`${baseId}-missing`} title={t("rec.missingEvidence")}>
+        {!hasMissingLists ? (
+          <p className="text-sm text-muted">{t("rec.missingEvidenceUnknown")}</p>
+        ) : skippedList.length === 0 && failedList.length === 0 ? (
+          <p className="text-sm text-muted">{t("rec.noMissingAgents")}</p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {skippedList.length > 0 && (
+              <div className="min-w-0">
+                <p className="mb-1.5 text-xs font-medium text-watch">{t("analysis.skipped")}</p>
+                <ul className="space-y-1.5">
+                  {skippedList.map((entry, index) => (
+                    <li key={`${entry.agent}-${index}`} className="text-xs leading-relaxed text-muted">
+                      <span className="font-mono text-ink">{entry.agent.replace(/_/g, " ")}</span>
+                      <span>: {entry.reason?.trim() ? entry.reason : t("rec.noReasonGiven")}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-      {/* Provenance, because "which model said this, under which prompt?" is
-          the first question asked of an output that looks wrong. */}
-      <Card title={t("rec.provenance")}>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
-          <Stat label={t("rec.model")} value={rec.model ?? "—"} mono={false} />
-          <Stat label="Provider" value={rec.provider ?? "—"} mono={false} />
-          <Stat label={t("rec.promptVersion")} value={rec.prompt_version ?? "—"} />
-          <Stat label={t("rec.attempts")} value={rec.attempts ?? "—"} />
+            {failedList.length > 0 && (
+              <div className="min-w-0">
+                <p className="mb-1.5 text-xs font-medium text-fall">{t("analysis.agentFailed")}</p>
+                <ul className="space-y-1.5">
+                  {failedList.map((entry, index) => (
+                    <li key={`${entry.agent}-${index}`} className="text-xs leading-relaxed text-fall">
+                      <span className="font-mono">{entry.agent.replace(/_/g, " ")}</span>
+                      <span className="text-muted">
+                        : {entry.reason?.trim() ? entry.reason : t("rec.noReasonGiven")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        {insufficientSignals.length > 0 && (
+          <div className="mt-4 border-t border-line pt-3">
+            <p className="mb-1.5 text-xs font-medium text-watch">{t("rec.insufficientSignals")}</p>
+            <ul className="flex flex-wrap gap-2">
+              {insufficientSignals.map((signal, index) => (
+                <li
+                  key={`${signal.agent ?? "signal"}-${index}`}
+                  className="rounded border border-watch/40 bg-watch/10 px-2 py-0.5 font-mono text-xs text-watch"
+                >
+                  {(signal.agent ?? t("rec.valueUnknown")).replace(/_/g, " ")}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {skippedList.length > 0 && <Caveat>{t("analysis.skippedNote")}</Caveat>}
+      </EvidenceSection>
+
+      <EvidenceSection headingId={`${baseId}-levels`} title={t("rec.levelsTitle")}>
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {levelRows.map((row) => (
+            <div key={row.key} className="min-w-0 rounded-md border border-line bg-surface p-3">
+              <dt className="text-xs text-faint">{row.label}</dt>
+              <dd className="mt-1 font-mono text-sm tnum text-ink">{row.value}</dd>
+              {row.method && (
+                <p className="mt-1.5 text-xs leading-relaxed text-faint">
+                  {t("rec.method")}: {row.method}
+                </p>
+              )}
+            </div>
+          ))}
         </dl>
-      </Card>
-    </div>
+
+        {neutral && !rec.target_price && <Caveat>{t("rec.noTargetReason")}</Caveat>}
+        <Caveat>{t("rec.levelsCaveat")}</Caveat>
+      </EvidenceSection>
+
+      <EvidenceSection headingId={`${baseId}-invalidation`} title={t("rec.invalidationTitle")}>
+        <InvalidationContent invalidation={invalidation} />
+      </EvidenceSection>
+
+      <EvidenceSection headingId={`${baseId}-provenance`} title={t("rec.provenance")}>
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat label={t("rec.model")} value={rec.model ?? t("rec.valueUnknown")} mono={false} />
+          <Stat label={t("rec.provider")} value={rec.provider ?? t("rec.valueUnknown")} mono={false} />
+          <Stat
+            label={t("rec.promptVersion")}
+            value={rec.prompt_version ?? t("rec.valueUnknown")}
+          />
+          <Stat
+            label={t("rec.attempts")}
+            value={
+              rec.attempts !== null && rec.attempts !== undefined
+                ? String(rec.attempts)
+                : t("rec.valueUnknown")
+            }
+          />
+          <Stat
+            label={t("rec.language")}
+            value={rec.language ?? t("rec.valueUnknown")}
+            mono={false}
+          />
+          {provenance?.timeframe && (
+            <Stat label={t("rec.timeframe")} value={provenance.timeframe} />
+          )}
+          {provenance?.mode && (
+            <Stat label={t("rec.mode")} value={provenance.mode} mono={false} />
+          )}
+          {provenance?.analysisResultId && (
+            <Stat
+              label={t("rec.analysisId")}
+              value={<span className="break-all">{provenance.analysisResultId}</span>}
+            />
+          )}
+          <Stat
+            label={t("rec.generatedAt")}
+            value={provenance?.asOf ? dateTime(provenance.asOf) : t("rec.timeUnknown")}
+            mono={Boolean(provenance?.asOf)}
+          />
+        </dl>
+        <Caveat>{t("rec.provenanceNote")}</Caveat>
+      </EvidenceSection>
+    </article>
   );
 }
 
-// --- the calibration, made legible ----------------------------------------
+function EvidenceSection({
+  headingId,
+  title,
+  children,
+}: {
+  headingId: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={headingId} className="rounded-lg border border-line bg-raised">
+      <header className="border-b border-line px-4 py-3">
+        <h4 id={headingId} className="text-sm font-medium text-ink">
+          {title}
+        </h4>
+      </header>
+      <div className="p-4">{children}</div>
+    </section>
+  );
+}
+
+function InvalidationContent({ invalidation }: { invalidation?: RecommendationInvalidation }) {
+  const { t } = useI18n();
+
+  if (!invalidation || invalidation.status === "empty") {
+    return <p className="text-sm text-muted">{t("rec.invalidationUnavailable")}</p>;
+  }
+  if (invalidation.status === "loading") {
+    return <Loading label={t("rec.invalidationLoading")} />;
+  }
+  if (invalidation.status === "error") {
+    return (
+      <ErrorNote
+        message={invalidation.errorMessage ?? t("rec.invalidationError")}
+        onRetry={invalidation.onRetry}
+      />
+    );
+  }
+  if (invalidation.status === "mismatch") {
+    return <Caveat>{t("rec.invalidationMismatch")}</Caveat>;
+  }
+
+  const groups = invalidation.groups ?? [];
+  if (!groups.length) {
+    return <p className="text-sm text-muted">{t("rec.invalidationUnavailable")}</p>;
+  }
+
+  return (
+    <div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {groups.map((group) => (
+          <div key={group.label} className="min-w-0 rounded-md border border-line bg-surface p-3">
+            <p className="mb-1.5 text-xs font-medium text-muted">{group.label}</p>
+            {group.conditions.length > 0 ? (
+              <ul className="space-y-1.5">
+                {group.conditions.map((line, index) => (
+                  <li key={index} className="flex gap-2 text-sm leading-relaxed text-fall">
+                    <span aria-hidden="true" className="shrink-0 font-mono">
+                      !
+                    </span>
+                    <span className="min-w-0">{line}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted">{t("rec.invalidationUnavailable")}</p>
+            )}
+          </div>
+        ))}
+      </div>
+      <Caveat>{t("rec.invalidationNote")}</Caveat>
+    </div>
+  );
+}
 
 interface Basis {
   explanation?: string;
@@ -184,7 +474,7 @@ interface Basis {
   raw: unknown;
 }
 
-/** Read the basis defensively: it is typed as a bare object by the API. */
+/** Read defensively because the API types `confidence_basis` as a bare object. */
 function parseBasis(value: unknown): Basis | null {
   if (!value) return null;
   if (typeof value === "string") return { explanation: value, raw: value };
@@ -203,41 +493,37 @@ function parseBasis(value: unknown): Basis | null {
   };
 }
 
-/**
- * The three inputs to the calibration, and what each agent contributed.
- *
- * This is the difference between a score a reader has to take on trust and one
- * they can check. Section 14.4's whole point is that confidence is derived from
- * evidence rather than asserted by the model, and a number alone cannot show
- * that - but "coverage 80%, agreement 100%, balance 100%" can, especially when
- * the agent that was missing is named right beneath it.
- */
-function ConfidenceBasis({ basis }: { basis: Basis }) {
+function ConfidenceBasisSection({ basis }: { basis: Basis | null }) {
   const { t, n } = useI18n();
-  const components = basis.components ?? {};
+  const components = basis?.components;
 
-  const rows = (
-    [
-      {
-        key: "rec.component.coverage",
-        whatKey: "rec.component.coverageWhat",
-        value: components.coverage,
-      },
-      {
-        key: "rec.component.agreement",
-        whatKey: "rec.component.agreementWhat",
-        value: components.agreement,
-      },
-      {
-        key: "rec.component.balance",
-        whatKey: "rec.component.balanceWhat",
-        value: components.balance,
-      },
-    ] satisfies { key: MessageKey; whatKey: MessageKey; value: number | undefined }[]
-  ).filter((row) => typeof row.value === "number");
+  const rows: { key: MessageKey; whatKey: MessageKey; value: number | undefined }[] = [
+    {
+      key: "rec.component.coverage",
+      whatKey: "rec.component.coverageWhat",
+      value: typeof components?.coverage === "number" && Number.isFinite(components.coverage)
+        ? components.coverage
+        : undefined,
+    },
+    {
+      key: "rec.component.agreement",
+      whatKey: "rec.component.agreementWhat",
+      value: typeof components?.agreement === "number" && Number.isFinite(components.agreement)
+        ? components.agreement
+        : undefined,
+    },
+    {
+      key: "rec.component.balance",
+      whatKey: "rec.component.balanceWhat",
+      value: typeof components?.balance === "number" && Number.isFinite(components.balance)
+        ? components.balance
+        : undefined,
+    },
+  ];
+  const hasAnyComponent = rows.some((row) => row.value !== undefined);
 
   const directionLabel = (direction: number | undefined) => {
-    if (direction === undefined) return "—";
+    if (direction === undefined) return t("rec.valueUnknown");
     if (direction > 0) return t("rec.direction.bullish");
     if (direction < 0) return t("rec.direction.bearish");
     return t("rec.direction.neutral");
@@ -250,36 +536,52 @@ function ConfidenceBasis({ basis }: { basis: Basis }) {
         ? "text-rise"
         : "text-fall";
 
-  if (!rows.length && !basis.signals?.length) return null;
+  const sufficiencyLabel = (value: string | undefined) => {
+    if (!value) return t("rec.valueUnknown");
+    const key = `rec.sufficiency.${value.toLowerCase()}` as MessageKey;
+    const translated = t(key);
+    return translated === key ? value : translated;
+  };
 
   return (
-    <Card title={t("rec.components")}>
-      {rows.length > 0 && (
-        <dl className="space-y-3">
+    <div className="mt-4 border-t border-line pt-4">
+      <p className="mb-3 text-xs font-medium text-muted">{t("rec.components")}</p>
+
+      {hasAnyComponent ? (
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {rows.map((row) => (
-            <div key={row.key}>
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-sm text-ink/90">{t(row.key)}</dt>
-                <dd className="font-mono text-sm tnum text-ink">
-                  {n((row.value as number) * 100, 0)}%
+            <div key={row.key} className="min-w-0">
+              <div className="flex items-baseline justify-between gap-2">
+                <dt className="text-xs text-ink">{t(row.key)}</dt>
+                <dd className="font-mono text-xs tnum text-ink">
+                  {row.value !== undefined
+                    ? `${n(row.value * 100, 0)}%`
+                    : t("rec.componentMissing")}
                 </dd>
               </div>
-              <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-surface">
+              {row.value !== undefined && (
                 <div
-                  className="h-full rounded-full bg-muted"
-                  style={{ width: `${Math.max(0, Math.min(1, row.value as number)) * 100}%` }}
-                />
-              </div>
-              <p className="mt-1 text-xs text-faint">{t(row.whatKey)}</p>
+                  aria-hidden="true"
+                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface"
+                >
+                  <div
+                    className="h-full rounded-full bg-muted"
+                    style={{ width: `${Math.max(0, Math.min(1, row.value)) * 100}%` }}
+                  />
+                </div>
+              )}
+              <p className="mt-1 text-xs leading-relaxed text-faint">{t(row.whatKey)}</p>
             </div>
           ))}
         </dl>
+      ) : (
+        <p className="text-xs text-muted">{t("rec.componentsUnavailable")}</p>
       )}
 
-      {basis.signals?.length ? (
-        <div className={rows.length ? "mt-5 border-t border-line pt-4" : ""}>
+      {basis?.signals?.length ? (
+        <div className="mt-4 overflow-x-auto border-t border-line pt-3">
           <p className="mb-2 text-xs text-faint">{t("rec.signals")}</p>
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[20rem] text-sm">
             <thead>
               <tr className="text-left text-xs text-faint">
                 <th className="pb-1.5 pr-4 font-medium">{t("rec.signal.agent")}</th>
@@ -290,13 +592,15 @@ function ConfidenceBasis({ basis }: { basis: Basis }) {
             <tbody className="divide-y divide-line">
               {basis.signals.map((signal, index) => (
                 <tr key={index}>
-                  <td className="py-1.5 pr-4 font-mono text-xs text-ink/90">
-                    {(signal.agent ?? "").replace(/_/g, " ")}
+                  <td className="py-1.5 pr-4 font-mono text-xs text-ink">
+                    {(signal.agent ?? t("rec.valueUnknown")).replace(/_/g, " ")}
                   </td>
                   <td className={`py-1.5 pr-4 text-xs ${directionTone(signal.direction)}`}>
                     {directionLabel(signal.direction)}
                   </td>
-                  <td className="py-1.5 text-xs text-muted">{signal.sufficiency ?? "—"}</td>
+                  <td className="py-1.5 text-xs text-muted">
+                    {sufficiencyLabel(signal.sufficiency)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -304,65 +608,71 @@ function ConfidenceBasis({ basis }: { basis: Basis }) {
         </div>
       ) : null}
 
-      {/* Kept, but folded away: useful when something looks wrong, noise the
-          rest of the time. */}
-      <details className="mt-4 border-t border-line pt-3">
-        <summary className="cursor-pointer text-xs text-faint hover:text-muted">
-          {t("rec.rawBasis")}
-        </summary>
-        <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap wrap-break-word rounded bg-surface p-2.5 font-mono text-xs leading-relaxed text-muted">
-          {JSON.stringify(basis.raw, null, 2)}
-        </pre>
-      </details>
-    </Card>
+      {basis && (
+        <details className="mt-4 border-t border-line pt-3">
+          <summary className="rounded text-xs text-faint hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise">
+            {t("rec.rawBasis")}
+          </summary>
+          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap wrap-break-word rounded bg-surface p-2.5 font-mono text-xs leading-relaxed text-muted">
+            {JSON.stringify(basis.raw, null, 2)}
+          </pre>
+        </details>
+      )}
+    </div>
   );
 }
 
-function ConfidenceBar({ value }: { value: number | null | undefined }) {
-  if (value === null || value === undefined) return null;
+function ConfidenceBar({ value }: { value: number }) {
   const pct = Math.max(0, Math.min(100, value));
   return (
-    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface">
-      {/* One colour, not a gradient. A gradient would imply a red-to-green
-          spectrum of correctness, and confidence measures how much evidence
-          agreed - not how likely the call is to be right. */}
+    <div aria-hidden="true" className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface">
+      {/* Single neutral fill so the bar never reads as a red-to-green probability scale. */}
       <div className="h-full rounded-full bg-muted" style={{ width: `${pct}%` }} />
     </div>
   );
 }
 
-function FactorList({
+function FactorColumn({
   title,
   items,
+  emptyMessage,
+  marker,
   tone,
 }: {
   title: string;
   items: string[] | null | undefined;
+  emptyMessage: string;
+  marker: "+" | "-" | "!";
   tone: "rise" | "fall" | "watch";
 }) {
-  const { t } = useI18n();
-  const markers = {
-    rise: "before:bg-rise/60",
-    fall: "before:bg-fall/60",
-    watch: "before:bg-watch/60",
+  const headingTone = {
+    rise: "text-rise",
+    fall: "text-fall",
+    watch: "text-watch",
+  };
+  const markerTone = {
+    rise: "text-rise",
+    fall: "text-fall",
+    watch: "text-watch",
   };
 
   return (
-    <Card title={title} className="h-full">
+    <div className="min-w-0 rounded-md border border-line bg-surface p-3">
+      <p className={`mb-2 text-xs font-medium ${headingTone[tone]}`}>{title}</p>
       {items?.length ? (
-        <ul className="space-y-2.5">
+        <ul className="space-y-2">
           {items.map((item, index) => (
-            <li
-              key={index}
-              className={`relative pl-4 text-sm leading-relaxed text-ink/85 before:absolute before:left-0 before:top-2 before:size-1.5 before:rounded-full ${markers[tone]}`}
-            >
-              {item}
+            <li key={index} className="flex gap-2 text-sm leading-relaxed text-ink/90">
+              <span aria-hidden="true" className={`shrink-0 font-mono ${markerTone[tone]}`}>
+                {marker}
+              </span>
+              <span className="min-w-0">{item}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-faint">{t("common.none")}</p>
+        <p className="text-sm text-muted">{emptyMessage}</p>
       )}
-    </Card>
+    </div>
   );
 }

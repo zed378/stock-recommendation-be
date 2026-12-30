@@ -45,7 +45,32 @@ vi.mock("@/components/TradingAgentsPanel", () => ({
 }));
 
 vi.mock("@/components/Recommendation", () => ({
-  Recommendation: () => <div data-testid="mock-recommendation" />,
+  Recommendation: ({
+    rec,
+    skipped,
+    failed,
+    invalidation,
+    provenance,
+  }: {
+    rec: { label?: string };
+    skipped?: { agent: string; reason?: string | null }[];
+    failed?: { agent: string; reason?: string | null }[];
+    invalidation?: { status: string; groups?: { label: string; conditions: string[] }[] };
+    provenance?: { timeframe?: string | null; mode?: string | null; analysisResultId?: string | null; asOf?: string | null };
+  }) => (
+    <div data-testid="mock-recommendation">
+      <span data-testid="rec-label">{rec.label}</span>
+      <span data-testid="rec-skipped">{skipped?.map((s) => `${s.agent}:${s.reason ?? ""}`).join(",")}</span>
+      <span data-testid="rec-failed">{failed?.map((f) => `${f.agent}:${f.reason ?? ""}`).join(",")}</span>
+      <span data-testid="rec-invalidation-status">{invalidation?.status ?? "none"}</span>
+      <span data-testid="rec-invalidation-text">
+        {invalidation?.groups?.flatMap((g) => g.conditions).join("|") ?? ""}
+      </span>
+      <span data-testid="rec-provenance">
+        {`${provenance?.timeframe ?? ""}|${provenance?.mode ?? ""}|${provenance?.analysisResultId ?? ""}|${provenance?.asOf ?? ""}`}
+      </span>
+    </div>
+  ),
 }));
 
 function LocationEcho() {
@@ -406,5 +431,147 @@ describe("AssetDetail Decisions tab", () => {
       await screen.findAllByText("BBCA is listed on the exchange but has not been added yet"),
     ).not.toHaveLength(0);
     expect(mockGet).not.toHaveBeenCalledWith("/assets/{ticker}/decisions", expect.anything());
+  });
+});
+
+describe("AssetDetail AI analysis recommendation composition", () => {
+  it("passes skipped, failed, matching strategy invalidation, and provenance into Recommendation ahead of agent reports", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/analysis") {
+        return {
+          data: {
+            ticker: "BBCA",
+            timeframe: "1d",
+            analysis_result_id: "res-42",
+            agents: { technical: { language: "en", summary: "Price above average." } },
+            skipped: [{ agent: "news_analyzer", reason: "No articles" }],
+            failed: [{ agent: "macro_analyzer", reason: "Timeout" }],
+            usage: { total_tokens: 100, estimated_cost: "0.01" },
+            disclaimer: "Info only.",
+            mode: "standard",
+            recommendation: {
+              label: "buy",
+              confidence: 65,
+              reasoning: "Constructive structure.",
+            },
+          },
+          response: { status: 200 },
+        };
+      }
+      if (path === "/assets/{ticker}/strategy") {
+        return {
+          data: {
+            ticker: "BBCA",
+            label: "buy",
+            confidence: 65,
+            as_of: "2026-12-30T10:00:00Z",
+            not_holding: {
+              position: "not_holding",
+              stance: "entry_candidate",
+              rationale: "Buy stance.",
+              conditions: [],
+              invalidated_if: ["price closes below support at 9,000.00"],
+              reference_levels: {},
+            },
+            holding: {
+              position: "holding",
+              stance: "maintain",
+              rationale: "Maintain.",
+              conditions: [],
+              invalidated_if: ["price reaches stop at 8,700.00"],
+              reference_levels: {},
+            },
+            disclaimer: "Info only.",
+            translations: {},
+          },
+          response: { status: 200 },
+        };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=analysis");
+
+    const recNode = await screen.findByTestId("mock-recommendation");
+    const agentReportText = await screen.findByText("Price above average.");
+    expect(recNode.compareDocumentPosition(agentReportText) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    expect(screen.getByTestId("rec-skipped")).toHaveTextContent("news_analyzer:No articles");
+    expect(screen.getByTestId("rec-failed")).toHaveTextContent("macro_analyzer:Timeout");
+    await waitFor(() => {
+      expect(screen.getByTestId("rec-invalidation-status")).toHaveTextContent("ready");
+    });
+    expect(screen.getByTestId("rec-invalidation-text")).toHaveTextContent(
+      "price closes below support at 9,000.00|price reaches stop at 8,700.00",
+    );
+    expect(screen.getByTestId("rec-provenance")).toHaveTextContent(
+      "1d|standard|res-42|2026-12-30T10:00:00Z",
+    );
+  });
+
+  it("reports mismatch and omits strategy as_of when stored strategy does not match the displayed recommendation", async () => {
+    mockGet.mockImplementation(async (path: string) => {
+      if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
+      if (path === "/assets/{ticker}/analysis") {
+        return {
+          data: {
+            ticker: "BBCA",
+            timeframe: "1d",
+            analysis_result_id: "res-99",
+            agents: { technical: { language: "en", summary: "Fresh analysis." } },
+            skipped: [],
+            failed: [],
+            usage: { total_tokens: 100, estimated_cost: "0.01" },
+            disclaimer: "Info only.",
+            mode: "standard",
+            recommendation: {
+              label: "sell",
+              confidence: 71,
+              reasoning: "Downtrend confirmed.",
+            },
+          },
+          response: { status: 200 },
+        };
+      }
+      if (path === "/assets/{ticker}/strategy") {
+        return {
+          data: {
+            ticker: "BBCA",
+            label: "buy",
+            confidence: 65,
+            as_of: "2026-12-20T10:00:00Z",
+            not_holding: {
+              position: "not_holding",
+              stance: "entry_candidate",
+              rationale: "Old stance.",
+              conditions: [],
+              invalidated_if: ["stale rule"],
+              reference_levels: {},
+            },
+            holding: {
+              position: "holding",
+              stance: "maintain",
+              rationale: "Old stance.",
+              conditions: [],
+              invalidated_if: ["stale rule 2"],
+              reference_levels: {},
+            },
+            disclaimer: "Info only.",
+            translations: {},
+          },
+          response: { status: 200 },
+        };
+      }
+      return { data: null, response: { status: 200 } };
+    });
+
+    renderAsset("/assets/BBCA?tab=analysis");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("rec-invalidation-status")).toHaveTextContent("mismatch");
+    });
+    expect(screen.getByTestId("rec-invalidation-text")).toHaveTextContent("");
+    expect(screen.getByTestId("rec-provenance")).toHaveTextContent("1d|standard|res-99|");
   });
 });
