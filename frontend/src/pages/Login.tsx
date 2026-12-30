@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { useAuth } from "@/auth/context";
@@ -11,6 +11,8 @@ import { Backdrop } from "@/components/Backdrop";
 export function Login() {
   const { t } = useI18n();
   const { signIn, signUp, expiredNotice, dismissExpiredNotice } = useAuth();
+  const [searchParams] = useSearchParams();
+  const wantsSignUp = searchParams.get("mode") === "signup";
 
   const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
   const [email, setEmail] = useState("");
@@ -27,13 +29,21 @@ export function Login() {
     },
   });
 
-  const registrationOpen = registrationStatus.data?.registration_open ?? true;
+  // Fail closed while loading or when the request fails so "Sign up" never flashes.
+  const registrationOpen = registrationStatus.data?.registration_open === true;
+  const statusSettled = registrationStatus.isSuccess || registrationStatus.isError;
 
   useEffect(() => {
     if (!registrationOpen && mode === "signUp") {
       setMode("signIn");
     }
   }, [registrationOpen, mode]);
+
+  useEffect(() => {
+    if (registrationOpen && wantsSignUp) {
+      setMode("signUp");
+    }
+  }, [registrationOpen, wantsSignUp]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -132,6 +142,12 @@ export function Login() {
           {expiredNotice && (
             <p className="mb-4 rounded-md border border-watch/30 bg-watch/5 px-3 py-2 text-xs text-watch">
               {t("auth.sessionExpired")}
+            </p>
+          )}
+
+          {wantsSignUp && statusSettled && !registrationOpen && (
+            <p className="mb-4 rounded-md border border-line bg-raised px-3 py-2 text-xs text-muted">
+              {t("auth.registrationClosed")}
             </p>
           )}
 
