@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import httpx
@@ -84,7 +84,8 @@ def test_metrics_are_stamped_as_trailing_twelve_months() -> None:
     )
     point = adapter.get_fundamentals("BBCA")[0]
     assert point.period_type == "ttm"
-    assert point.period == date.today()
+    # The adapter stamps the UTC day, which differs from the local one for part of each day.
+    assert point.period == datetime.now(UTC).date()
 
 
 def test_a_metric_in_two_modules_is_stored_once() -> None:

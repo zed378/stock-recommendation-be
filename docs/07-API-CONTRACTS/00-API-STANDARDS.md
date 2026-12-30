@@ -7,7 +7,9 @@
 | **Decided by** | ADR-001, ADR-013, ADR-015 |
 | **Open items** | OQ-14 (resolved, ADR-028) |
 
-Standards for the **Trader's own operator API**. The analysis platform's API is unchanged.
+Standards for the **Trader's own operator API**. Analysis-platform API additions from the revamp
+(`GET /market-overview`, `GET /assets/search`, and additive price provenance fields) are documented in
+`03-ANALYSIS-PLATFORM-API.md`.
 
 ## Basics
 

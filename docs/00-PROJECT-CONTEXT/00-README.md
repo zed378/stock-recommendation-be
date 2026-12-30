@@ -15,10 +15,11 @@ service for IDR pairs on Indodax, designed to sit beside the existing AIDSS anal
 exists. These documents are the specification the build will follow. `../TASKS/PROGRESS.md` is the only
 authority on what exists.
 
-**The analysis platform is built and is not changing.** It is a decision-support system with no order or
-broker path, and that guarantee is kept (ADR-001). Its specification is archived at
-`archive/Dokumen_Perencanaan_AI_Investment_Decision_Support.md`; code comments that cite "Section N" refer to
-that file.
+**The analysis platform is built and keeps its ADR-001 guarantee** (no order, broker, or execution path).
+Its revamp additions (read-only market overview, ticker search, provenance fields, and frontend UX) are
+documented in `../07-API-CONTRACTS/03-ANALYSIS-PLATFORM-API.md` and `../04-UX-UI/04-ANALYSIS-PLATFORM-REVAMP.md`.
+Its original specification is archived at `archive/Dokumen_Perencanaan_AI_Investment_Decision_Support.md`;
+code comments that cite "Section N" refer to that file.
 
 ## What the Trader Is, in Five Lines
 
