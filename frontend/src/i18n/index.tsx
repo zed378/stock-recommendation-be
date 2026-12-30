@@ -17,6 +17,7 @@ import { I18nContext, type I18n } from "./context";
 const STORAGE_KEY = "aidss.locale";
 
 function initialLocale(): Locale {
+  if (typeof window === "undefined") return "id";
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved === "id" || saved === "en") return saved;
   // Indonesian unless the browser clearly says otherwise: this is an IDX

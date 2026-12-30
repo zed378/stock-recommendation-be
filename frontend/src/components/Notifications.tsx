@@ -24,16 +24,6 @@ import { isMuted, playChime, setMuted, unlockAudio } from "@/audio/chime";
 
 const POLL_INTERVAL = 45_000;
 
-/**
- * The tab title without any count on it.
- *
- * Captured once at module load rather than read inside the effect. Reading it
- * there would eventually read a title this code had already prefixed, and the
- * next update would produce "(3) (2) AIDSS" - each render stacking another
- * count onto the last one.
- */
-const BASE_TITLE = document.title;
-
 type Notification = {
   id: string;
   subject: string | null;
@@ -96,12 +86,14 @@ export function NotificationBell() {
   // still claiming three unread after somebody signed out is stale in a way
   // nobody would think to question.
   useEffect(() => {
+    // The module can load while the localized public title is still in the tab.
+    const base = t("app.shortName");
     const count = unread.data ?? 0;
-    document.title = count > 0 ? `(${count > 99 ? "99+" : count}) ${BASE_TITLE}` : BASE_TITLE;
+    document.title = count > 0 ? `(${count > 99 ? "99+" : count}) ${base}` : base;
     return () => {
-      document.title = BASE_TITLE;
+      document.title = base;
     };
-  }, [unread.data]);
+  }, [t, unread.data]);
 
   // The autoplay policy keeps audio suspended until the page has been
   // interacted with, and a reload resets that. Any click anywhere is a

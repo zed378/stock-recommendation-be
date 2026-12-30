@@ -5,7 +5,6 @@ import { AuthProvider } from "@/auth/AuthContext";
 import { useAuth } from "@/auth/context";
 import { useI18n } from "@/i18n/context";
 import { I18nProvider } from "@/i18n";
-import { Layout } from "@/components/Layout";
 import { Loading } from "@/components/primitives";
 import { ToastProvider } from "@/components/Toasts";
 import { Landing } from "@/pages/Landing";
@@ -26,6 +25,7 @@ import {
   Monitoring,
 } from "@/lazyPages";
 
+const Layout = lazy(() => import("@/components/Layout").then((m) => ({ default: m.Layout })));
 const Trader = lazy(() => import("@/pages/Trader").then((m) => ({ default: m.Trader })));
 const TraderApprovals = lazy(() => import("@/pages/TraderApprovals").then((m) => ({ default: m.TraderApprovals })));
 const TraderStrategies = lazy(() => import("@/pages/TraderStrategies").then((m) => ({ default: m.TraderStrategies })));
@@ -78,15 +78,17 @@ class ChunkErrorBoundary extends Component<ChunkBoundaryProps, ChunkBoundaryStat
 export function LazyRoute({
   children,
   onReload,
+  persistent = false,
 }: {
   children: ReactNode;
   onReload?: () => void;
+  persistent?: boolean;
 }) {
   const { pathname } = useLocation();
   const { t } = useI18n();
   return (
     <ChunkErrorBoundary
-      key={pathname}
+      key={persistent ? undefined : pathname}
       title={t("trader.routeError.title")}
       body={t("trader.routeError.body")}
       reloadLabel={t("trader.routeError.reload")}
@@ -117,7 +119,13 @@ const queryClient = new QueryClient({
 function Protected() {
   const { user, loading } = useAuth();
   if (loading) return <Loading />;
-  return user ? <Layout /> : <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" replace />;
+  // The toast portal belongs to the workspace. Portals have no matching HTML during hydration.
+  return (
+    <ToastProvider>
+      <LazyRoute persistent><Layout /></LazyRoute>
+    </ToastProvider>
+  );
 }
 
 function Public() {
@@ -131,7 +139,6 @@ export default function App() {
     <I18nProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <ToastProvider>
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Landing />} />
@@ -171,7 +178,6 @@ export default function App() {
               <Route path="*" element={<Navigate to="/watchlist" replace />} />
             </Routes>
           </BrowserRouter>
-          </ToastProvider>
         </AuthProvider>
       </QueryClientProvider>
     </I18nProvider>

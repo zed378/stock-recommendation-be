@@ -1,21 +1,3 @@
-/*
- * The landing page's own styles.
- *
- * Everything is scoped under `.lp`, so the application's tokens, fonts and base styles are untouched.
- *
- * Direction (written down, per the design rules):
- *  - Surfaces: the application's own ink (#0b0f14) for the first and the working sections, a warm paper
- *    (#eee9df) for the two sections that are read rather than looked at. The contrast between them is the
- *    page's rhythm; each section also has its own composition, so it is not a background flip.
- *  - Accent: one teal, the application's rise colour. It marks the active layer and the primary action.
- *  - Type: Newsreader (display cut) for headings, because the product's output is a research note and a serif
- *    reads as one; Inter for everything that is interface. Both are self-hosted (see public/fonts/README.md).
- *  - Motion: scroll-linked and pointer-linked only, never a loop. Under prefers-reduced-motion nothing moves.
- *
- * Contrast, computed with the project's checker: text on ink 7.86:1 (muted) and 8.88:1 (accent); ink on the
- * accent fill 6.41:1; text on paper 14.44:1, muted 6.14:1, accent 5.11:1.
- */
-
 @font-face {
   font-family: "AIDSS Display";
   src: url("/fonts/newsreader-display.woff2") format("woff2");
@@ -40,6 +22,15 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "AIDSS Serif Fallback";
+  src: local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 105%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
 .lp {
   --lp-ink: #0b0f14;
   --lp-ink-raised: #121821;
@@ -62,10 +53,12 @@
   color: var(--lp-text);
   font-family: "AIDSS Sans", var(--font-sans);
   line-height: 1.55;
+  overflow-wrap: anywhere;
+  container: landing / inline-size;
 }
 
 .lp-display {
-  font-family: "AIDSS Display", ui-serif, Georgia, "Times New Roman", serif;
+  font-family: "AIDSS Display", "AIDSS Serif Fallback", ui-serif, Georgia, serif;
   font-optical-sizing: auto;
   font-weight: 400;
   letter-spacing: -0.015em;
@@ -76,12 +69,40 @@
   font-weight: 400;
 }
 
-/* ---------------------------------------------------------------- focus */
+.lp :is(h1, h2) {
+  font-size: clamp(2rem, 4.2cqw, 3.5rem);
+  line-height: 1.08;
+  text-wrap: balance;
+  hyphens: auto;
+}
+
+.lp h1,
+.lp .lp-major {
+  font-size: clamp(2rem, 10cqw, 2.75rem);
+}
+
+@container landing (width >= 46rem) {
+  .lp h1,
+  .lp .lp-major {
+    font-size: clamp(2.75rem, 5cqw, 4.25rem);
+  }
+}
+
+.lp-step .lp-display,
+.lp-index-name {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.lp :is(p, dd) {
+  text-wrap: pretty;
+}
+
 .lp a:focus-visible,
 .lp button:focus-visible {
   outline: 2px solid var(--lp-accent);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .lp-paper a:focus-visible,
@@ -89,7 +110,211 @@
   outline-color: var(--lp-paper-accent);
 }
 
-/* ---------------------------------------------------------------- surfaces */
+.lp :is(a, button):active {
+  box-shadow: inset 0 -2px currentColor;
+}
+
+.lp-paper a:hover,
+.lp footer a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.lp :is(main, section, a, button) {
+  scroll-margin-top: 5rem;
+}
+
+.lp-wrap {
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 5cqw, 2rem);
+}
+
+.lp-nav-link,
+.lp-bar :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  text-underline-offset: 0.3em;
+}
+
+.lp-nav-link,
+.lp-switch button {
+  color: var(--lp-muted);
+}
+
+.lp-bar :is(button, .lp-brand) {
+  justify-content: center;
+}
+
+.lp-bar [data-access],
+.lp-nav-link:is(:hover, [aria-current]),
+.lp-bar button:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--lp-text);
+  text-decoration-line: underline;
+}
+
+.lp-nav-link[aria-current],
+.lp-bar :is([aria-pressed="true"], [aria-expanded="true"]) {
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--lp-accent);
+}
+
+.lp-brand:hover,
+.lp-bar [data-access]:hover,
+.lp-actions a + a:hover {
+  color: var(--lp-accent);
+  background: var(--lp-ink-raised);
+}
+
+.lp-header {
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+
+.lp-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding-block: 6px;
+}
+
+.lp-switch {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.lp-bar nav {
+  display: none;
+  gap: 1.5rem;
+}
+
+@container landing (width >= 63rem) {
+  .lp-bar nav {
+    display: flex;
+  }
+  .lp-bar button[aria-expanded],
+  #lp-menu {
+    display: none;
+  }
+}
+
+/* Media queries use the browser's initial font size. Container queries also respond to enlarged text. */
+@container landing (width < 60rem) {
+  .lp-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp-columns > * {
+    grid-column: 1 / -1;
+  }
+  .lp-columns > .lp-intro {
+    padding-right: 0;
+  }
+  #lapisan .lp-figure {
+    position: static;
+  }
+}
+
+@container landing (width >= 32rem) {
+  .lp-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lp-definition {
+    grid-template-columns: 1fr 2fr;
+  }
+  .lp-index-link {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+
+.lp-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 13.5rem) max-content;
+  gap: 0.25rem 1.5rem;
+}
+
+.lp-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(44px, 2.75rem);
+  min-width: 44px;
+  text-align: center;
+}
+
+.lp-actions a:first-child {
+  background: var(--lp-accent-fill);
+  color: var(--lp-ink);
+  border-radius: 3px;
+  font-weight: 600;
+  padding: 0.5rem;
+}
+
+.lp-actions a:first-child:hover {
+  background: var(--lp-accent);
+}
+
+.lp-actions a + a {
+  justify-self: start;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+@container landing (width < 28rem) {
+  .lp-bar {
+    column-gap: 12px;
+  }
+  .lp-actions {
+    column-gap: 1rem;
+  }
+  .lp-actions a + a {
+    font-size: 0.875rem;
+  }
+}
+
+@container landing (width < 22rem) {
+  .lp-bar {
+    padding-inline: 12px;
+  }
+  .lp-brand span {
+    display: none;
+  }
+  .lp-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (height < 30rem) {
+  .lp-header {
+    position: relative;
+  }
+}
+
+@container landing (width < 18rem) {
+  .lp-header {
+    position: relative;
+  }
+  .lp-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+  }
+  .lp-bar button[aria-expanded] {
+    justify-self: end;
+  }
+}
+
+@container landing (width < 14rem) {
+  .lp-wrap {
+    padding-inline: 12px;
+  }
+  .lp :is(h1, h2) {
+    font-size: clamp(1.5rem, 15cqw, 2rem);
+  }
+}
+
 .lp-paper {
   background: var(--lp-paper);
   color: var(--lp-paper-text);
@@ -103,29 +328,34 @@
   color: var(--lp-muted);
 }
 
-/* ---------------------------------------------------------------- the decision stack */
-/*
- * Five planes, one per layer of an analysis, in CSS 3D. No WebGL and no library: the planes are flat drawings,
- * so a 3D engine would only add weight. `--p` (0 to 1) is how far apart they are; the page writes it from the
- * scroll position. `--rx` and `--ry` tilt the whole scene toward the pointer.
- */
 .lp-stack {
-  --p: 0.6;
+  --p: 0.62;
   --rx: 0;
   --ry: 0;
-  --gap: calc(10px + var(--p) * 62px);
-  perspective: 1600px;
-  perspective-origin: 50% 40%;
+  display: grid;
+  align-items: center;
+  aspect-ratio: 1.04;
+  perspective: 100rem;
+  /* Keep scrolling and focus changes outside the drawing from repainting the five planes. */
+  contain: layout paint;
   container-type: inline-size;
 }
 
+.lp-stack[data-placement="below-heading"] {
+  --p: 0.85;
+  max-width: 27rem;
+  margin: 2rem auto 0;
+}
+
 .lp-stack-scene {
+  /* Center the middle plane. Even fully extended, the stack fits inside the reserved square. */
+  --gap: calc((2 + var(--p) * 7) * 1cqw);
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 2;
   transform-style: preserve-3d;
   transform: rotateX(calc(56deg + var(--rx) * 1deg)) rotateZ(calc(-34deg + var(--ry) * 1deg))
-    scale(0.8);
+    scale(0.74);
 }
 
 .lp-plane {
@@ -134,12 +364,9 @@
   transform: translateZ(calc(var(--i) * var(--gap)));
   border: 1px solid var(--lp-line);
   border-radius: 6px;
-  /* Translucent on purpose: the drawings on the planes below show through the ones above, which is what makes
-     them read as layers of one thing. No blur behind them, so this is not glassmorphism. */
+  /* The drawings on lower planes must remain visible through the stack. */
   background: linear-gradient(165deg, rgb(26 36 52 / 0.55) 0%, rgb(15 22 32 / 0.45) 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
   color: var(--lp-muted);
-  will-change: transform;
 }
 
 .lp-plane svg {
@@ -148,24 +375,42 @@
   height: 100%;
 }
 
-/* The ground: one soft shadow under the lowest plane, the only elevation cue on the page. */
-.lp-stack-ground {
-  position: absolute;
-  inset: 0;
-  transform: translateZ(-26px);
-  border-radius: 6px;
-  background: rgb(0 0 0 / 0.55);
-  filter: blur(22px);
-}
-
 .lp-stack[data-active] .lp-plane {
   opacity: 0.38;
 }
 
-/* Beside the five steps the stack sits under a heading: the rotated scene reaches above its own box, so
-   it is lowered to keep the planes off the text. */
-.lp-stack[data-active] .lp-stack-scene {
-  margin-top: 16%;
+.lp-step {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  padding-block: 1.5rem;
+}
+
+.lp-step > span {
+  color: var(--lp-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-step[aria-current] > span {
+  color: var(--lp-accent);
+  font-weight: 600;
+}
+
+.lp-step > p {
+  grid-column: 2;
+}
+
+.lp-optional {
+  margin-left: 3rem;
+}
+
+@container landing (width < 22rem) {
+  .lp-step > p {
+    grid-column: 1 / -1;
+  }
+  .lp-optional {
+    margin-left: 0;
+  }
 }
 
 .lp-stack[data-active="0"] .lp-plane[data-i="0"],
@@ -174,74 +419,133 @@
 .lp-stack[data-active="3"] .lp-plane[data-i="3"],
 .lp-stack[data-active="4"] .lp-plane[data-i="4"] {
   opacity: 1;
+  border-width: 2px;
   border-color: var(--lp-accent);
   color: var(--lp-text);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .lp-plane {
-    transition:
-      opacity 0.35s ease,
-      border-color 0.35s ease;
-  }
-  .lp-stack-scene {
-    transition: transform 0.25s ease-out;
-  }
+.lp-sample ol {
+  counter-reset: annotation;
 }
 
-/* ---------------------------------------------------------------- the anatomy card */
+.lp-sample li {
+  display: grid;
+  counter-increment: annotation;
+  gap: 0.25rem;
+}
+
+.lp-sample :where(li + li) {
+  margin-top: 1rem;
+}
+
+.lp-masthead,
+.lp-field {
+  padding: min(1.25rem, 5cqw);
+  background: var(--lp-paper-raised);
+}
+
+.lp-masthead {
+  border-top: 3px solid var(--lp-paper-accent);
+}
+
+.lp-guide {
+  align-self: end;
+  max-width: 24rem;
+  padding-block: 1rem;
+}
+
 .lp-field {
   border: 1px solid var(--lp-paper-line);
-  background: var(--lp-paper-raised);
   border-radius: 3px;
-  position: relative;
+  align-content: center;
+}
+
+.lp-annotation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  text-align: left;
+  padding-block: 0.75rem;
+}
+
+.lp-note-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lp-annotation:is(:hover, [aria-pressed="true"]) .lp-note-name {
+  text-decoration-thickness: 2px;
+  color: var(--lp-paper-accent);
+}
+
+.lp-annotation[aria-pressed="true"] .lp-index {
+  color: var(--lp-paper-raised);
+  background: var(--lp-paper-accent);
+  border-color: var(--lp-paper-accent);
+}
+
+@container landing (width >= 63rem) {
+  .lp-sample {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+  .lp-masthead {
+    grid-column: 6 / -1;
+    grid-row: 1;
+  }
+  .lp-guide {
+    grid-column: 1 / 6;
+    grid-row: 1;
+  }
+  .lp-sample ol,
+  .lp-sample li {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    gap: inherit;
+    margin: 0;
+  }
+  .lp-field {
+    grid-column: 6 / -1;
+    grid-row: 1;
+    border: 0;
+    border-top: 1px solid var(--lp-paper-line);
+    border-radius: 0;
+  }
+  .lp-annotation {
+    grid-column: 1 / 6;
+    grid-row: 1;
+    border-top: 1px solid var(--lp-paper-line);
+    padding-block: 1.25rem;
+  }
 }
 
 .lp-field[data-active="true"] {
-  border-color: var(--lp-paper-accent);
-  box-shadow: 0 0 0 1px var(--lp-paper-accent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .lp-field {
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
+  outline: 2px solid var(--lp-paper-accent);
+  outline-offset: -2px;
 }
 
 .lp-index {
   display: inline-grid;
   place-items: center;
-  min-width: 1.5rem;
+  width: 1.5rem;
   height: 1.5rem;
-  border-radius: 999px;
+  color: var(--lp-paper-accent);
+  border-radius: 50%;
   border: 1px solid currentColor;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
 }
 
-/* ---------------------------------------------------------------- reveal */
-.lp-reveal {
-  opacity: 1;
+.lp-index::before {
+  content: counter(annotation, lower-roman);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .lp-js .lp-reveal {
-    opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity 0.6s ease,
-      transform 0.6s ease;
-  }
-  .lp-js .lp-reveal[data-in="true"] {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ---------------------------------------------------------------- rows */
 .lp-row {
   border-top: 1px solid var(--lp-line);
 }
@@ -263,16 +567,53 @@
   color: inherit;
 }
 
-.lp-index-link:hover .lp-index-name {
+.lp a.lp-index-link .lp-index-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a.lp-index-link:hover .lp-index-name {
   color: var(--lp-accent);
 }
 
-.lp-index-name {
-  transition: color 0.2s ease;
+@media screen and (prefers-reduced-motion: no-preference) {
+  .lp :is(.lp-brand, .lp-bar [data-access], .lp-actions a, .lp-index-name) {
+    transition: color 140ms ease-out, background-color 140ms ease-out;
+  }
+  .lp-plane {
+    transition: opacity 200ms ease-out, border-color 200ms ease-out;
+  }
+  .lp-stack-scene {
+    transition: transform 200ms ease-out;
+  }
+  .lp-reveal[data-in="true"] {
+    animation: lp-arrive 200ms ease-out;
+  }
+  @keyframes lp-arrive {
+    from { opacity: 0.9; }
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lp-index-name {
-    transition: none;
+@media print {
+  .lp .lp-header,
+  .lp #lapisan .lp-figure {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .lp,
+  .lp .lp-paper,
+  .lp .lp-paper .lp-muted,
+  .lp :is(h1, h2, h3, p, a, button, span, em, figcaption, dd, dt) {
+    color: var(--lp-paper-text);
+    background: transparent;
+  }
+  .lp-sample li, .lp-row, .lp-stack, .lp h2 {
+    break-inside: avoid;
+  }
+  .lp-stack {
+    max-width: 16rem;
+    margin-inline: auto;
   }
 }

@@ -1,17 +1,8 @@
 import type { Ref } from "react";
 
-/**
- * The page's one 3D object: the five layers of an AIDSS analysis, stacked into a decision card.
- *
- * It stands for how the product is built (market data, indicators, a forecast, a debate between agents, a
- * calibrated stance), not for any market. So every drawing is schematic: no axis, no scale, no number, no
- * ticker. A chart with figures on a financial product's front door gets read as data, and there is no
- * data here.
- */
-
 type Walk = { o: number; h: number; l: number; c: number };
 
-// A fixed pseudo-random walk, so the drawing is the same on every render and every machine.
+// Keep the drawing identical across prerender and hydration. Omit scales and tickers to avoid implying real prices.
 function walk(count: number, seed: number): Walk[] {
   let state = seed;
   const next = () => {
@@ -90,53 +81,28 @@ function IndicatorPlane() {
   );
 }
 
-function ForecastPlane() {
-  const history = SERIES.slice(0, 15).map((k) => k.c);
-  const y = scale(history, 60, 130);
-  const step = 150 / (history.length - 1);
-  const px = (i: number) => 16 + i * step;
-  const pts = history.map((v, i) => `${px(i)},${y(v)}`).join(" ");
-  const lastX = px(history.length - 1);
-  const lastY = y(history[history.length - 1]);
+function AnalysisPlane() {
   return (
-    <svg viewBox="0 0 300 200" fill="none" aria-hidden="true">
-      <polyline points={pts} stroke="currentColor" strokeWidth="1.4" />
-      <line x1={lastX} x2={lastX} y1="22" y2="182" stroke="currentColor" opacity="0.3" strokeDasharray="2 3" />
-      <polygon
-        points={`${lastX},${lastY} 284,${lastY - 62} 284,${lastY + 44}`}
-        fill="var(--lp-accent)"
-        opacity="0.16"
-      />
-      <polyline
-        points={`${lastX},${lastY} 284,${lastY - 9}`}
-        stroke="var(--lp-accent)"
-        strokeWidth="1.6"
-        strokeDasharray="5 3"
-      />
-      <circle cx={lastX} cy={lastY} r="3" fill="var(--lp-accent)" />
+    <svg viewBox="0 0 300 200" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      {[20, 118, 216].map(x => <rect key={x} x={x} y="28" width="64" height="74" rx="3" />)}
+      <path stroke="var(--lp-accent)" d="M28 84 42 61 56 70 76 42 M127 45h46 M225 45h46" />
+      <path d="M127 59h46m-46 14h46m-46 14h46 M141 54v38 M159 54v38" />
+      <path d="M225 56h21v20h-21z M252 57h19m-19 9h19m-19 9h19m-46 11h46" />
+      <path d="M52 102v32h196v-32 M150 102v54" strokeDasharray="4 3" />
+      <circle cx="150" cy="164" r="8" stroke="var(--lp-accent)" />
     </svg>
   );
 }
 
-function DebatePlane() {
+function CounterEvidencePlane() {
   return (
-    <svg viewBox="0 0 300 200" fill="none" aria-hidden="true">
-      <g stroke="currentColor" strokeWidth="1" opacity="0.55">
-        <line x1="150" y1="44" x2="72" y2="108" />
-        <line x1="150" y1="44" x2="228" y2="108" />
-        <line x1="72" y1="108" x2="72" y2="108" />
-        <line x1="72" y1="108" x2="104" y2="168" />
-        <line x1="228" y1="108" x2="196" y2="168" />
-        <line x1="150" y1="44" x2="150" y2="168" strokeDasharray="2 3" />
-        <line x1="104" y1="168" x2="196" y2="168" />
-        <line x1="72" y1="108" x2="228" y2="108" strokeDasharray="2 3" />
-      </g>
-      <rect x="138" y="32" width="24" height="24" stroke="var(--lp-accent)" strokeWidth="1.6" />
-      <circle cx="72" cy="108" r="14" stroke="var(--lp-accent)" strokeWidth="1.6" />
-      <circle cx="228" cy="108" r="14" stroke="var(--lp-down)" strokeWidth="1.6" />
-      <circle cx="104" cy="168" r="8" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="150" cy="168" r="8" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="196" cy="168" r="8" stroke="currentColor" strokeWidth="1.2" />
+    <svg viewBox="0 0 300 200" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <path d="M28 32h103v94H28z M169 32h103v94H169z M79 126v33h48 M221 126v33h-48" />
+      <path d="M39 55h14m-7-7v14 M39 81h14m-7-7v14 M39 107h14m-7-7v14" stroke="var(--lp-accent)" />
+      <path d="M180 55h14 M180 81h14 M180 107h14" stroke="var(--lp-down)" />
+      {[55, 81, 107].map(y => <path key={y} d={`M62 ${y}h56 M203 ${y}h56`} />)}
+      <circle cx="150" cy="159" r="19" />
+      <path d="m141 159 6 6 12-14" stroke="var(--lp-accent)" strokeWidth="2.5" />
     </svg>
   );
 }
@@ -169,22 +135,22 @@ function StancePlane() {
   );
 }
 
-const PLANES = [DataPlane, IndicatorPlane, ForecastPlane, DebatePlane, StancePlane] as const;
+const PLANES = [DataPlane, IndicatorPlane, AnalysisPlane, CounterEvidencePlane, StancePlane] as const;
 
 export function DecisionStack({
   active,
+  placement,
   ref,
 }: {
-  /** Index (0 to 4) of the layer to bring forward and highlight; omit to show the stack at rest. */
   active?: number;
+  placement: "hero" | "below-heading";
   ref?: Ref<HTMLDivElement>;
 }) {
   return (
-    <div ref={ref} className="lp-stack" data-active={active} aria-hidden="true">
+    <div ref={ref} className="lp-stack" data-placement={placement} data-active={active} aria-hidden="true">
       <div className="lp-stack-scene">
-        <div className="lp-stack-ground" />
         {PLANES.map((Plane, i) => (
-          <div key={i} className="lp-plane" data-i={i} style={{ "--i": i } as React.CSSProperties}>
+          <div key={i} className="lp-plane" data-i={i} style={{ "--i": i - 2 } as React.CSSProperties}>
             <Plane />
           </div>
         ))}
