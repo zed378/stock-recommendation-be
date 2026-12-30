@@ -1,17 +1,14 @@
 import type { Ref } from "react";
 
 /**
- * The page's one 3D object: the five layers of an AIDSS analysis, stacked into a decision card.
+ * The page's five-layer illustration: data, measurement, analysis, counter-evidence check, and calibration.
  *
- * It stands for how the product is built (market data, indicators, a forecast, a debate between agents, a
- * calibrated stance), not for any market. So every drawing is schematic: no axis, no scale, no number, no
- * ticker. A chart with figures on a financial product's front door gets read as data, and there is no
- * data here.
+ * Every drawing is schematic with no axis, scale, number, or ticker, so nothing can be misread as market data.
  */
 
 type Walk = { o: number; h: number; l: number; c: number };
 
-// A fixed pseudo-random walk, so the drawing is the same on every render and every machine.
+// A fixed pseudo-random walk so the drawing is identical on every render and machine.
 function walk(count: number, seed: number): Walk[] {
   let state = seed;
   const next = () => {
@@ -59,7 +56,7 @@ function DataPlane() {
   );
 }
 
-function IndicatorPlane() {
+function MeasurementPlane() {
   const closes = SERIES.map((k) => k.c);
   const y = scale(closes, 26, 128);
   const step = 272 / (closes.length - 1);
@@ -90,53 +87,62 @@ function IndicatorPlane() {
   );
 }
 
-function ForecastPlane() {
-  const history = SERIES.slice(0, 15).map((k) => k.c);
-  const y = scale(history, 60, 130);
-  const step = 150 / (history.length - 1);
-  const px = (i: number) => 16 + i * step;
-  const pts = history.map((v, i) => `${px(i)},${y(v)}`).join(" ");
-  const lastX = px(history.length - 1);
-  const lastY = y(history[history.length - 1]);
+// Three analyzer lanes (technical, fundamental, news) converging into one synthesis block.
+function AnalysisPlane() {
   return (
     <svg viewBox="0 0 300 200" fill="none" aria-hidden="true">
-      <polyline points={pts} stroke="currentColor" strokeWidth="1.4" />
-      <line x1={lastX} x2={lastX} y1="22" y2="182" stroke="currentColor" opacity="0.3" strokeDasharray="2 3" />
-      <polygon
-        points={`${lastX},${lastY} 284,${lastY - 62} 284,${lastY + 44}`}
-        fill="var(--lp-accent)"
-        opacity="0.16"
-      />
-      <polyline
-        points={`${lastX},${lastY} 284,${lastY - 9}`}
-        stroke="var(--lp-accent)"
-        strokeWidth="1.6"
-        strokeDasharray="5 3"
-      />
-      <circle cx={lastX} cy={lastY} r="3" fill="var(--lp-accent)" />
+      <g stroke="currentColor" strokeWidth="1.2" opacity="0.55">
+        <path d="M168 48 H206 V100 H226" />
+        <path d="M168 100 H226" />
+        <path d="M168 152 H206 V100 H226" />
+      </g>
+
+      <rect x="22" y="28" width="146" height="40" rx="2" stroke="var(--lp-accent)" strokeWidth="1.4" />
+      <polyline points="38,56 58,48 76,54 96,39 116,44 136,36 152,40" stroke="var(--lp-accent)" strokeWidth="1.4" />
+
+      <rect x="22" y="80" width="146" height="40" rx="2" stroke="currentColor" strokeWidth="1.3" opacity="0.85" />
+      <rect x="40" y="96" width="18" height="16" fill="currentColor" opacity="0.5" />
+      <rect x="68" y="88" width="18" height="24" fill="currentColor" opacity="0.65" />
+      <rect x="96" y="92" width="18" height="20" fill="currentColor" opacity="0.5" />
+      <rect x="124" y="85" width="18" height="27" fill="currentColor" opacity="0.7" />
+
+      <rect x="22" y="132" width="146" height="40" rx="2" stroke="currentColor" strokeWidth="1.3" opacity="0.75" />
+      <g stroke="currentColor" strokeWidth="2" opacity="0.65">
+        <line x1="38" y1="145" x2="148" y2="145" />
+        <line x1="38" y1="154" x2="132" y2="154" />
+        <line x1="38" y1="163" x2="112" y2="163" />
+      </g>
+
+      <rect x="226" y="72" width="52" height="56" rx="2" stroke="var(--lp-accent)" strokeWidth="1.6" />
+      <g stroke="currentColor" strokeWidth="1.3" opacity="0.7">
+        <line x1="238" y1="88" x2="266" y2="88" />
+        <line x1="238" y1="100" x2="262" y2="100" />
+        <line x1="238" y1="112" x2="256" y2="112" />
+      </g>
     </svg>
   );
 }
 
-function DebatePlane() {
+// Opposing columns weighed across a divider to represent the mandatory counter-evidence check.
+function CheckPlane() {
   return (
     <svg viewBox="0 0 300 200" fill="none" aria-hidden="true">
-      <g stroke="currentColor" strokeWidth="1" opacity="0.55">
-        <line x1="150" y1="44" x2="72" y2="108" />
-        <line x1="150" y1="44" x2="228" y2="108" />
-        <line x1="72" y1="108" x2="72" y2="108" />
-        <line x1="72" y1="108" x2="104" y2="168" />
-        <line x1="228" y1="108" x2="196" y2="168" />
-        <line x1="150" y1="44" x2="150" y2="168" strokeDasharray="2 3" />
-        <line x1="104" y1="168" x2="196" y2="168" />
-        <line x1="72" y1="108" x2="228" y2="108" strokeDasharray="2 3" />
+      <rect x="24" y="28" width="252" height="144" rx="3" stroke="currentColor" strokeWidth="1.1" opacity="0.4" />
+      <line x1="150" y1="44" x2="150" y2="156" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.7" />
+
+      <g fill="var(--lp-accent)" opacity="0.7">
+        <rect x="48" y="54" width="84" height="12" rx="1" />
+        <rect x="48" y="78" width="72" height="12" rx="1" />
+        <rect x="48" y="102" width="60" height="12" rx="1" />
       </g>
-      <rect x="138" y="32" width="24" height="24" stroke="var(--lp-accent)" strokeWidth="1.6" />
-      <circle cx="72" cy="108" r="14" stroke="var(--lp-accent)" strokeWidth="1.6" />
-      <circle cx="228" cy="108" r="14" stroke="var(--lp-down)" strokeWidth="1.6" />
-      <circle cx="104" cy="168" r="8" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="150" cy="168" r="8" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="196" cy="168" r="8" stroke="currentColor" strokeWidth="1.2" />
+      <g fill="var(--lp-down)" opacity="0.7">
+        <rect x="168" y="54" width="84" height="12" rx="1" />
+        <rect x="168" y="78" width="68" height="12" rx="1" />
+        <rect x="168" y="102" width="52" height="12" rx="1" />
+      </g>
+
+      <rect x="96" y="132" width="108" height="24" rx="2" stroke="var(--lp-accent)" strokeWidth="1.5" fill="var(--lp-ink)" />
+      <path d="M138 144 L147 151 L164 136" stroke="var(--lp-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -169,18 +175,27 @@ function StancePlane() {
   );
 }
 
-const PLANES = [DataPlane, IndicatorPlane, ForecastPlane, DebatePlane, StancePlane] as const;
+const PLANES = [DataPlane, MeasurementPlane, AnalysisPlane, CheckPlane, StancePlane] as const;
 
 export function DecisionStack({
   active,
+  placement,
   ref,
 }: {
   /** Index (0 to 4) of the layer to bring forward and highlight; omit to show the stack at rest. */
   active?: number;
+  /** Lowers the rotated scene so it never crosses a heading placed directly above it. */
+  placement?: "below-heading";
   ref?: Ref<HTMLDivElement>;
 }) {
   return (
-    <div ref={ref} className="lp-stack" data-active={active} aria-hidden="true">
+    <div
+      ref={ref}
+      className="lp-stack"
+      data-active={active}
+      data-placement={placement}
+      aria-hidden="true"
+    >
       <div className="lp-stack-scene">
         <div className="lp-stack-ground" />
         {PLANES.map((Plane, i) => (

@@ -1,16 +1,36 @@
 import { useState } from "react";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthContext, type Auth } from "@/auth/context";
 import { I18nContext, type I18n } from "@/i18n/context";
 import { locales, type Locale, type MessageKey } from "@/i18n/messages";
+import { PUBLIC_STATUS, TRADER_STATUS } from "@/landing/content/status";
 import { Landing } from "@/pages/Landing";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
+
+function mockRegistrationStatus(response: { ok: boolean; open?: boolean } | "reject" | "pending") {
+  const fetchMock = vi.fn(() => {
+    if (response === "pending") return new Promise<Response>(() => {});
+    if (response === "reject") return Promise.reject(new Error("network down"));
+    if (!response.ok) {
+      return Promise.resolve(new Response(JSON.stringify({ detail: "err" }), { status: 500 }));
+    }
+    return Promise.resolve(
+      new Response(JSON.stringify({ registration_open: Boolean(response.open) }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
 
 function Harness({ initialLocale = "id", signedIn = false }: { initialLocale?: Locale; signedIn?: boolean }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
@@ -50,6 +70,10 @@ function Harness({ initialLocale = "id", signedIn = false }: { initialLocale?: L
 }
 
 describe("landing page content is honest", () => {
+  beforeEach(() => {
+    mockRegistrationStatus({ ok: true, open: false });
+  });
+
   it("has no em dash, in either language (R-02)", () => {
     for (const locale of ["id", "en"] as const) {
       const { container, unmount } = render(<Harness initialLocale={locale} />);
@@ -58,35 +82,105 @@ describe("landing page content is honest", () => {
     }
   });
 
-  // R-17 and R-38: no price, no confidence, no count of users. The only figures allowed are the ones that
-  // are facts about the product (13 indicators; the 1, 7, 14 and 30 day horizons of the stock picks) and the
-  // year in the copyright line.
-  it("contains no figure other than the ones that are facts about the product", () => {
+  // L5 removes the indicator count ("13"). Only verified product facts remain:
+  // 1, 7, 14, 30 day stock-pick horizons; 95 confidence ceiling; Trader status date;
+  // copyright year; and structural list markers 2 to 6.
+  it("contains no unexpected figures and removes the indicator count (L5)", () => {
     for (const locale of ["id", "en"] as const) {
       const { container, unmount } = render(<Harness initialLocale={locale} />);
-      const text = container.textContent ?? "";
-      // "01" to "05" are the zero-padded list markers of the workspaces; they are compared as numbers.
+      const clone = container.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll("[data-build-commit]").forEach((el) => el.remove());
+      const text = (clone.textContent ?? "").replaceAll("2026-12-17", "");
+      expect(text).not.toMatch(/13 indikator|13 technical indicators/i);
       const figures = new Set((text.match(/\d+/g) ?? []).map((f) => (f.length === 4 ? f : String(Number(f)))));
-      const allowed = new Set(["13", "1", "7", "14", "30", String(new Date().getFullYear())]);
-      // Layer numbers 1 to 5 and the part indices 1 to 6 are list markers, not data.
-      for (const marker of ["2", "3", "4", "5", "6"]) allowed.add(marker);
+      const allowed = new Set(["1", "2", "3", "4", "5", "6", "7", "14", "30", "95", String(new Date().getFullYear())]);
       for (const figure of figures) expect(allowed.has(figure), `unexpected figure ${figure}`).toBe(true);
       expect(text).not.toMatch(/Rp|IDR\s?\d|%|BBCA|BMRI|TLKM/);
       unmount();
     }
   });
 
-  it("says the Trader has never been connected to an exchange and offers no order path", () => {
-    const { container, unmount } = render(<Harness initialLocale="id" />);
-    expect(container.textContent).toContain("belum pernah terhubung ke bursa sungguhan");
-    expect(container.textContent).toContain("Tidak ada pesanan dan tidak ada broker");
-    unmount();
-    const en = render(<Harness initialLocale="en" />);
-    expect(en.container.textContent).toContain("never been connected to a real one");
-    expect(en.container.textContent).toContain("No orders and no broker");
+  it("uses the single Trader status file with date 2026-12-17 and no outdated or order claims (L1)", () => {
+    expect(TRADER_STATUS.id).toBe("trader");
+    expect(TRADER_STATUS.lastChecked).toBe("2026-12-17");
+    expect(PUBLIC_STATUS.some((item) => item.id === "trader")).toBe(true);
+
+    for (const [locale, expected] of [
+      [
+        "id",
+        "AIDSS Trader adalah layanan terpisah. Layanan kripto ini terhubung ke Indodax, tetapi perdagangannya sedang dihentikan. Status per 2026-12-17.",
+      ],
+      [
+        "en",
+        "AIDSS Trader is a separate service. This crypto service is connected to Indodax, but its trading is currently halted. Status as of 2026-12-17.",
+      ],
+    ] as const) {
+      expect(TRADER_STATUS.summary[locale]).toBe(expected);
+      const { container, unmount } = render(<Harness initialLocale={locale} />);
+      const text = container.textContent ?? "";
+      expect(text).toContain(expected);
+      expect(text).not.toContain("belum pernah terhubung ke bursa sungguhan");
+      expect(text).not.toContain("never been connected to a real one");
+      expect(text).not.toContain("belum memperdagangkan apa pun");
+      expect(text).not.toContain("has traded nothing");
+      expect(text).not.toMatch(/Kokpit Trader|Trader cockpit/i);
+      expect(expected).not.toMatch(/\border(s)?\b|\bpesanan\b/i);
+      unmount();
+    }
   });
 
-  it("asks early for every face the headline is painted with, so it does not re-flow when one arrives", () => {
+  it("renders a qualitative sample card with no digits, no currency, no stock code, and accessible text (L3)", () => {
+    for (const [locale, label, issuer] of [
+      ["id", "CONTOH, BUKAN REKOMENDASI", "Emiten Contoh"],
+      ["en", "SAMPLE, NOT A RECOMMENDATION", "Sample Issuer"],
+    ] as const) {
+      const { container, unmount } = render(<Harness initialLocale={locale} />);
+      const card = container.querySelector("[data-sample-card]") as HTMLElement;
+      expect(card).not.toBeNull();
+      expect(card.closest('[aria-hidden="true"]')).toBeNull();
+      expect(card.textContent).toContain(label);
+      expect(card.textContent).toContain(issuer);
+
+      // Clone and strip only the circular numeric annotation markers (.lp-index).
+      const clone = card.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll(".lp-index").forEach((el) => el.remove());
+      const content = clone.textContent ?? "";
+      expect(content, `${locale} sample card must not contain digits`).not.toMatch(/\d/);
+      expect(content).not.toMatch(/Rp|IDR|USD|%|\$/);
+      expect(content).not.toMatch(/BBCA|BMRI|TLKM|BBRI|ASII/);
+      unmount();
+    }
+  });
+
+  it("explains confidence calculation without implying profit probability and covers fundamentals, news, optional debate, and delayed data", () => {
+    const idView = render(<Harness initialLocale="id" />);
+    const idText = idView.container.textContent ?? "";
+    expect(idText).toContain("Keyakinan dihitung, bukan diklaim.");
+    expect(idText).toContain("Keyakinan mengukur kekuatan bukti, bukan peluang harga akan naik.");
+    expect(idText).toContain("Data harga dapat tertunda. AIDSS bukan sumber harga real-time.");
+    expect(idText).toContain("fundamental");
+    expect(idText).toContain("berita");
+    expect(idText).toContain("ditolak");
+    expect(idText).toContain("opsional");
+    expect(idText).toContain("Sikap adalah pendapat, bukan perintah transaksi.");
+    expect(idText).toContain("Tombol untuk membeli atau menjual");
+    idView.unmount();
+
+    const enView = render(<Harness initialLocale="en" />);
+    const enText = enView.container.textContent ?? "";
+    expect(enText).toContain("Confidence is calculated, not claimed.");
+    expect(enText).toContain("Confidence measures the strength of the evidence, not the chance that a price will rise.");
+    expect(enText).toContain("Price data may be delayed. AIDSS is not a real-time price source.");
+    expect(enText).toContain("fundamental");
+    expect(enText).toContain("news");
+    expect(enText).toContain("rejected");
+    expect(enText).toContain("optional");
+    expect(enText).toContain("A stance is an opinion, not a transaction order.");
+    expect(enText).toContain("A button to buy or sell");
+    enView.unmount();
+  });
+
+  it("asks early for every face the headline is painted with", () => {
     render(<Harness />);
     const hrefs = Array.from(document.querySelectorAll('link[rel="preload"][as="font"]')).map((l) =>
       l.getAttribute("href"),
@@ -96,7 +190,7 @@ describe("landing page content is honest", () => {
     expect(hrefs).toContain("/fonts/inter-latin.woff2");
   });
 
-  it("uses no raster image: the stack is drawn, and only the logo is an <img>", () => {
+  it("uses no raster image: only the logo symbol is rendered as an <img>", () => {
     const { container } = render(<Harness />);
     const images = Array.from(container.querySelectorAll("img"));
     expect(images.length).toBe(2);
@@ -109,30 +203,93 @@ describe("landing page content is honest", () => {
   });
 });
 
-describe("landing page behaviour", () => {
-  it("sends a visitor to sign in, and a signed-in user to the workspace", () => {
-    const out = render(<Harness />);
-    const signIn = screen.getAllByRole("link", { name: "Masuk ke ruang kerja" });
-    expect(signIn.length).toBeGreaterThan(1);
-    for (const link of signIn) expect(link.getAttribute("href")).toBe("/login");
-    out.unmount();
-    render(<Harness signedIn />);
+describe("landing page registration-aware actions (L2)", () => {
+  it("shows closed actions while status is pending, with no contact channel", () => {
+    mockRegistrationStatus("pending");
+    const { container } = render(<Harness initialLocale="id" />);
+    expect(screen.getAllByRole("link", { name: "Lihat contoh kartu" }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByRole("link", { name: "Buat akun" })).toBeNull();
+    expect(container.textContent).toContain("Pendaftaran sedang ditutup.");
+    expect(container.querySelector("main")!.textContent).not.toMatch(/@|mailto:|whatsapp|telegram|hubungi|contact/i);
+  });
+
+  it("stays closed when the status request fails", async () => {
+    const fetchMock = mockRegistrationStatus("reject");
+    const { container } = render(<Harness initialLocale="en" />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(screen.getAllByRole("link", { name: "See a sample card" }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByRole("link", { name: "Create an account" })).toBeNull();
+    expect(container.textContent).toContain("Registration is currently closed.");
+  });
+
+  it("switches to direct sign-up when registration is open", async () => {
+    mockRegistrationStatus({ ok: true, open: true });
+    render(<Harness initialLocale="id" />);
+    const createLinks = await screen.findAllByRole("link", { name: "Buat akun" });
+    expect(createLinks.length).toBeGreaterThanOrEqual(2);
+    for (const link of createLinks) expect(link.getAttribute("href")).toBe("/login?mode=signup");
+    expect(screen.queryByText("Pendaftaran sedang ditutup.")).toBeNull();
+  });
+
+  it("sends a signed-in user to the workspace and skips the status fetch", () => {
+    const fetchMock = mockRegistrationStatus({ ok: true, open: false });
+    render(<Harness initialLocale="id" signedIn />);
     for (const link of screen.getAllByRole("link", { name: "Buka ruang kerja" })) {
       expect(link.getAttribute("href")).toBe("/watchlist");
     }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("landing page structure and behaviour", () => {
+  beforeEach(() => {
+    mockRegistrationStatus({ ok: true, open: false });
   });
 
-  it("only links to sections that exist, and every workspace link is a real route", () => {
+  it("keeps header sign-in visible at tablet widths and turns signed-out workspace entries into descriptions", () => {
+    const { container, unmount } = render(<Harness />);
+    const header = container.querySelector("header")!;
+    const headerSignIn = within(header).getByRole("link", { name: "Masuk" });
+    expect(headerSignIn.className).not.toContain("md:hidden");
+
+    const features = container.querySelector<HTMLElement>("#ruang")!;
+    expect(within(features).queryAllByRole("link")).toHaveLength(0);
+
+    const footer = container.querySelector("footer")!;
+    const footerHrefs = Array.from(footer.querySelectorAll("a[href]")).map((a) => a.getAttribute("href"));
+    expect(footerHrefs).toContain("/login");
+    expect(footerHrefs).not.toContain("/watchlist");
+    expect(footerHrefs).not.toContain("/picks");
+    expect(footerHrefs).not.toContain("/monitoring");
+    expect(footerHrefs.some((h) => h === "https://github.com/zed378/stock-recommendation-be")).toBe(true);
+    expect(footer.textContent).not.toMatch(/MIT|Apache|lisensi|license/i);
+
+    const limits = container.querySelector<HTMLElement>("#batas")!;
+    const testLink = within(limits).getByRole("link", { name: /test_architecture_constraints\.py|tes arsitektur/i });
+    expect(testLink.getAttribute("href")).toBe(
+      "https://github.com/zed378/stock-recommendation-be/blob/main/tests/test_architecture_constraints.py",
+    );
+    unmount();
+
+    // Signed-in users get real workspace links, still without the Trader cockpit.
+    const signed = render(<Harness signedIn />);
+    const signedFeatures = signed.container.querySelector("#ruang")!;
+    const hrefs = Array.from(signedFeatures.querySelectorAll("a[href]")).map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(["/watchlist", "/picks", "/portfolio", "/monitoring"]);
+    signed.unmount();
+  });
+
+  it("only links to sections that exist, keeps one h1, and lowers the non-active stack", () => {
     const { container } = render(<Harness />);
     const hrefs = Array.from(container.querySelectorAll("a[href]")).map((a) => a.getAttribute("href")!);
     for (const href of hrefs.filter((h) => h.startsWith("#") && h.length > 1)) {
       expect(container.querySelector(href), `${href} has no target`).not.toBeNull();
     }
-    for (const route of ["/login", "/watchlist", "/picks", "/portfolio", "/monitoring", "/trader"]) {
-      expect(hrefs).toContain(route);
-    }
     expect(container.querySelectorAll("h1").length).toBe(1);
     expect(container.querySelector("main#main-content")).not.toBeNull();
+
+    const layerStacks = container.querySelectorAll('#lapisan .lp-stack[data-placement="below-heading"]');
+    expect(layerStacks.length).toBe(2);
   });
 
   it("switches language", () => {
@@ -152,25 +309,38 @@ describe("landing page behaviour", () => {
     expect(screen.getByRole("button", { name: "Menu" }).getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("lights the matching part of the card when a part is pointed at or focused", () => {
+  it("keeps a selected sample-card annotation active after blur and mouse leave", () => {
     const { container } = render(<Harness />);
     const lit = () => container.querySelectorAll('.lp-field[data-active="true"]').length;
     expect(lit()).toBe(0);
+
     const confidence = within(container.querySelector("#kartu ol")!).getByRole("button", { name: /Keyakinan/ });
-    fireEvent.focus(confidence);
+    fireEvent.click(confidence);
+    expect(confidence.getAttribute("aria-pressed")).toBe("true");
     expect(lit()).toBe(1);
+
     fireEvent.blur(confidence);
-    expect(lit()).toBe(0);
-    // The three lists of factors are one part and light together.
-    fireEvent.mouseEnter(within(container.querySelector("#kartu ol")!).getByRole("button", { name: /Tiga daftar faktor/ }));
+    fireEvent.mouseLeave(confidence);
+    expect(confidence.getAttribute("aria-pressed")).toBe("true");
+    expect(lit()).toBe(1);
+
+    const factors = within(container.querySelector("#kartu ol")!).getByRole("button", { name: /Tiga daftar faktor/ });
+    fireEvent.click(factors);
+    expect(factors.getAttribute("aria-pressed")).toBe("true");
+    expect(confidence.getAttribute("aria-pressed")).toBe("false");
     expect(lit()).toBe(3);
+
+    fireEvent.click(factors);
+    expect(factors.getAttribute("aria-pressed")).toBe("false");
+    expect(lit()).toBe(0);
   });
 });
 
-describe("the five layers beside the stack", () => {
+describe("the five layers and active navigation", () => {
   const callbacks: Array<(entries: Array<{ isIntersecting: boolean; target: Element }>) => void> = [];
 
   beforeEach(() => {
+    mockRegistrationStatus({ ok: true, open: false });
     callbacks.length = 0;
     class FakeObserver {
       constructor(cb: (entries: Array<{ isIntersecting: boolean; target: Element }>) => void) {
@@ -193,5 +363,22 @@ describe("the five layers beside the stack", () => {
     });
     expect(stacks()).toContain("3");
     expect(stacks()).not.toContain("0");
+  });
+
+  it("marks the active section link in the header navigation", () => {
+    const { container } = render(<Harness />);
+    const limitsSection = container.querySelector("#batas")!;
+    act(() => {
+      for (const cb of callbacks) cb([{ isIntersecting: true, target: limitsSection }]);
+    });
+    const nav = within(container.querySelector("header nav")!);
+    expect(nav.getByRole("link", { name: "Batasan" }).getAttribute("aria-current")).toBe("location");
+    expect(nav.getByRole("link", { name: "Contoh hasil" }).getAttribute("aria-current")).toBeNull();
+
+    const heroSection = container.querySelector("main section")!;
+    act(() => {
+      for (const cb of callbacks) cb([{ isIntersecting: true, target: heroSection }]);
+    });
+    expect(nav.getByRole("link", { name: "Batasan" }).getAttribute("aria-current")).toBeNull();
   });
 });
