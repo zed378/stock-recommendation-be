@@ -234,9 +234,11 @@ export function Button({
     md: "px-3.5 py-2 text-sm max-sm:min-h-11",
   };
   const variants = {
-    primary: "bg-rise/15 text-rise border border-rise/30 hover:bg-rise/25",
+    primary:
+      "bg-rise/15 text-rise border border-rise/30 hover:bg-rise/25 hover:border-rise/60 hover:text-ink",
     ghost: "bg-transparent text-muted border border-line hover:bg-hover hover:text-ink",
-    danger: "bg-transparent text-fall/80 border border-fall/25 hover:bg-fall/10",
+    danger:
+      "bg-transparent text-fall border border-fall/40 hover:bg-fall/10 hover:border-fall/60 hover:text-ink",
   };
   return (
     <button
@@ -289,7 +291,7 @@ export const tickerLinkHitArea = "max-sm:-mx-2 max-sm:-my-3 max-sm:px-2 max-sm:p
 
 export const inputClass =
   "w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink max-sm:min-h-11 " +
-  "placeholder:text-faint focus:border-rise/50 focus:outline-none";
+  "placeholder:text-faint focus-visible:border-rise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise";
 
 /**
  * A control that sits in a toolbar rather than in a form.
@@ -301,7 +303,7 @@ export const inputClass =
  */
 export const inlineControlClass =
   "w-auto shrink-0 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm max-sm:min-h-11 " +
-  "text-ink focus:border-rise/50 focus:outline-none";
+  "text-ink focus-visible:border-rise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise";
 
 /**
  * An empty state that says what to do next.
@@ -342,7 +344,7 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
   const { t } = useI18n();
   return (
     <div className="flex flex-col items-start gap-2 rounded-md border border-fall/25 bg-fall/5 px-3 py-2.5">
-      <p className="text-sm text-fall/90">{message}</p>
+      <p className="text-sm text-fall">{message}</p>
       {onRetry && (
         <Button variant="ghost" size="sm" onClick={onRetry}>
           {t("common.retry")}
