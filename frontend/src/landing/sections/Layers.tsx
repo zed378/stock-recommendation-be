@@ -1,96 +1,62 @@
-import { useRef } from "react";
-import { useI18n, type MessageKey } from "@/i18n/context";
-import { DecisionStack } from "@/landing/DecisionStack";
-import { useStackMotion } from "@/landing/useStackMotion";
+import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n/context";
+import { DecisionStack } from "../DecisionStack";
 
-const LAYERS = ["data", "measurement", "analysis", "check", "calibration"] as const;
-const OPTIONAL = ["forecast", "debate"] as const;
+const LAYERS = ["data", "indicators", "analysis", "check", "calibration"] as const;
 
-function DecisionStackAtRest({ active }: { active?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const zone = useRef<HTMLDivElement>(null);
-  useStackMotion(ref, zone, { rest: 0.85 });
-  return (
-    <div ref={zone} className="absolute inset-0">
-      <DecisionStack ref={ref} active={active} placement="below-heading" />
-    </div>
-  );
-}
-
-export function Layers({ layer }: { layer: number }) {
+export function Layers() {
   const { t } = useI18n();
+  const list = useRef<HTMLOListElement>(null);
+  const [layer, setLayer] = useState(0);
+
+  useEffect(() => {
+    if (!list.current || typeof IntersectionObserver === "undefined") return;
+    const steps = list.current.querySelectorAll<HTMLElement>("[data-step]");
+    let watch: IntersectionObserver;
+    const observe = () => {
+      watch?.disconnect();
+      const inset = Math.floor(window.innerHeight * 0.47);
+      watch = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setLayer(Number((entry.target as HTMLElement).dataset.step));
+        }
+      }, { rootMargin: `-${inset}px 0px` });
+      steps.forEach(node => watch.observe(node));
+    };
+    observe();
+    window.addEventListener("resize", observe);
+    return () => {
+      window.removeEventListener("resize", observe);
+      watch.disconnect();
+    };
+  }, []);
+
   return (
-    <section
-      id="lapisan"
-      aria-labelledby="lp-layers-title"
-      className="border-t border-[var(--lp-line)]"
-    >
-      <div className="mx-auto grid max-w-[88rem] gap-10 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:py-28">
+    <section id="lapisan" aria-labelledby="lp-layers-title">
+      <div className="lp-wrap lp-columns grid gap-8 py-14 lg:grid-cols-12 lg:gap-10 lg:py-24">
         <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-24">
-            <h2
-              id="lp-layers-title"
-              className="lp-display max-w-md text-[clamp(2rem,4.2vw,3.6rem)] leading-[1.02]"
-            >
+          <div className="lp-figure lg:sticky lg:top-24">
+            <h2 id="lp-layers-title" className="lp-display max-w-md">
               {t("landing.layers.title")}
             </h2>
-            <div className="mx-auto mt-20 hidden w-full max-w-[30rem] lg:block">
-              <div className="relative aspect-[6/5]">
-                <DecisionStackAtRest active={layer} />
-              </div>
-            </div>
-          </div>
-          {/* Below lg the steps are read sequentially, so the stack appears once at rest with explicit top clearance. */}
-          <div className="relative mx-auto mt-12 aspect-[6/5] w-full max-w-[22rem] lg:hidden">
-            <DecisionStackAtRest />
+            <DecisionStack placement="below-heading" active={layer} />
           </div>
         </div>
-
-        <div className="lg:col-span-7 lg:pt-2">
-          <ol>
+        <div className="lg:col-span-7">
+          <ol ref={list}>
             {LAYERS.map((key, i) => (
-              <li
-                key={key}
-                data-step={i}
-                className="lp-row grid gap-3 py-8 sm:grid-cols-[4rem_1fr] lg:min-h-[28vh] lg:py-10"
-              >
-                <span className="lp-display text-3xl tabular-nums text-[var(--lp-accent)]" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="lp-display text-[1.75rem] leading-tight">
-                    {t(`landing.layer.${key}.name` as MessageKey)}
-                  </h3>
-                  <p className="mt-3 max-w-xl leading-relaxed text-[var(--lp-muted)]">
-                    {t(`landing.layer.${key}.body` as MessageKey)}
-                  </p>
-                  {key === "data" && (
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--lp-faint)]">
-                      {t("landing.layer.data.delay")}
-                    </p>
-                  )}
-                </div>
+              <li key={key} data-step={i} aria-current={layer === i ? "step" : undefined} className="lp-row lp-step">
+                <span className="lp-display" aria-hidden="true">{i + 1}</span>
+                <h3 className="lp-display">{t(`landing.layer.${key}.name`)}</h3>
+                <p className="lp-muted max-w-xl leading-relaxed">{t(`landing.layer.${key}.body`)}</p>
               </li>
             ))}
           </ol>
-
-          <div className="mt-12">
-            <h3 className="text-sm font-medium text-[var(--lp-accent)]">
-              {t("landing.layers.optionalTitle")}
-            </h3>
-            <dl className="mt-5 grid gap-6 sm:grid-cols-2">
-              {OPTIONAL.map((key) => (
-                <div key={key} className="border-t border-[var(--lp-line)] pt-4">
-                  <dt className="font-medium text-[var(--lp-text)]">
-                    {t(`landing.layers.optional.${key}.name` as MessageKey)}
-                  </dt>
-                  <dd className="mt-2 text-sm leading-relaxed text-[var(--lp-muted)]">
-                    {t(`landing.layers.optional.${key}.body` as MessageKey)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <aside className="lp-optional mt-8 max-w-xl">
+            <h3 className="font-semibold">{t("landing.layers.optional")}</h3>
+            <p className="lp-muted mt-2">{t("landing.layers.forecast")}</p>
+            <p className="lp-muted mt-2">{t("landing.layers.debate")}</p>
+          </aside>
         </div>
       </div>
     </section>

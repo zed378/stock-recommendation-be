@@ -1,2 +1,2 @@
-# Not to be indexed for now: the pages carry noindex, so crawling stays allowed for it to be read.
 User-agent: *
+Allow: /

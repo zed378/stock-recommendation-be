@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/api/client";
+import { useRegistrationStatus } from "@/landing/useRegistrationStatus";
+import { RegistrationNote } from "@/landing/EntryActions";
 import { useAuth } from "@/auth/context";
 import { useI18n, type MessageKey } from "@/i18n/context";
 import { id as messages } from "@/i18n/messages";
@@ -11,39 +11,17 @@ import { Backdrop } from "@/components/Backdrop";
 export function Login() {
   const { t } = useI18n();
   const { signIn, signUp, expiredNotice, dismissExpiredNotice } = useAuth();
-  const [searchParams] = useSearchParams();
-  const wantsSignUp = searchParams.get("mode") === "signup";
 
-  const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
+  const [params, setParams] = useSearchParams();
+  const registration = useRegistrationStatus();
+  const registrationOpen = registration === "open";
+  const wantsSignup = params.get("mode") === "signup";
+  const mode = registrationOpen && wantsSignup ? "signUp" : "signIn";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  const registrationStatus = useQuery({
-    queryKey: ["registration-status"],
-    queryFn: async () => {
-      const { data } = await api.GET("/auth/registration-status");
-      return data;
-    },
-  });
-
-  // Fail closed while loading or when the request fails so "Sign up" never flashes.
-  const registrationOpen = registrationStatus.data?.registration_open === true;
-  const statusSettled = registrationStatus.isSuccess || registrationStatus.isError;
-
-  useEffect(() => {
-    if (!registrationOpen && mode === "signUp") {
-      setMode("signIn");
-    }
-  }, [registrationOpen, mode]);
-
-  useEffect(() => {
-    if (registrationOpen && wantsSignUp) {
-      setMode("signUp");
-    }
-  }, [registrationOpen, wantsSignUp]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -69,6 +47,19 @@ export function Login() {
     } finally {
       setBusy(false);
     }
+  }
+
+  // A password manager must not fill a sign-in form while a direct signup link is being checked.
+  if (wantsSignup && registration === "pending") {
+    return (
+      <main className="mx-auto flex min-h-full max-w-sm flex-col items-center justify-center gap-4 px-4 text-center">
+        <p role="status" aria-busy="true">{t("landing.cta.checking")}</p>
+        <Link to="/login" replace className="inline-flex min-h-11 items-center text-rise underline underline-offset-4">
+          {t("auth.signIn")}
+        </Link>
+        <p className="text-xs leading-relaxed text-faint">{t("disclaimer.short")}</p>
+      </main>
+    );
   }
 
   return (
@@ -145,12 +136,6 @@ export function Login() {
             </p>
           )}
 
-          {wantsSignUp && statusSettled && !registrationOpen && (
-            <p className="mb-4 rounded-md border border-line bg-raised px-3 py-2 text-xs text-muted">
-              {t("auth.registrationClosed")}
-            </p>
-          )}
-
           <form
             onSubmit={submit}
             className="space-y-4 rounded-lg border border-line bg-raised p-5"
@@ -203,20 +188,25 @@ export function Login() {
                 : t(mode === "signIn" ? "auth.signIn" : "auth.signUp")}
             </Button>
 
-            {registrationOpen && (
-              <p className="text-center text-xs text-faint">
+            {registrationOpen ? (
+              <p className="text-center text-sm text-muted">
                 {t(mode === "signIn" ? "auth.noAccount" : "auth.haveAccount")}{" "}
                 <button
                   type="button"
                   onClick={() => {
-                    setMode(mode === "signIn" ? "signUp" : "signIn");
+                    const next = new URLSearchParams(params);
+                    if (mode === "signIn") next.set("mode", "signup");
+                    else next.delete("mode");
+                    setParams(next, { replace: true });
                     setError(null);
                   }}
-                  className="text-rise hover:underline"
+                  className="min-h-11 text-rise underline underline-offset-4"
                 >
                   {t(mode === "signIn" ? "auth.signUp" : "auth.signIn")}
                 </button>
               </p>
+            ) : (
+              <div className="text-center text-muted"><RegistrationNote status={registration} /></div>
             )}
           </form>
 

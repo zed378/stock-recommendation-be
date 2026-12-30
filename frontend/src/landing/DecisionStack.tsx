@@ -1,14 +1,8 @@
 import type { Ref } from "react";
 
-/**
- * The page's five-layer illustration: data, measurement, analysis, counter-evidence check, and calibration.
- *
- * Every drawing is schematic with no axis, scale, number, or ticker, so nothing can be misread as market data.
- */
-
 type Walk = { o: number; h: number; l: number; c: number };
 
-// A fixed pseudo-random walk so the drawing is identical on every render and machine.
+// Keep the drawing identical across prerender and hydration. Omit scales and tickers to avoid implying real prices.
 function walk(count: number, seed: number): Walk[] {
   let state = seed;
   const next = () => {
@@ -56,7 +50,7 @@ function DataPlane() {
   );
 }
 
-function MeasurementPlane() {
+function IndicatorPlane() {
   const closes = SERIES.map((k) => k.c);
   const y = scale(closes, 26, 128);
   const step = 272 / (closes.length - 1);
@@ -87,62 +81,28 @@ function MeasurementPlane() {
   );
 }
 
-// Three analyzer lanes (technical, fundamental, news) converging into one synthesis block.
 function AnalysisPlane() {
   return (
-    <svg viewBox="0 0 300 200" fill="none" aria-hidden="true">
-      <g stroke="currentColor" strokeWidth="1.2" opacity="0.55">
-        <path d="M168 48 H206 V100 H226" />
-        <path d="M168 100 H226" />
-        <path d="M168 152 H206 V100 H226" />
-      </g>
-
-      <rect x="22" y="28" width="146" height="40" rx="2" stroke="var(--lp-accent)" strokeWidth="1.4" />
-      <polyline points="38,56 58,48 76,54 96,39 116,44 136,36 152,40" stroke="var(--lp-accent)" strokeWidth="1.4" />
-
-      <rect x="22" y="80" width="146" height="40" rx="2" stroke="currentColor" strokeWidth="1.3" opacity="0.85" />
-      <rect x="40" y="96" width="18" height="16" fill="currentColor" opacity="0.5" />
-      <rect x="68" y="88" width="18" height="24" fill="currentColor" opacity="0.65" />
-      <rect x="96" y="92" width="18" height="20" fill="currentColor" opacity="0.5" />
-      <rect x="124" y="85" width="18" height="27" fill="currentColor" opacity="0.7" />
-
-      <rect x="22" y="132" width="146" height="40" rx="2" stroke="currentColor" strokeWidth="1.3" opacity="0.75" />
-      <g stroke="currentColor" strokeWidth="2" opacity="0.65">
-        <line x1="38" y1="145" x2="148" y2="145" />
-        <line x1="38" y1="154" x2="132" y2="154" />
-        <line x1="38" y1="163" x2="112" y2="163" />
-      </g>
-
-      <rect x="226" y="72" width="52" height="56" rx="2" stroke="var(--lp-accent)" strokeWidth="1.6" />
-      <g stroke="currentColor" strokeWidth="1.3" opacity="0.7">
-        <line x1="238" y1="88" x2="266" y2="88" />
-        <line x1="238" y1="100" x2="262" y2="100" />
-        <line x1="238" y1="112" x2="256" y2="112" />
-      </g>
+    <svg viewBox="0 0 300 200" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      {[20, 118, 216].map(x => <rect key={x} x={x} y="28" width="64" height="74" rx="3" />)}
+      <path stroke="var(--lp-accent)" d="M28 84 42 61 56 70 76 42 M127 45h46 M225 45h46" />
+      <path d="M127 59h46m-46 14h46m-46 14h46 M141 54v38 M159 54v38" />
+      <path d="M225 56h21v20h-21z M252 57h19m-19 9h19m-19 9h19m-46 11h46" />
+      <path d="M52 102v32h196v-32 M150 102v54" strokeDasharray="4 3" />
+      <circle cx="150" cy="164" r="8" stroke="var(--lp-accent)" />
     </svg>
   );
 }
 
-// Opposing columns weighed across a divider to represent the mandatory counter-evidence check.
-function CheckPlane() {
+function CounterEvidencePlane() {
   return (
-    <svg viewBox="0 0 300 200" fill="none" aria-hidden="true">
-      <rect x="24" y="28" width="252" height="144" rx="3" stroke="currentColor" strokeWidth="1.1" opacity="0.4" />
-      <line x1="150" y1="44" x2="150" y2="156" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.7" />
-
-      <g fill="var(--lp-accent)" opacity="0.7">
-        <rect x="48" y="54" width="84" height="12" rx="1" />
-        <rect x="48" y="78" width="72" height="12" rx="1" />
-        <rect x="48" y="102" width="60" height="12" rx="1" />
-      </g>
-      <g fill="var(--lp-down)" opacity="0.7">
-        <rect x="168" y="54" width="84" height="12" rx="1" />
-        <rect x="168" y="78" width="68" height="12" rx="1" />
-        <rect x="168" y="102" width="52" height="12" rx="1" />
-      </g>
-
-      <rect x="96" y="132" width="108" height="24" rx="2" stroke="var(--lp-accent)" strokeWidth="1.5" fill="var(--lp-ink)" />
-      <path d="M138 144 L147 151 L164 136" stroke="var(--lp-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 300 200" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <path d="M28 32h103v94H28z M169 32h103v94H169z M79 126v33h48 M221 126v33h-48" />
+      <path d="M39 55h14m-7-7v14 M39 81h14m-7-7v14 M39 107h14m-7-7v14" stroke="var(--lp-accent)" />
+      <path d="M180 55h14 M180 81h14 M180 107h14" stroke="var(--lp-down)" />
+      {[55, 81, 107].map(y => <path key={y} d={`M62 ${y}h56 M203 ${y}h56`} />)}
+      <circle cx="150" cy="159" r="19" />
+      <path d="m141 159 6 6 12-14" stroke="var(--lp-accent)" strokeWidth="2.5" />
     </svg>
   );
 }
@@ -175,31 +135,22 @@ function StancePlane() {
   );
 }
 
-const PLANES = [DataPlane, MeasurementPlane, AnalysisPlane, CheckPlane, StancePlane] as const;
+const PLANES = [DataPlane, IndicatorPlane, AnalysisPlane, CounterEvidencePlane, StancePlane] as const;
 
 export function DecisionStack({
   active,
   placement,
   ref,
 }: {
-  /** Index (0 to 4) of the layer to bring forward and highlight; omit to show the stack at rest. */
   active?: number;
-  /** Lowers the rotated scene so it never crosses a heading placed directly above it. */
-  placement?: "below-heading";
+  placement: "hero" | "below-heading";
   ref?: Ref<HTMLDivElement>;
 }) {
   return (
-    <div
-      ref={ref}
-      className="lp-stack"
-      data-active={active}
-      data-placement={placement}
-      aria-hidden="true"
-    >
+    <div ref={ref} className="lp-stack" data-placement={placement} data-active={active} aria-hidden="true">
       <div className="lp-stack-scene">
-        <div className="lp-stack-ground" />
         {PLANES.map((Plane, i) => (
-          <div key={i} className="lp-plane" data-i={i} style={{ "--i": i } as React.CSSProperties}>
+          <div key={i} className="lp-plane" data-i={i} style={{ "--i": i - 2 } as React.CSSProperties}>
             <Plane />
           </div>
         ))}

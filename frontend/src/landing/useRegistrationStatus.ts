@@ -1,37 +1,22 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/api/client";
 
-export type RegistrationState = "signedIn" | "open" | "closed";
+export type Registration = "pending" | "unavailable" | "closed" | "open";
 
-/**
- * Reads `/api/auth/registration-status` for signed-out visitors.
- *
- * Defaults to `"closed"` until the endpoint confirms registration is open, and
- * stays `"closed"` on any network error or malformed payload, so a new visitor
- * is never shown a sign-up path that fails when clicked. Skips the request
- * when already signed in and never runs during SSR pre-rendering.
- */
-export function useRegistrationStatus(signedIn: boolean): RegistrationState {
-  const [registrationOpen, setRegistrationOpen] = useState(false);
-
-  useEffect(() => {
-    if (signedIn) return;
-    if (typeof fetch !== "function") return;
-    const controller = new AbortController();
-    fetch("/api/auth/registration-status", { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) return false;
-        const body = (await response.json()) as { registration_open?: unknown };
-        return body?.registration_open === true;
-      })
-      .then((isOpen) => {
-        if (!controller.signal.aborted) setRegistrationOpen(isOpen);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setRegistrationOpen(false);
-      });
-    return () => controller.abort();
-  }, [signedIn]);
-
-  if (signedIn) return "signedIn";
-  return registrationOpen ? "open" : "closed";
+export function useRegistrationStatus(enabled = true): Registration {
+  const status = useQuery({
+    queryKey: ["registration-status"],
+    enabled,
+    retry: false,
+    staleTime: 0,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await api.GET("/auth/registration-status", { signal });
+      if (error || typeof data?.registration_open !== "boolean") return "unavailable";
+      return data.registration_open ? "open" : "closed";
+    },
+  });
+  // A cached open response must not enable signup while the new check is in flight.
+  if (!enabled || status.isFetching) return "pending";
+  if (!status.isSuccess || status.isPaused) return "unavailable";
+  return status.data;
 }

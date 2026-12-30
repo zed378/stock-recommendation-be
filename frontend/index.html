@@ -5,21 +5,34 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/logo-icon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AIDSS: rekomendasi saham dengan bukti sebaliknya</title>
+  <title>__LANDING_TITLE__</title>
+  <meta name="description" content="__LANDING_DESCRIPTION__" />
   <meta name="robots" content="noindex" />
-  <meta name="description" content="Analisis saham Bursa Efek Indonesia yang memuat alasan mendukung, alasan menolak, dan kekuatan buktinya. Bukan nasihat investasi." />
+  <link rel="canonical" href="https://aidss.zedth.my.id/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="id_ID" />
-  <meta property="og:title" content="AIDSS: rekomendasi saham dengan bukti sebaliknya" />
-  <meta property="og:description" content="Analisis saham Bursa Efek Indonesia yang memuat alasan mendukung, alasan menolak, dan kekuatan buktinya. Bukan nasihat investasi." />
-  <meta property="og:image" content="https://aidss.zedth.my.id/og-image.png" />
+  <meta property="og:url" content="https://aidss.zedth.my.id/" />
+  <meta property="og:title" content="__LANDING_TITLE__" />
+  <meta property="og:description" content="__LANDING_DESCRIPTION__" />
+  <meta property="og:image" content="https://aidss.zedth.my.id/landing-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="AIDSS: rekomendasi saham yang menyertakan bukti sebaliknya." />
+  <meta property="og:image:alt" content="__LANDING_TITLE__" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="AIDSS: rekomendasi saham dengan bukti sebaliknya" />
-  <meta name="twitter:description" content="Analisis saham Bursa Efek Indonesia yang memuat alasan mendukung, alasan menolak, dan kekuatan buktinya. Bukan nasihat investasi." />
-  <meta name="twitter:image" content="https://aidss.zedth.my.id/og-image.png" />
+  <script>
+    // Keep the public fallback readable without JS, and out of the first paint on other routes.
+    const page = document.documentElement;
+    const saved = localStorage.getItem('aidss.locale');
+    if (location.pathname !== '/' || saved === 'en' || (saved !== 'id' && /^en/i.test(navigator.language))) {
+      page.dataset.client = '';
+      addEventListener('load', () => delete page.dataset.client, { once: true });
+    }
+    if (localStorage.getItem('aidss.token')) page.dataset.session = '';
+    if (location.pathname !== '/') document.title = '__APP_NAME__';
+  </script>
+  <style>
+    html[data-client] #root, html[data-session] .lp[data-checking="true"] [data-access] { visibility: hidden; }
+  </style>
 </head>
 
 <body>

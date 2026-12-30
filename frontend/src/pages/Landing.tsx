@@ -3,17 +3,15 @@ import { Link } from "react-router-dom";
 import { preload } from "react-dom";
 import { useAuth } from "@/auth/context";
 import { useI18n, type MessageKey } from "@/i18n/context";
-import type { Locale } from "@/i18n/messages";
 import { useRegistrationStatus } from "@/landing/useRegistrationStatus";
-import { useStackMotion } from "@/landing/useStackMotion";
-import { ACTION_CLASS, Hero } from "@/landing/sections/Hero";
+import { REPOSITORY } from "@/landing/content/status";
+import { Hero } from "@/landing/sections/Hero";
 import { SampleCard } from "@/landing/sections/SampleCard";
 import { Confidence } from "@/landing/sections/Confidence";
 import { Layers } from "@/landing/sections/Layers";
 import { Limits } from "@/landing/sections/Limits";
 import { Features } from "@/landing/sections/Features";
 import { Closing } from "@/landing/sections/Closing";
-import "@/landing/landing.css";
 
 const NAV: ReadonlyArray<{ id: string; label: MessageKey }> = [
   { id: "kartu", label: "landing.nav.card" },
@@ -22,35 +20,50 @@ const NAV: ReadonlyArray<{ id: string; label: MessageKey }> = [
   { id: "ruang", label: "landing.nav.workspaces" },
 ];
 
-const REPO_URL = "https://github.com/zed378/stock-recommendation-be";
+const FONTS: string[] = import.meta.env.LANDING_FONTS ?? [
+  "/fonts/newsreader-display.woff2", "/fonts/newsreader-display-italic.woff2", "/fonts/inter-latin.woff2",
+];
 
-declare const __AIDSS_COMMIT__: string | undefined;
-
-export function Landing() {
-  const { user } = useAuth();
-  const { locale, setLocale, t } = useI18n();
+export function Landing({ build = document.querySelector<HTMLMetaElement>('meta[name="build"]')?.content }: { build?: string }) {
+  const { user, loading } = useAuth();
+  const registration = useRegistrationStatus(!user && !loading);
+  const access = user ? "signedIn" : registration;
+  const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
-  const hero = useRef<HTMLElement>(null);
-  const heroStack = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [layer, setLayer] = useState(0);
-  const [activeSection, setActiveSection] = useState<string | null>(null);
-  const registrationState = useRegistrationStatus(Boolean(user));
+  const [active, setActive] = useState("");
 
-  // Ask early for the faces painted on first frame so the headline does not reflow.
-  preload("/fonts/newsreader-display.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
-  preload("/fonts/newsreader-display-italic.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
-  preload("/fonts/inter-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  for (const href of FONTS) preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
-  useStackMotion(heroStack, hero, { scroll: true, tilt: true });
+  // Run after the outgoing notification bell has cleared its unread count.
+  useEffect(() => {
+    document.title = t("landing.meta.title");
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = t("landing.meta.description");
+    return () => { document.title = t("app.shortName"); };
+  }, [t]);
 
-  // Add the reveal class only after JS runs so a script failure still shows every block.
+  useEffect(() => {
+    const sections = NAV.map(({ id }) => document.getElementById(id)!);
+    const update = () => {
+      const section = sections.findLast(el => el.getBoundingClientRect().top <= window.innerHeight * 0.35);
+      setActive(section?.id ?? "");
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   useEffect(() => {
     const el = root.current;
     if (!el) return;
     const targets = el.querySelectorAll<HTMLElement>(".lp-reveal");
     if (typeof IntersectionObserver === "undefined") return;
-    el.classList.add("lp-js");
     const seen = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -67,228 +80,121 @@ export function Landing() {
   }, []);
 
   useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const steps = el.querySelectorAll<HTMLElement>("[data-step]");
-    if (typeof IntersectionObserver === "undefined") return;
-    const watch = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setLayer(Number((entry.target as HTMLElement).dataset.step));
-        }
-      },
-      { rootMargin: "-42% 0px -42% 0px" },
-    );
-    steps.forEach((node) => watch.observe(node));
-    return () => watch.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const el = root.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const heroEl = hero.current;
-    const sections = NAV.map((item) => el.querySelector<HTMLElement>(`#${item.id}`)).filter(
-      (node): node is HTMLElement => node !== null,
-    );
-    const observed = heroEl ? [heroEl, ...sections] : sections;
-    const watch = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          if (entry.target === heroEl) setActiveSection(null);
-          else if (entry.target.id) setActiveSection(entry.target.id);
-        }
-      },
-      { rootMargin: "-35% 0px -55% 0px" },
-    );
-    observed.forEach((node) => watch.observe(node));
-    return () => watch.disconnect();
-  }, []);
-
-  useEffect(() => {
     if (!menuOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menu.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
-  const entryTo = user ? "/watchlist" : "/login";
-  const entryLabel = user ? t("landing.cta.open") : t("landing.cta.signInShort");
-  const buildCommit = typeof __AIDSS_COMMIT__ === "string" && __AIDSS_COMMIT__ ? __AIDSS_COMMIT__ : null;
-
+  const links = NAV.map(({ id, label }) => (
+    <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}
+      onClick={() => setMenuOpen(false)} className="lp-nav-link">
+      {t(label)}
+    </a>
+  ));
   return (
-    <div ref={root} className="lp min-h-screen">
+    <div ref={root} className="lp min-h-screen" data-checking={loading}>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[3px] focus:bg-[var(--lp-accent-fill)] focus:px-4 focus:py-2 focus:text-[var(--lp-ink)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:min-h-11 focus:rounded-[3px] focus:bg-[var(--lp-accent-fill)] focus:px-4 focus:py-3 focus:text-[var(--lp-ink)]"
       >
         {t("landing.skipToMain")}
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-[var(--lp-line)] bg-[var(--lp-ink)]">
-        <div className="mx-auto flex max-w-[88rem] items-center gap-2 px-5 sm:gap-2 sm:px-6 lg:gap-4 lg:px-8">
-          <Link to="/" className="flex min-h-14 shrink-0 items-center gap-2 text-[var(--lp-text)]">
+      <header className="lp-header sticky top-0 z-30 border-b border-[var(--lp-line)] bg-[var(--lp-ink)]"
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+        }}>
+        <div className="lp-wrap lp-bar">
+          <a href="#main-content" className="lp-brand gap-2" aria-label={t("app.shortName")} onClick={() => setMenuOpen(false)}>
             <img src="/logo-symbol.svg" alt="" width="22" height="22" className="h-[22px] w-[22px]" />
             <span className="text-base font-semibold">{t("app.shortName")}</span>
-          </Link>
+          </a>
 
-          <nav
-            aria-label={t("landing.nav.label")}
-            className="ml-2 hidden items-center gap-0 md:flex lg:ml-8 lg:gap-1"
-          >
-            {NAV.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                aria-current={activeSection === item.id ? "location" : undefined}
-                className="lp-nav-link inline-flex min-h-11 items-center whitespace-nowrap px-2 text-sm text-[var(--lp-muted)] transition-colors hover:text-[var(--lp-text)] lg:px-3"
-              >
-                {t(item.label)}
-              </a>
-            ))}
+          <nav aria-label={t("landing.nav.label")}>
+            {links}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
-            <LocaleSwitch locale={locale} onChange={setLocale} label={t("nav.language")} />
-            <Link
-              to={entryTo}
-              className={`${ACTION_CLASS} hidden whitespace-nowrap bg-[var(--lp-accent-fill)] text-[var(--lp-ink)] hover:bg-[var(--lp-accent)] sm:inline-flex md:px-4 lg:px-6`}
-            >
-              {entryLabel}
-            </Link>
-            <button
-              type="button"
-              aria-expanded={menuOpen}
-              aria-controls="lp-menu"
-              onClick={() => setMenuOpen((was) => !was)}
-              className="lp-menu-toggle inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap px-2 text-sm text-[var(--lp-text)] transition-colors hover:text-[var(--lp-accent)] active:text-[var(--lp-accent)] md:hidden"
-            >
-              {menuOpen ? t("landing.nav.closeMenu") : t("landing.nav.menu")}
-            </button>
-          </div>
+          <LocaleSwitch />
+          <Link data-access="" to={user ? "/watchlist" : "/login"} className="font-semibold">
+            {user ? t("landing.footer.watchlist") : t("landing.cta.signInShort")}
+          </Link>
+          <button
+            ref={menu}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="lp-menu"
+            aria-label={menuOpen ? t("landing.nav.closeMenu") : undefined}
+            onClick={() => setMenuOpen((was) => !was)}
+          >
+            {t("landing.nav.menu")}
+          </button>
         </div>
 
-        {menuOpen && (
-          <nav
-            id="lp-menu"
-            aria-label={t("landing.nav.label")}
-            className="border-t border-[var(--lp-line)] px-5 pb-4 pt-2 md:hidden"
-          >
-            {NAV.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                aria-current={activeSection === item.id ? "location" : undefined}
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center text-[var(--lp-text)] transition-colors hover:text-[var(--lp-accent)] active:text-[var(--lp-accent)]"
-              >
-                {t(item.label)}
-              </a>
-            ))}
-            <Link
-              to={entryTo}
-              className={`${ACTION_CLASS} mt-2 flex w-full bg-[var(--lp-accent-fill)] text-[var(--lp-ink)]`}
-            >
-              {entryLabel}
-            </Link>
-          </nav>
-        )}
+        <nav id="lp-menu" hidden={!menuOpen} aria-label={t("landing.nav.label")}
+          className="lp-wrap border-t border-[var(--lp-line)] py-2">
+          {links}
+        </nav>
       </header>
 
-      <main id="main-content">
-        <Hero heroRef={hero} stackRef={heroStack} registrationState={registrationState} />
+      <main id="main-content" tabIndex={-1}>
+        <Hero access={access} />
         <SampleCard />
         <Confidence />
-        <Layers layer={layer} />
+        <Layers />
         <Limits />
         <Features signedIn={Boolean(user)} />
-        <Closing registrationState={registrationState} />
+        <Closing access={access} />
       </main>
 
       <footer className="border-t border-[var(--lp-line)]">
-        <div className="mx-auto grid max-w-[88rem] gap-10 px-5 py-12 sm:px-8 lg:grid-cols-12">
+        <div className="lp-wrap lp-columns grid gap-6 py-10 lg:grid-cols-12 lg:gap-10 lg:py-12">
           <div className="lg:col-span-6">
             <div className="flex items-center gap-2">
               <img src="/logo-symbol.svg" alt="" width="22" height="22" className="h-[22px] w-[22px]" />
-              <span className="text-base font-semibold">{t("app.shortName")}</span>
+              <span className="font-semibold">{t("app.shortName")}</span>
             </div>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--lp-muted)]">
               <span className="font-semibold text-[var(--lp-text)]">{t("disclaimer.title")}. </span>
               {t("disclaimer.long")}
             </p>
           </div>
-          <nav aria-label={t("landing.footer.sectionsLabel")} className="lg:col-span-2 lg:col-start-8">
-            <ul>
-              {NAV.map((item) => (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    className="inline-flex min-h-11 items-center text-sm text-[var(--lp-muted)] transition-colors hover:text-[var(--lp-text)]"
-                  >
-                    {t(item.label)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <nav aria-label={t("landing.footer.label")} className="lg:col-span-3 lg:col-start-10">
-            <ul>
-              <li>
-                <Link
-                  to={entryTo}
-                  className="inline-flex min-h-11 items-center text-sm text-[var(--lp-muted)] transition-colors hover:text-[var(--lp-text)]"
-                >
-                  {user ? t("landing.cta.open") : t("landing.footer.login")}
-                </Link>
-              </li>
-              <li>
-                <a
-                  href={REPO_URL}
-                  className="inline-flex min-h-11 items-center text-sm text-[var(--lp-muted)] transition-colors hover:text-[var(--lp-text)]"
-                >
-                  {t("landing.footer.repo")}
-                </a>
-              </li>
-            </ul>
+          <nav aria-label={t("landing.footer.label")} className="lp-pair grid gap-x-6 lg:col-span-5 lg:col-start-8">
+            {links}
+            <Link data-access="" to={user ? "/watchlist" : "/login"} className="lp-nav-link">
+              {user ? t("landing.cta.open") : t("landing.footer.login")}
+            </Link>
+            <a href={REPOSITORY} className="lp-nav-link underline underline-offset-4">{t("landing.footer.source")}</a>
           </nav>
         </div>
-        <div className="mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-2 px-5 pb-10 text-xs text-[var(--lp-faint)] sm:px-8">
-          <p>{t("landing.footer.copyright", { year: new Date().getFullYear() })}</p>
-          {buildCommit && (
-            <p data-build-commit>{t("landing.footer.commit", { commit: buildCommit })}</p>
-          )}
-        </div>
+        <p className="lp-wrap flex flex-wrap justify-between gap-3 pb-10 text-xs text-[var(--lp-faint)]">
+          <span suppressHydrationWarning>{t("landing.footer.copyright", { year: new Date().getFullYear() })}</span>
+          <span>{build ? t("landing.footer.build", { version: build }) : t("landing.footer.development")}</span>
+        </p>
       </footer>
     </div>
   );
 }
 
-function LocaleSwitch({
-  locale,
-  onChange,
-  label,
-}: {
-  locale: Locale;
-  onChange: (next: Locale) => void;
-  label: string;
-}) {
+function LocaleSwitch() {
+  const { locale, setLocale, t } = useI18n();
   return (
-    <div role="group" aria-label={label} className="flex overflow-hidden rounded-[3px] border border-[var(--lp-line)]">
+    <div role="group" aria-label={t("nav.language")} className="lp-switch">
       {(["id", "en"] as const).map((option) => (
         <button
           key={option}
           type="button"
-          onClick={() => onChange(option)}
+          lang={option}
+          aria-label={t(`landing.nav.${option}Name`)}
+          onClick={() => setLocale(option)}
           aria-pressed={locale === option}
-          className={`min-h-11 min-w-11 px-2 text-xs uppercase transition-colors ${
-            locale === option
-              ? "bg-[var(--lp-ink-raised)] text-[var(--lp-text)] shadow-[inset_0_-2px_0_var(--lp-accent)]"
-              : "text-[var(--lp-muted)] hover:text-[var(--lp-text)] active:text-[var(--lp-accent)]"
-          }`}
         >
-          {option}
+          {t(`landing.nav.${option}`)}
         </button>
       ))}
     </div>
