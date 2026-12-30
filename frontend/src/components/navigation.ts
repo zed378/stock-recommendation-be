@@ -13,7 +13,10 @@ type Group = { label: MessageKey; items: Item[] };
 
 const INTELLIGENCE: Group = {
   label: "nav.group.intelligence",
-  items: [{ to: "/picks", label: "nav.picks" }],
+  items: [
+    { to: "/picks", label: "nav.picks" },
+    { to: "/market-overview", label: "nav.marketOverview" },
+  ],
 };
 
 const RESEARCH: Group = {

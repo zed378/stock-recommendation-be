@@ -275,7 +275,7 @@ describe("landing page structure and behaviour", () => {
     const signed = render(<Harness signedIn />);
     const signedFeatures = signed.container.querySelector("#ruang")!;
     const hrefs = Array.from(signedFeatures.querySelectorAll("a[href]")).map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/watchlist", "/picks", "/portfolio", "/monitoring"]);
+    expect(hrefs).toEqual(["/watchlist", "/picks", "/market-overview", "/portfolio", "/monitoring"]);
     signed.unmount();
   });
 

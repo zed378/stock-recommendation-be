@@ -34,6 +34,7 @@ export const loaders = {
   Profile: () => import("@/pages/Profile"),
   Admin: () => import("@/pages/Admin"),
   StockPicks: () => import("@/pages/StockPicks"),
+  MarketOverview: () => import("@/pages/MarketOverview"),
   Monitoring: () => import("@/pages/Monitoring"),
 } satisfies Record<string, () => Promise<PageModule>>;
 
@@ -49,4 +50,5 @@ export const Shared = page(loaders.Shared, "Shared");
 export const Profile = page(loaders.Profile, "Profile");
 export const Admin = page(loaders.Admin, "Admin");
 export const StockPicks = page(loaders.StockPicks, "StockPicks");
+export const MarketOverview = page(loaders.MarketOverview, "MarketOverview");
 export const Monitoring = page(loaders.Monitoring, "Monitoring");

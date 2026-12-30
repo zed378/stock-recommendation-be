@@ -201,6 +201,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assets/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Tickers
+         * @description Read-only ticker lookup for any role allowed to read analysis.
+         *
+         *     `/admin/issuers` stays restricted to admins, so the header search reads
+         *     only non-editorial fields from listed issuers and active assets here.
+         */
+        get: operations["search_tickers_assets_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assets": {
         parameters: {
             query?: never;
@@ -1587,6 +1610,32 @@ export interface paths {
          *     rules appears in the filter without a second edit somewhere else.
          */
         get: operations["scan_criteria_market_scan_criteria_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/market-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Market Overview
+         * @description End-of-session breadth, totals, movers, and sector performance.
+         *
+         *     Read-only over stored `daily_trading_summaries` and sector metadata from
+         *     `assets` (falling back to `issuers` when an issuer has no `Asset` row or
+         *     blank sector). Every figure reports how many issuers it covers, how many
+         *     were excluded and why, and whether the session looks incomplete against the
+         *     previous 20 stored sessions.
+         */
+        get: operations["market_overview_market_overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3603,6 +3652,76 @@ export interface components {
             /** Updated */
             updated: number;
         };
+        /** MarketBreadthResponse */
+        MarketBreadthResponse: {
+            /** Advancers */
+            advancers: number | null;
+            /** Decliners */
+            decliners: number | null;
+            /** Unchanged */
+            unchanged: number | null;
+            /** Advancers Pct */
+            advancers_pct: string | null;
+            /** Decliners Pct */
+            decliners_pct: string | null;
+            /** Unchanged Pct */
+            unchanged_pct: string | null;
+            coverage: components["schemas"]["OverviewCoverageResponse"];
+        };
+        /** MarketMoverResponse */
+        MarketMoverResponse: {
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name?: string | null;
+            /** Sector */
+            sector?: string | null;
+            /** Close */
+            close?: string | null;
+            /** Previous Close */
+            previous_close?: string | null;
+            /** Change */
+            change?: string | null;
+            /** Change Pct */
+            change_pct?: string | null;
+            /** Volume */
+            volume?: string | null;
+            /** Value */
+            value?: string | null;
+        };
+        /** MarketMoversResponse */
+        MarketMoversResponse: {
+            /** Limit */
+            limit: number;
+            /** Gainers */
+            gainers?: components["schemas"]["MarketMoverResponse"][];
+            /** Losers */
+            losers?: components["schemas"]["MarketMoverResponse"][];
+            price_change_coverage: components["schemas"]["OverviewCoverageResponse"];
+            /** By Value */
+            by_value?: components["schemas"]["MarketMoverResponse"][];
+            value_coverage: components["schemas"]["OverviewCoverageResponse"];
+            /** By Volume */
+            by_volume?: components["schemas"]["MarketMoverResponse"][];
+            volume_coverage: components["schemas"]["OverviewCoverageResponse"];
+        };
+        /** MarketOverviewResponse */
+        MarketOverviewResponse: {
+            /** Session Date */
+            session_date: string | null;
+            /** Source */
+            source: string;
+            /** Sector Source */
+            sector_source: string;
+            completeness: components["schemas"]["SessionCompletenessResponse"];
+            coverage: components["schemas"]["OverviewCoverageResponse"];
+            breadth: components["schemas"]["MarketBreadthResponse"];
+            totals: components["schemas"]["MarketTotalsResponse"];
+            top_movers: components["schemas"]["MarketMoversResponse"];
+            sector_performance: components["schemas"]["SectorPerformanceResponse"];
+            /** Caveat */
+            caveat: string;
+        };
         /**
          * MarketScanResponse
          * @description One issuer's result from the whole-market scan.
@@ -3628,6 +3747,15 @@ export interface components {
             signals?: {
                 [key: string]: unknown;
             };
+        };
+        /** MarketTotalsResponse */
+        MarketTotalsResponse: {
+            /** Total Value */
+            total_value: string | null;
+            value_coverage: components["schemas"]["OverviewCoverageResponse"];
+            /** Total Volume */
+            total_volume: string | null;
+            volume_coverage: components["schemas"]["OverviewCoverageResponse"];
         };
         /** NewsScheduleCreate */
         NewsScheduleCreate: {
@@ -3808,6 +3936,22 @@ export interface components {
          * @enum {string}
          */
         OutputLanguage: "id" | "en";
+        /**
+         * OverviewCoverageResponse
+         * @description How many session rows fed a figure, and why the rest were excluded.
+         */
+        OverviewCoverageResponse: {
+            /** Total Rows */
+            total_rows: number;
+            /** Covered */
+            covered: number;
+            /** Excluded */
+            excluded: number;
+            /** Excluded Reasons */
+            excluded_reasons?: {
+                [key: string]: number;
+            };
+        };
         /** Page[AdminUserResponse] */
         Page_AdminUserResponse_: {
             /** Items */
@@ -4278,6 +4422,67 @@ export interface components {
              */
             limit: number;
         };
+        /** SectorPerformanceItemResponse */
+        SectorPerformanceItemResponse: {
+            /** Sector */
+            sector: string;
+            /** Issuers Covered */
+            issuers_covered: number;
+            /** Advancers */
+            advancers: number;
+            /** Decliners */
+            decliners: number;
+            /** Unchanged */
+            unchanged: number;
+            /** Equal Weight Change Pct */
+            equal_weight_change_pct: string;
+            /** Median Change Pct */
+            median_change_pct: string;
+            /** Total Value */
+            total_value?: string | null;
+            /** Value Covered */
+            value_covered: number;
+            /** Value Excluded */
+            value_excluded: number;
+            /** Total Volume */
+            total_volume?: string | null;
+            /** Volume Covered */
+            volume_covered: number;
+        };
+        /** SectorPerformanceResponse */
+        SectorPerformanceResponse: {
+            /** Sectors */
+            sectors?: components["schemas"]["SectorPerformanceItemResponse"][];
+            coverage: components["schemas"]["OverviewCoverageResponse"];
+        };
+        /**
+         * SessionCompletenessResponse
+         * @description Whether a session's stored row count matches the previous 20 sessions.
+         *
+         *     `is_incomplete` is null when fewer than 20 prior stored sessions exist or
+         *     when the session has no rows, rather than guessing completeness.
+         */
+        SessionCompletenessResponse: {
+            /** Row Count */
+            row_count: number;
+            /** Prior Sessions Available */
+            prior_sessions_available: number;
+            /** Prior Window */
+            prior_window: number;
+            /** Threshold Pct */
+            threshold_pct: string;
+            /** Prior Median Row Count */
+            prior_median_row_count?: string | null;
+            /** Threshold Row Count */
+            threshold_row_count?: string | null;
+            /** Is Incomplete */
+            is_incomplete?: boolean | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "complete" | "incomplete_session" | "insufficient_prior_sessions" | "no_data";
+        };
         /** ShareRequest */
         ShareRequest: {
             /** Recipient Email */
@@ -4413,6 +4618,27 @@ export interface components {
             until?: string | null;
             /** Reason */
             reason?: string | null;
+        };
+        /**
+         * TickerSearchResult
+         * @description One matching ticker from the registered assets or listed-company directory.
+         */
+        TickerSearchResult: {
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name?: string | null;
+            /**
+             * Exchange
+             * @default IDX
+             */
+            exchange: string;
+            /** Sector */
+            sector?: string | null;
+            /** Sub Sector */
+            sub_sector?: string | null;
+            /** Registered */
+            registered: boolean;
         };
         /**
          * Timeframe
@@ -4827,6 +5053,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_tickers_assets_search_get: {
+        parameters: {
+            query: {
+                /** @description Matches ticker code or company name */
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TickerSearchResult"][];
                 };
             };
             /** @description Validation Error */
@@ -6977,6 +7236,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": string[];
+                };
+            };
+        };
+    };
+    market_overview_market_overview_get: {
+        parameters: {
+            query?: {
+                /** @description End-of-session date to summarize. Defaults to the newest stored session. */
+                session_date?: string | null;
+                movers_limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
