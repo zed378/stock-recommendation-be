@@ -53,7 +53,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               aria-expanded={open}
               aria-controls={listId}
               onClick={() => toggle(group.label)}
-              className={`flex min-h-9 w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-[0.65rem] font-medium uppercase tracking-wider transition-colors hover:bg-hover/60 hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
+              className={`flex min-h-9 w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-[0.65rem] font-medium uppercase tracking-wider transition-colors hover:bg-hover/60 hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise max-sm:min-h-11 ${
                 here ? "text-muted" : "text-faint"
               }`}
             >
@@ -89,7 +89,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     end={item.end}
                     onClick={onNavigate}
                     className={({ isActive }) =>
-                      `block rounded-md px-3 py-1.5 text-sm transition-colors ${
+                      `block rounded-md px-3 py-1.5 text-sm transition-colors max-sm:flex max-sm:min-h-11 max-sm:items-center ${
                         isActive
                           ? "bg-hover font-medium text-ink"
                           : "text-muted hover:bg-hover/60 hover:text-ink"

@@ -71,6 +71,18 @@ class AssetResponse(ORMModel):
     currency: str
 
 
+class TickerSearchResult(BaseModel):
+    """One matching ticker from the registered assets or listed-company directory."""
+
+    ticker: str
+    name: str | None = None
+    exchange: str = "IDX"
+    sector: str | None = None
+    sub_sector: str | None = None
+    #: True when the platform already holds an active Asset row for this ticker.
+    registered: bool
+
+
 class CandleResponse(BaseModel):
     timestamp: datetime
     open: Decimal
