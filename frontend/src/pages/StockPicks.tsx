@@ -76,12 +76,18 @@ export function StockPicks() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-lg font-semibold text-ink">{t("picks.title")}</h1>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex overflow-hidden rounded-md border border-line">
+          <div
+            role="group"
+            aria-label={t("picks.horizon")}
+            className="flex overflow-hidden rounded-md border border-line"
+          >
             {HORIZONS.map((option) => (
               <button
                 key={option}
+                type="button"
+                aria-pressed={horizon === option}
                 onClick={() => setHorizon(option)}
-                className={`px-3 py-1 font-mono text-xs transition-colors max-sm:min-h-11 max-sm:min-w-11 ${
+                className={`px-3 py-1 font-mono text-xs transition-colors max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
                   horizon === option ? "bg-hover text-ink" : "text-faint hover:text-muted"
                 }`}
               >
@@ -90,7 +96,7 @@ export function StockPicks() {
             ))}
           </div>
 
-          <label className="flex items-center gap-1.5 text-xs text-muted">
+          <label className="flex items-center gap-1.5 text-xs text-muted max-sm:min-h-11">
             <input
               type="checkbox"
               checked={watchlistOnly}
@@ -100,7 +106,7 @@ export function StockPicks() {
             {t("picks.watchlistOnly")}
           </label>
 
-          <label className="flex items-center gap-1.5 text-xs text-muted">
+          <label className="flex items-center gap-1.5 text-xs text-muted max-sm:min-h-11">
             <input
               type="checkbox"
               checked={nearLimitOnly}

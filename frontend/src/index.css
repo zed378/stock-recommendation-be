@@ -108,6 +108,12 @@ select:disabled,
   cursor: not-allowed;
 }
 
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline: 2px solid var(--color-rise);
+  outline-offset: 2px;
+}
+
 @keyframes aidss-dash-flow {
   from {
     stroke-dashoffset: 36;

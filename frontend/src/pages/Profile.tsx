@@ -70,15 +70,6 @@ export function Profile() {
     onError: (caught: Error) => setError(caught.message),
   });
 
-  if (preferences.isLoading || !draft) return <Loading />;
-  if (preferences.isError)
-    return (
-      <ErrorNote
-        message={(preferences.error as Error).message}
-        onRetry={() => preferences.refetch()}
-      />
-    );
-
   const stated = new Set(preferences.data?.stated ?? []);
 
   return (
@@ -92,55 +83,69 @@ export function Profile() {
 
       <RiskScreening />
 
-      <Card title={t("profile.howYouInvest")}>
-        <div className="space-y-5">
-          {FIELDS.map(({ key, options }) => (
-            <Field
-              key={key}
-              label={t(`profile.${key}` as MessageKey)}
-              hint={t(`profile.${key}.hint` as MessageKey)}
-            >
-              {/* Radio buttons rather than a select. There are three options
-                  with real consequences, and a collapsed control hides two of
-                  them behind a click on the screen whose whole purpose is to
-                  make the reader consider all three. */}
-              <div className="flex flex-wrap gap-2">
-                {options.map((option) => {
-                  const active = draft[key] === option;
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => {
-                        setDraft({ ...draft, [key]: option } as Draft);
-                        save.mutate({ [key]: option } as Update);
-                      }}
-                      className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
-                        active
-                          ? "border-rise/50 bg-rise/10 text-ink"
-                          : "border-line text-muted hover:text-ink"
-                      }`}
-                    >
-                      {t(`profile.${key}.${option}` as MessageKey)}
-                    </button>
-                  );
-                })}
-                {/* Says plainly whether this is an answer or a stand-in. An
-                    inferred or defaulted preference reflected back as though
-                    the reader chose it is how a product starts being confidently
-                    wrong about people. */}
-                {!stated.has(key) && (
-                  <span className="self-center text-xs text-faint">
-                    {t("profile.notStated")}
-                  </span>
-                )}
-              </div>
-            </Field>
-          ))}
-        </div>
+      {preferences.isError ? (
+        <ErrorNote
+          message={(preferences.error as Error).message}
+          onRetry={() => preferences.refetch()}
+        />
+      ) : preferences.isLoading || !draft ? (
+        <Loading />
+      ) : (
+        <Card title={t("profile.howYouInvest")}>
+          <div className="space-y-5">
+            {FIELDS.map(({ key, options }) => (
+              <Field
+                key={key}
+                label={t(`profile.${key}` as MessageKey)}
+                hint={t(`profile.${key}.hint` as MessageKey)}
+              >
+                {/* Radio buttons rather than a select. There are three options
+                    with real consequences, and a collapsed control hides two of
+                    them behind a click on the screen whose whole purpose is to
+                    make the reader consider all three. */}
+                <div
+                  role="group"
+                  aria-label={t(`profile.${key}` as MessageKey)}
+                  className="flex flex-wrap gap-2"
+                >
+                  {options.map((option) => {
+                    const active = draft[key] === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setDraft({ ...draft, [key]: option } as Draft);
+                          save.mutate({ [key]: option } as Update);
+                        }}
+                        className={`rounded-md border px-3 py-1.5 text-sm transition-colors max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
+                          active
+                            ? "border-rise/50 bg-rise/10 text-ink"
+                            : "border-line text-muted hover:text-ink"
+                        }`}
+                      >
+                        {t(`profile.${key}.${option}` as MessageKey)}
+                      </button>
+                    );
+                  })}
+                  {/* Says plainly whether this is an answer or a stand-in. An
+                      inferred or defaulted preference reflected back as though
+                      the reader chose it is how a product starts being confidently
+                      wrong about people. */}
+                  {!stated.has(key) && (
+                    <span className="self-center text-xs text-faint">
+                      {t("profile.notStated")}
+                    </span>
+                  )}
+                </div>
+              </Field>
+            ))}
+          </div>
 
-        <Caveat>{t("profile.framingCaveat")}</Caveat>
-      </Card>
+          <Caveat>{t("profile.framingCaveat")}</Caveat>
+        </Card>
+      )}
     </div>
   );
 }
