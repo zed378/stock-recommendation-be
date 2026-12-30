@@ -48,3 +48,10 @@ accessible names.
 
 For UI, copy, and layout work, the project owner's `antislop` skills apply: no decorative metrics, no
 unexplained badges, copy that says what the control does.
+
+## Analysis Platform UI Revamp
+
+The shared frontend also hosts the analysis-platform screens (navigation groups, ticker search, portfolio
+risk and simulation, 7-tab asset workspace, evidence reading order, market overview, shared `Freshness`
+component, self-hosted `Inter` and `IBM Plex Mono`, and raised `--color-faint` contrast). Those additions are
+documented in `04-ANALYSIS-PLATFORM-REVAMP.md`.
