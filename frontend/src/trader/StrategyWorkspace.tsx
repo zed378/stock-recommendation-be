@@ -84,7 +84,7 @@ export function StrategyWorkspace() {
           const active = list.some((d) => d.id === tab) ? tab : COMPARE;
           return (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-3">
                 <div className="min-w-0 flex-1">
                   <TabStrip
                     label={t("trader.strat.tabs")}
@@ -203,8 +203,9 @@ function CompareTab({
   const { t, dateTime } = useI18n();
   return (
     <Card
+      className="max-sm:[&>header]:flex-wrap"
       title={
-        <h2 className="flex items-center gap-2 text-sm font-medium text-ink">
+        <h2 className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
           {t("trader.strat.compare.title")}
           <OriginBadge origin="BACKTEST" />
         </h2>

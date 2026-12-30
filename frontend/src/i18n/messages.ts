@@ -265,7 +265,7 @@ export const id = {
   "watchlist.add": "Tambah emiten",
   "watchlist.addPlaceholder": "Kode emiten, misal BBCA",
   "watchlist.note": "Catatan",
-  "watchlist.notePlaceholder": "Kenapa emiten ini Anda pantau? (opsional)",
+  "watchlist.notePlaceholder": "Kenapa emiten ini Anda pantau?",
   "watchlist.remove": "Hapus",
   "watchlist.added": "Ditambahkan",
   "watchlist.adding": "Menambahkan…",
@@ -305,7 +305,7 @@ export const id = {
   "watchlist.categoryActionFailed": "Aksi kelompok gagal.",
 
   "watchlist.search": "Cari",
-  "watchlist.searchPlaceholder": "Kode, nama perusahaan, sektor, atau catatan Anda…",
+  "watchlist.searchPlaceholder": "Kode, nama, sektor, atau catatan…",
   "watchlist.searchHint": "Catatan Anda ikut dicari — di situlah alasan memantau biasanya ditulis.",
   "watchlist.searchResults": "{count} hasil untuk “{query}”",
   "watchlist.searchNothing": "Tidak ada yang cocok dengan “{query}”.",
@@ -747,6 +747,8 @@ export const id = {
   "journal.reflection": "Minta refleksi",
   "journal.reflecting": "Menyusun refleksi…",
   "journal.summary": "Ringkasan",
+  "journal.linked": "Terkait rekomendasi",
+  "journal.firstEntry": "Catatan pertama",
   "journal.delete": "Hapus",
 
   // --- chat --------------------------------------------------------------
@@ -2555,7 +2557,7 @@ export const en: Record<MessageKey, string> = {
   "watchlist.add": "Add ticker",
   "watchlist.addPlaceholder": "Ticker, e.g. BBCA",
   "watchlist.note": "Note",
-  "watchlist.notePlaceholder": "Why are you watching this one? (optional)",
+  "watchlist.notePlaceholder": "Why are you watching this ticker?",
   "watchlist.remove": "Remove",
   "watchlist.added": "Added",
   "watchlist.adding": "Adding…",
@@ -2591,7 +2593,7 @@ export const en: Record<MessageKey, string> = {
   "watchlist.categoryActionFailed": "The category action failed.",
 
   "watchlist.search": "Search",
-  "watchlist.searchPlaceholder": "Ticker, company, sector, or your own note…",
+  "watchlist.searchPlaceholder": "Ticker, company, sector, or note…",
   "watchlist.searchHint": "Your notes are searched too — that is where the reason usually lives.",
   "watchlist.searchResults": "{count} results for “{query}”",
   "watchlist.searchNothing": "Nothing matches “{query}”.",
@@ -3022,6 +3024,8 @@ export const en: Record<MessageKey, string> = {
   "journal.reflection": "Ask for a reflection",
   "journal.reflecting": "Writing a reflection…",
   "journal.summary": "Summary",
+  "journal.linked": "Linked to a recommendation",
+  "journal.firstEntry": "First entry",
   "journal.delete": "Delete",
 
   "chat.title": "Ask AI",

@@ -4,7 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n } from "@/i18n/context";
-import { Button, Spinner, lockScroll, unlockScroll } from "@/components/primitives";
+import { Button, Spinner } from "@/components/primitives";
+import { useDialogFocus } from "@/components/useDialogFocus";
 
 const SEARCH_LIMIT = 15;
 const DEBOUNCE_MS = 180;
@@ -73,6 +74,7 @@ export function TickerSearch() {
   const desktopInputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+  const shortcutOrigin = useRef<HTMLElement | null>(null);
 
   const desktopInputId = useId();
   const desktopListId = useId();
@@ -113,12 +115,12 @@ export function TickerSearch() {
     else setActiveIndex(-1);
   }, [results.length, debounced]);
 
-  const closeMobile = useCallback((restoreFocus = true) => {
+  const closeMobile = useCallback(() => {
     setMobileOpen(false);
-    if (restoreFocus) {
-      window.requestAnimationFrame(() => mobileTriggerRef.current?.focus());
-    }
+    (shortcutOrigin.current ?? mobileTriggerRef.current)?.focus();
+    shortcutOrigin.current = null;
   }, []);
+  const mobilePanel = useDialogFocus(mobileOpen, closeMobile);
 
   const selectItem = useCallback(
     (item: TickerSearchItem) => {
@@ -127,6 +129,7 @@ export function TickerSearch() {
       setActiveIndex(-1);
       setDesktopOpen(false);
       setMobileOpen(false);
+      shortcutOrigin.current = null;
       desktopInputRef.current?.blur();
     },
     [navigate],
@@ -143,8 +146,13 @@ export function TickerSearch() {
         !event.altKey &&
         !isEditableTarget(event.target);
       if (!isModK && !isSlash) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
 
       event.preventDefault();
+      const origin = document.activeElement;
+      if (origin instanceof HTMLElement && origin !== document.body && !desktopContainerRef.current?.contains(origin)) {
+        shortcutOrigin.current = origin;
+      }
       if (isDesktopViewport()) {
         desktopInputRef.current?.focus();
         setDesktopOpen(true);
@@ -168,23 +176,13 @@ export function TickerSearch() {
   }, [desktopOpen]);
 
   useEffect(() => {
-    if (!mobileOpen) return;
-    lockScroll();
-    const frame = window.requestAnimationFrame(() => mobileInputRef.current?.focus());
-    return () => {
-      window.cancelAnimationFrame(frame);
-      unlockScroll();
-    };
-  }, [mobileOpen]);
+    if (!mobileOpen || !window.matchMedia) return;
+    const desktop = window.matchMedia("(min-width: 640px)");
+    desktop.addEventListener("change", closeMobile);
+    return () => desktop.removeEventListener("change", closeMobile);
+  }, [mobileOpen, closeMobile]);
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>, isMobile: boolean) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      if (isMobile) closeMobile(true);
-      else setDesktopOpen(false);
-      return;
-    }
-
     if (event.key === "ArrowDown") {
       event.preventDefault();
       if (!isMobile && !desktopOpen) setDesktopOpen(true);
@@ -246,7 +244,14 @@ export function TickerSearch() {
             <p className="text-xs text-muted">
               {(search.error as Error | null)?.message ?? t("common.error")}
             </p>
-            <Button variant="ghost" size="sm" onClick={() => search.refetch()}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                (mobile ? mobileInputRef : desktopInputRef).current?.focus();
+                search.refetch();
+              }}
+            >
               {t("common.retry")}
             </Button>
           </div>
@@ -254,7 +259,7 @@ export function TickerSearch() {
 
         {trimmed && isEmpty && (
           <div role="status" className="px-3 py-3">
-            <p className="text-sm text-muted">{t("search.empty", { query: trimmed })}</p>
+            <p className="wrap-anywhere text-sm text-muted">{t("search.empty", { query: trimmed })}</p>
             <p className="mt-1 text-xs leading-relaxed text-faint">{t("search.emptyHint")}</p>
           </div>
         )}
@@ -285,18 +290,18 @@ export function TickerSearch() {
                   } ${selected ? "bg-hover text-ink" : "text-ink hover:bg-hover/60"}`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-sm font-semibold text-ink">{item.ticker}</span>
+                    <span className={`font-mono text-sm font-semibold text-ink ${selected ? "underline underline-offset-2" : ""}`}>{item.ticker}</span>
                     {!item.registered && (
                       <span className="shrink-0 text-[0.7rem] text-faint">
                         {t("search.unregistered")}
                       </span>
                     )}
                   </div>
-                  <div className="flex items-baseline justify-between gap-2 text-xs">
-                    <span className="min-w-0 truncate text-muted">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 wrap-anywhere text-xs">
+                    <span className="text-muted">
                       {item.name ?? t("search.unnamed")}
                     </span>
-                    {category && <span className="shrink-0 text-faint">{category}</span>}
+                    {category && <span className="text-faint">{category}</span>}
                   </div>
                 </div>
               );
@@ -325,7 +330,22 @@ export function TickerSearch() {
 
   return (
     <>
-      <div ref={desktopContainerRef} className="relative hidden min-w-0 flex-1 max-w-xs sm:block">
+      <div
+        ref={desktopContainerRef}
+        className="relative hidden min-w-0 flex-1 max-w-xs sm:block"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            shortcutOrigin.current = null;
+            setDesktopOpen(false);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          (shortcutOrigin.current ?? desktopInputRef.current)?.focus();
+          setDesktopOpen(false);
+        }}
+      >
         <label htmlFor={desktopInputId} className="sr-only">
           {t("search.label")}
         </label>
@@ -402,10 +422,11 @@ export function TickerSearch() {
               type="button"
               aria-hidden="true"
               tabIndex={-1}
-              onClick={() => closeMobile(true)}
+              onClick={closeMobile}
               className="absolute inset-0 bg-black/60"
             />
             <div
+              ref={mobilePanel}
               id={mobileDialogId}
               role="dialog"
               aria-modal="true"
@@ -426,7 +447,7 @@ export function TickerSearch() {
                     autoComplete="off"
                     spellCheck={false}
                     value={query}
-                    placeholder={t("search.placeholder")}
+                    placeholder={t("search.label")}
                     aria-autocomplete="list"
                     aria-expanded="true"
                     aria-controls={mobileListId}
@@ -452,7 +473,7 @@ export function TickerSearch() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => closeMobile(true)}
+                  onClick={closeMobile}
                   className="inline-flex min-h-11 shrink-0 items-center rounded-md px-3 text-xs font-medium text-muted transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
                 >
                   {t("search.close")}

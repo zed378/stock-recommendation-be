@@ -9,7 +9,7 @@ export function Limits() {
     <section id="batas" aria-labelledby="lp-limits-title" className="lp-paper">
       <div className="lp-wrap py-14 lg:py-24">
         <h2 id="lp-limits-title" className="lp-display lp-major lp-reveal max-w-4xl">
-          {t("landing.limits.titleA")} <em>{t("landing.limits.titleEm")}</em>
+          {`${t("landing.limits.titleA")} `}<em>{t("landing.limits.titleEm")}</em>
           {t("landing.limits.titleB")}
         </h2>
         <div className="lp-columns mt-8 grid gap-8 lg:mt-12 lg:grid-cols-12 lg:gap-10">

@@ -51,7 +51,7 @@ export function NotificationBell() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const bell = useRef<HTMLButtonElement>(null);
 
   const unread = useQuery({
     queryKey: ["notifications-unread-count"],
@@ -120,7 +120,7 @@ export function NotificationBell() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
-        triggerRef.current?.focus();
+        bell.current?.focus();
       }
     };
     document.addEventListener("mousedown", onPointerDown);
@@ -134,9 +134,15 @@ export function NotificationBell() {
   const count = unread.data ?? 0;
 
   return (
-    <div ref={container} className="relative">
+    <div
+      ref={container}
+      className="sm:relative"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
-        ref={triggerRef}
+        ref={bell}
         type="button"
         onClick={() => setOpen((was) => !was)}
         aria-label={count > 0 ? t("notif.unread", { count }) : t("notif.open")}
@@ -156,19 +162,19 @@ export function NotificationBell() {
             // theme already means something - green is a rise, amber is a
             // `watchlist` stance - and a badge borrowing one would say
             // something about the contents it has not read.
-            className="absolute -right-0.5 -top-0.5 max-sm:right-1 max-sm:top-1 min-w-[1.05rem] rounded-full bg-ink px-1 text-[0.625rem] font-semibold leading-[1.05rem] text-surface"
+            className="absolute right-0 -top-0.5 max-sm:right-1 max-sm:top-1 min-w-[1.05rem] rounded-full bg-ink px-1 text-[0.625rem] font-semibold leading-[1.05rem] text-surface"
           >
             {count > 99 ? "99+" : count}
           </span>
         )}
       </button>
 
-      {open && <NotificationPanel onClose={() => setOpen(false)} />}
+      {open && <NotificationPanel onClose={() => setOpen(false)} focusBell={() => bell.current?.focus()} />}
     </div>
   );
 }
 
-function NotificationPanel({ onClose }: { onClose: () => void }) {
+function NotificationPanel({ onClose, focusBell }: { onClose: () => void; focusBell: () => void }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const [includeRead, setIncludeRead] = useState(false);
@@ -210,6 +216,7 @@ function NotificationPanel({ onClose }: { onClose: () => void }) {
   });
 
   const unreadRows = (list.data ?? []).filter((row) => row.status !== "read");
+  const updateError = markRead.error ?? markAllRead.error;
 
   return (
     <div
@@ -223,7 +230,11 @@ function NotificationPanel({ onClose }: { onClose: () => void }) {
           {unreadRows.length > 0 && (
             <button
               type="button"
-              onClick={() => markAllRead.mutate()}
+              onClick={() => {
+                focusBell();
+                markRead.reset();
+                markAllRead.mutate();
+              }}
               disabled={markAllRead.isPending}
               className="rounded px-1 text-xs text-muted transition-colors hover:text-ink disabled:opacity-50 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
             >
@@ -234,12 +245,13 @@ function NotificationPanel({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
+      {updateError && <div role="alert"><ErrorNote message={updateError.message} /></div>}
       <div className="max-h-104 overflow-y-auto">
         {list.isLoading && <Loading label={t("common.loading")} />}
         {list.error && (
           <ErrorNote
             message={(list.error as Error).message}
-            onRetry={() => list.refetch()}
+            onRetry={() => { focusBell(); list.refetch(); }}
           />
         )}
         {list.data && list.data.length === 0 && (
@@ -249,7 +261,11 @@ function NotificationPanel({ onClose }: { onClose: () => void }) {
           <NotificationRow
             key={row.id}
             notification={row}
-            onRead={() => markRead.mutate(row.id)}
+            onRead={() => {
+              focusBell();
+              markAllRead.reset();
+              markRead.mutate(row.id);
+            }}
             onNavigate={onClose}
           />
         ))}
@@ -455,7 +471,7 @@ function body(
     return t("notif.body.screen_matched", {
       screen: context.screen_name,
       matched: context.matched,
-      considered: typeof context.considered === "number" ? context.considered : 0,
+      considered: typeof context.considered === "number" ? context.considered : t("common.none"),
       tickers: tickers.join(", ") || "—",
     });
   }

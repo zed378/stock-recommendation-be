@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { I18nContext, type I18n } from "@/i18n/context";
 import { locales, type MessageKey } from "@/i18n/messages";
-import { lockScroll, Modal, unlockScroll } from "@/components/primitives";
+import { Modal } from "@/components/primitives";
+import { lockScroll, unlockScroll } from "@/components/useDialogFocus";
 
 const i18n: I18n = {
   locale: "en",

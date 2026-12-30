@@ -46,7 +46,7 @@ describe("TabStrip", () => {
     const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
     const { rerender } = render(<TabStrip tabs={[...tabs]} active="chart" onChange={() => {}} />);
-    scrollIntoView.mockClear();
+    expect(scrollIntoView).not.toHaveBeenCalled();
 
     rerender(<TabStrip tabs={[...tabs]} active="news" onChange={() => {}} />);
 
@@ -54,6 +54,17 @@ describe("TabStrip", () => {
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
     // @ts-expect-error restoring the jsdom default (the method does not exist there)
     delete Element.prototype.scrollIntoView;
+  });
+
+  it("reveals a focused tab before the user selects it", () => {
+    const onChange = vi.fn();
+    render(<TabStrip tabs={[...tabs]} active="chart" onChange={onChange} />);
+    const news = screen.getByRole("button", { name: "News" });
+    news.scrollIntoView = vi.fn();
+    news.focus();
+    expect(news.scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Chart" })).toHaveAttribute("aria-current", "page");
   });
 
   it("does not fail where scrollIntoView is not implemented", () => {

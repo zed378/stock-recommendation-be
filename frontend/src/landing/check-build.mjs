@@ -159,6 +159,8 @@ async function keyboard(locale) {
   assert.match(text, id ? /Volume melemah/ : /Volume is weakening/);
   assert.match(text, id ? /BUKAN REKOMENDASI/ : /NOT A RECOMMENDATION/);
   assert.equal(role("article")[0].name.value, id ? "Emiten Contoh" : "Sample Issuer");
+  const titles = await evaluate(`Array.from(document.querySelectorAll('#lp-hero-title, #lp-limits-title'), el => el.textContent)`);
+  for (const title of titles) assert.ok(role("heading").some(n => n.name.value === title), `Accessible heading: ${title}`);
   const levels = role("heading").map(n => n.properties.find(p => p.name === "level").value.value);
   assert.equal(levels[0], 1);
   assert.equal(levels.filter(n => n === 1).length, 1);

@@ -29,9 +29,12 @@ export function TabStrip<T extends string>({
   label?: string;
 }) {
   const activeRef = useRef<HTMLButtonElement>(null);
+  const previous = useRef(tabs[0]?.id);
 
   useEffect(() => {
-    // Optional call: jsdom does not implement it.
+    // The first tab is already visible. Scrolling to it on mount skips the page heading.
+    if (previous.current === active) return;
+    previous.current = active;
     activeRef.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [active]);
 
@@ -48,8 +51,13 @@ export function TabStrip<T extends string>({
             ref={selected ? activeRef : undefined}
             type="button"
             aria-current={selected ? "page" : undefined}
+            onFocus={({ currentTarget }) => {
+              if (currentTarget.matches(":focus-visible")) {
+                currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+              }
+            }}
             onClick={() => onChange(item.id)}
-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors sm:py-2 ${
+            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors sm:py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rise ${
               selected ? "border-rise text-ink" : "border-transparent text-muted hover:text-ink"
             }`}
           >

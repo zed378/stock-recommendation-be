@@ -53,6 +53,7 @@ export function Login() {
   if (wantsSignup && registration === "pending") {
     return (
       <main className="mx-auto flex min-h-full max-w-sm flex-col items-center justify-center gap-4 px-4 text-center">
+        <h1 className="sr-only">{t("login.createAccount")}</h1>
         <p role="status" aria-busy="true">{t("landing.cta.checking")}</p>
         <Link to="/login" replace className="inline-flex min-h-11 items-center text-rise underline underline-offset-4">
           {t("auth.signIn")}
@@ -108,10 +109,10 @@ export function Login() {
         </div>
       </aside>
 
-      <div className="flex items-center justify-center px-4 py-12 lg:px-8">
+      <main className="flex items-center justify-center px-4 py-12 lg:px-8">
         <div className="w-full max-w-sm">
           <img src="/logo-symbol.svg" alt="" className="mb-4 h-40 w-40" />
-          <div className="mb-8 flex items-center justify-between">
+          <div className="mb-8 flex items-center justify-between gap-3">
             <div className="flex items-center gap-4">
               <div>
                 <h1 className="text-lg font-semibold text-ink">{t("app.name")}</h1>
@@ -121,7 +122,7 @@ export function Login() {
             <LocaleSwitch />
           </div>
 
-          <div className="mb-6 hidden lg:block">
+          <div className="max-lg:sr-only lg:mb-6">
             <h2 className="text-lg font-semibold text-ink">
               {t(mode === "signIn" ? "login.welcomeBack" : "login.createAccount")}
             </h2>
@@ -177,7 +178,7 @@ export function Login() {
             </Field>
 
             {error && (
-              <p className="rounded-md border border-fall/25 bg-fall/5 px-3 py-2 text-xs text-fall">
+              <p role="alert" className="rounded-md border border-fall/25 bg-fall/5 px-3 py-2 text-xs text-fall">
                 {error}
               </p>
             )}
@@ -200,7 +201,7 @@ export function Login() {
                     setParams(next, { replace: true });
                     setError(null);
                   }}
-                  className="min-h-11 text-rise underline underline-offset-4"
+                  className="min-h-11 min-w-11 text-rise underline underline-offset-4"
                 >
                   {t(mode === "signIn" ? "auth.signUp" : "auth.signIn")}
                 </button>
@@ -214,7 +215,7 @@ export function Login() {
             {t("disclaimer.short")}
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
@@ -231,7 +232,7 @@ function LocaleSwitch() {
     <div
       role="group"
       aria-label={t("nav.language")}
-      className="flex overflow-hidden rounded-md border border-line"
+      className="flex shrink-0 overflow-hidden rounded-md border border-line"
     >
       {(["id", "en"] as const).map((option) => (
         <button
@@ -239,8 +240,9 @@ function LocaleSwitch() {
           type="button"
           onClick={() => setLocale(option)}
           aria-pressed={locale === option}
-          className={`px-2 py-1 text-xs uppercase transition-colors ${locale === option ? "bg-hover text-ink" : "text-faint hover:text-muted"
-            }`}
+          className={`px-2 py-1 text-xs uppercase transition-colors focus-visible:-outline-offset-2 max-sm:min-h-11 max-sm:min-w-11 ${
+            locale === option ? "bg-hover font-semibold text-ink" : "text-faint hover:text-muted"
+          }`}
         >
           {option}
         </button>

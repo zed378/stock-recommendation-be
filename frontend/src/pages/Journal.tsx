@@ -89,7 +89,7 @@ export function Journal() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 wrap-anywhere">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-lg font-semibold text-ink">{t("journal.title")}</h1>
         {entries.data?.length ? (
@@ -99,15 +99,18 @@ export function Journal() {
         ) : null}
       </div>
 
+      {summary.isError && (
+        <div role="alert"><ErrorNote message={summary.error.message} onRetry={() => summary.refetch()} /></div>
+      )}
       {summary.data && summary.data.entries > 0 && (
         <Card title={t("journal.summary")}>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
             <Stat label={t("journal.title")} value={summary.data.entries} />
             <Stat
-              label="Linked to a recommendation"
+              label={t("journal.linked")}
               value={summary.data.linked_to_recommendation}
             />
-            <Stat label="First entry" value={date(summary.data.first_entry_at)} />
+            <Stat label={t("journal.firstEntry")} value={date(summary.data.first_entry_at)} />
           </dl>
         </Card>
       )}
@@ -178,12 +181,12 @@ export function Journal() {
           <ul className="divide-y divide-line">
             {entries.data.map((entry) => (
               <li key={entry.id} className="py-3 first:pt-0 last:pb-0">
-                <div className="flex items-baseline gap-3">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   {entry.ticker && (
                     <span className="font-mono text-sm text-rise">{entry.ticker}</span>
                   )}
-                  <p className="flex-1 text-sm text-ink/90">{entry.decision}</p>
-                  <span className="shrink-0 text-xs text-faint">
+                  <p className="flex-1 text-sm text-ink/90 max-sm:basis-2/3">{entry.decision}</p>
+                  <span className="ml-auto shrink-0 text-xs text-faint">
                     {dateTime(entry.created_at)}
                   </span>
                   <Button
@@ -195,6 +198,9 @@ export function Journal() {
                     {t("journal.delete")}
                   </Button>
                 </div>
+                {remove.isError && remove.variables === entry.id && (
+                  <div role="alert"><ErrorNote message={remove.error.message} /></div>
+                )}
                 {entry.note && (
                   <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-muted">
                     {entry.note}
@@ -224,6 +230,7 @@ function Reflection({ data }: { data: Record<string, unknown> }) {
   return (
     <Card
       title={t("journal.reflection")}
+      className="max-sm:[&_header_button]:min-h-11 max-sm:[&_header_button]:min-w-11 [&_button[aria-pressed=true]]:font-semibold [&_button:focus-visible]:-outline-offset-2"
       action={
         <LanguageSwitch
           showing={translation.showing}

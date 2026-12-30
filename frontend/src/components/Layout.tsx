@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "@/auth/context";
 import { useI18n } from "@/i18n/context";
@@ -31,6 +31,12 @@ export function Layout() {
   // The desktop column can be put away to give the page the whole width. The drawer on a narrow
   // screen is a separate thing and is unaffected.
   const sidebar = useSidebarVisible();
+  const desktopToggle = useRef<HTMLButtonElement>(null);
+  const wasVisible = useRef(sidebar.visible);
+  useEffect(() => {
+    if (wasVisible.current !== sidebar.visible) desktopToggle.current?.focus();
+    wasVisible.current = sidebar.visible;
+  }, [sidebar.visible]);
   // Stable identity. Not what fixed the drawer - it compares the path itself
   // now - but an inline arrow here was what made an effect depending on it run
   // on every render, and leaving that trap set for the next caller is worse
@@ -57,6 +63,7 @@ export function Layout() {
                 {t("app.shortName")}
               </NavLink>
               <button
+                ref={desktopToggle}
                 type="button"
                 onClick={sidebar.hide}
                 aria-label={t("nav.hideMenu")}
@@ -86,10 +93,12 @@ export function Layout() {
 
       <div className="flex min-h-screen w-full min-w-0 flex-col">
         <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
-          <div className="flex items-center gap-3 px-4 py-3 max-sm:gap-1 max-sm:px-2 max-sm:py-1.5">
+          <div className="relative flex items-center gap-3 px-4 py-3 max-sm:gap-1 max-sm:px-2 max-sm:py-1.5">
             <button
               onClick={() => setDrawerOpen(true)}
               aria-label={t("nav.openMenu")}
+              aria-haspopup="dialog"
+              aria-expanded={drawerOpen}
               className="rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-ink max-sm:inline-flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center lg:hidden"
             >
               {/* Drawn rather than imported: one glyph is not worth an icon
@@ -108,6 +117,7 @@ export function Layout() {
             {/* Brings the desktop column back. Only present while it is put away. */}
             {!sidebar.visible && (
               <button
+                ref={desktopToggle}
                 type="button"
                 onClick={sidebar.show}
                 aria-label={t("nav.openMenu")}
@@ -128,6 +138,7 @@ export function Layout() {
 
             <NavLink
               to="/"
+              aria-label={t("app.shortName")}
               className={`flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight text-ink max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center max-[23rem]:hidden ${
                 sidebar.visible ? "lg:hidden" : ""
               }`}
@@ -164,7 +175,8 @@ export function Layout() {
           <StateBar />
         </header>
 
-        <main className="w-full flex-1 px-4 py-6">
+        {/* Reverse tabbing must clear both the sticky header and the wrapped Trader status. */}
+        <main className="w-full flex-1 px-4 py-6 [&_:focus]:scroll-mt-52 lg:[&_:focus]:scroll-mt-32">
           <div className="mx-auto max-w-6xl">
             <Outlet />
           </div>
@@ -203,9 +215,9 @@ function LocaleSwitch({
           key={option}
           onClick={() => onChange(option)}
           aria-pressed={locale === option}
-          className={`px-2 py-1 text-xs uppercase transition-colors max-sm:min-h-11 max-sm:min-w-11 ${
+          className={`px-2 py-1 text-xs uppercase transition-colors focus-visible:-outline-offset-2 max-sm:min-h-11 max-sm:min-w-11 ${
             locale === option
-              ? "bg-hover text-ink"
+              ? "bg-hover font-semibold text-ink"
               : "text-faint hover:text-muted"
           }`}
         >

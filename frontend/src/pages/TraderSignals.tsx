@@ -302,7 +302,7 @@ function SettingsForm({ config }: { config: SignalsConfig }) {
         <legend className="text-xs font-medium text-muted">{t("trader.signals.f.horizons")}</legend>
         <div className="flex flex-wrap gap-4">
           {HORIZON_ORDER.map((h) => (
-            <label key={h} className="flex min-h-9 items-center gap-2 text-sm text-ink max-sm:min-h-11">
+            <label key={h} className="flex min-h-9 items-center gap-2 text-sm text-ink max-sm:min-h-11 max-sm:min-w-11">
               <input type="checkbox" className="h-4 w-4" checked={form.horizons.includes(h)} onChange={() => toggleHorizon(h)} />
               <span className="font-mono">{h}</span>
             </label>

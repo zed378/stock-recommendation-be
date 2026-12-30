@@ -15,7 +15,7 @@ export function Hero({ access }: { access: Access }) {
       <div className="lp-wrap lp-columns grid gap-6 pb-12 pt-10 lg:grid-cols-12 lg:gap-4 lg:pb-24 lg:pt-20">
         <div className="lp-intro min-w-0 lg:col-span-7 lg:self-center lg:pr-12">
           <h1 id="lp-hero-title" className="lp-display">
-            {t("landing.hero.titleA")}{" "}
+            {`${t("landing.hero.titleA")} `}
             <em className="text-[var(--lp-accent)]">{t("landing.hero.titleEm")}</em>
             {t("landing.hero.titleB")}
           </h1>

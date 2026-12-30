@@ -1,35 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/i18n/context";
+import { useDialogFocus } from "./useDialogFocus";
 
 /** Small shared pieces, kept in one file so the pages stay about their subject. */
-
-let scrollLocks = 0;
-let overflowBeforeLock = "";
-
-/**
- * Stop the page behind a dialog from scrolling, for as long as any dialog is open.
- *
- * Each dialog used to save `body.style.overflow` when it opened and put that value back when it
- * closed. With two dialogs open at once (a review dialog and the password dialog above it) the
- * second one saved "hidden", the two were removed in the order they were mounted, and the last
- * one to clean up restored "hidden": the page stayed locked after every dialog was gone, and only
- * a reload brought scrolling back. A count of open dialogs fixes that for any order and any
- * number: the original value is saved by the first and restored by the last.
- */
-export function lockScroll(): void {
-  if (scrollLocks === 0) {
-    overflowBeforeLock = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-  }
-  scrollLocks += 1;
-}
-
-export function unlockScroll(): void {
-  if (scrollLocks === 0) return;
-  scrollLocks -= 1;
-  if (scrollLocks === 0) document.body.style.overflow = overflowBeforeLock;
-}
 
 /**
  * A dialog rendered by the application rather than by the browser.
@@ -57,59 +31,9 @@ export function Modal({
   footer?: ReactNode;
   wide?: boolean;
 }) {
-  const panel = useRef<HTMLDivElement>(null);
-  // Captured before commit so a child's `autoFocus` (e.g. ConfirmDialog's Cancel)
-  // does not overwrite the trigger element that opened the dialog.
-  const [previousFocus] = useState<HTMLElement | null>(() =>
-    typeof document !== "undefined" && document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null,
-  );
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-        return;
-      }
-      if (event.key !== "Tab") return;
-
-      // Keep focus inside while it is open. Without this, tabbing walks into
-      // the page behind - which is still there, still clickable-looking, and
-      // now the keyboard is somewhere the user cannot see.
-      const focusable = panel.current?.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      );
-      if (!focusable?.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
-
-  // The page behind must not scroll under the dialog: a scrollbar that still
-  // works reads as though the dialog is optional. Counted, not saved per dialog,
-  // and kept apart from the key handler (whose effect re-runs whenever `onClose`
-  // changes identity): see `lockScroll`.
-  useEffect(() => {
-    lockScroll();
-    return () => {
-      unlockScroll();
-      // Skip focus restore during StrictMode's dev-only effect remount when the panel stays mounted.
-      if (!panel.current?.isConnected && previousFocus?.isConnected) {
-        previousFocus.focus();
-      }
-    };
-  }, [previousFocus]);
+  // React moves focus to autoFocus children before effects run.
+  const [opener] = useState(() => document.activeElement);
+  const panel = useDialogFocus(true, onClose, opener);
 
   return createPortal(
     <div
@@ -126,7 +50,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${wide ? "max-w-3xl" : "max-w-md"} overflow-hidden rounded-lg border border-line bg-raised shadow-xl`}
+        className={`w-full ${wide ? "max-w-3xl" : "max-w-md"} wrap-anywhere overflow-hidden rounded-lg border border-line bg-raised shadow-xl`}
       >
         <header className="border-b border-line px-4 py-3">
           <h2 className="text-sm font-medium text-ink">{title}</h2>
