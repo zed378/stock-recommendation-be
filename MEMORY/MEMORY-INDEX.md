@@ -119,3 +119,4 @@ One line per record, newest first. Add new entries at the top.
 - [Release 8db10cb (2026-12-31)](records/2026-12-31-release-8db10cb.md): dashboard and alert provenance deployed, migration d4f8a1c6e290; full suite not finished at deploy time
 - [Release 045d384 (2026-12-31)](records/2026-12-31-release-045d384.md): frontend QA fixes deployed, incl. the Profile click-to-save bug
 - [Release e96da30 (2027-01-01)](records/2027-01-01-release-e96da30.md): public-page revamp and Decision Lens branding deployed, frontend only
+- [Release bbe74b6 (2027-01-01)](records/2027-01-01-release-bbe74b6.md): partial workspace revamp and analysis PDF charts deployed, frontend only
