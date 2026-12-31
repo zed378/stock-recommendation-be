@@ -635,7 +635,8 @@ def test_additive_migration_preserves_source_rows() -> None:
     heads = script.get_heads()
     assert len(heads) == 1, f"Expected single Alembic head, got {heads}"
 
-    head_rev = script.get_revision(heads[0])
+    # Named by revision: later additive migrations move the head past this one.
+    head_rev = script.get_revision("b7e4c2a91f03")
     assert head_rev is not None
     assert head_rev.down_revision == "a1b2c3d4e5f6"
 
