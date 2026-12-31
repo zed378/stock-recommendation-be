@@ -59,7 +59,7 @@ export function AssetNewsTab({
                     href={url}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="text-sm text-ink/90 hover:text-rise"
+                    className="text-sm text-ink/90 hover:text-rise max-sm:min-h-11 max-sm:min-w-11"
                   >
                     {String(item.headline ?? "")}
                   </a>

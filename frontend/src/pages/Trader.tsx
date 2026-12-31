@@ -107,7 +107,12 @@ export function OriginPortfolioBlock({ data }: { data: OriginPortfolio }) {
       {data.positions.length === 0 ? (
         <p className="text-xs text-muted">{t("trader.portfolio.noPositions")}</p>
       ) : (
-        <div className="-mx-4 overflow-x-auto px-4">
+        <div
+          role="region"
+          aria-label={t(data.origin === "PAPER" ? "trader.portfolio.paperTitle" : "trader.portfolio.liveTitle")}
+          tabIndex={0}
+          className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-rise"
+        >
           <table className="w-full min-w-[30rem] text-left text-xs">
             <thead className="text-xs text-muted">
               <tr>
@@ -264,7 +269,12 @@ function LedgerAndExportPanel() {
           entries.length === 0 ? (
             <Empty message={t("trader.export.emptyLedger")} />
           ) : (
-            <div className="-mx-4 overflow-x-auto px-4">
+            <div
+              role="region"
+              aria-label={t("trader.export.title")}
+              tabIndex={0}
+              className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-rise"
+            >
               <table className="w-full min-w-[32rem] text-left text-sm">
                 <thead className="text-xs text-muted">
                   <tr>
@@ -318,7 +328,12 @@ function OpenOrders({ query }: { query: ReturnType<typeof useTraderQuery<Dashboa
               hint={t("trader.orders.checked", { when: dateTime(new Date(query.dataUpdatedAt)) })}
             />
           ) : (
-            <div className="-mx-4 overflow-x-auto px-4">
+            <div
+              role="region"
+              aria-label={t("trader.orders.title")}
+              tabIndex={0}
+              className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-rise"
+            >
               <table className="w-full min-w-[32rem] text-left text-sm">
                 <thead className="text-xs text-muted">
                   <tr>
@@ -352,7 +367,7 @@ function OpenOrders({ query }: { query: ReturnType<typeof useTraderQuery<Dashboa
       </PanelBody>
       {query.data && query.data.data.approvals_pending.length > 0 && (
         <p className="mt-3 text-sm">
-          <Link to="/trader/approvals" className="text-rise underline-offset-2 hover:underline">
+          <Link to="/trader/approvals" className="inline-flex items-center text-rise underline-offset-2 hover:underline max-sm:min-h-11">
             {t("nav.traderApprovals")} ({query.data.data.approvals_pending.length})
           </Link>
         </p>

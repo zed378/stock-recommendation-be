@@ -10,7 +10,7 @@ interface LayoutEditorProps {
   saving: boolean;
   error: string | null;
   onChange: (next: DashboardWidgetId[]) => void;
-  onSave: () => void;
+  onSave: React.MouseEventHandler<HTMLButtonElement>;
   onCancel: () => void;
   onReset: () => void;
 }
@@ -27,7 +27,7 @@ export function LayoutEditor({
   onReset,
 }: LayoutEditorProps) {
   const { t } = useI18n();
-  const pendingFocus = useRef<{ widget: DashboardWidgetId; dir: "up" | "down" } | null>(null);
+  const pendingFocus = useRef<{ widget: DashboardWidgetId; dir: "up" | "down" | "toggle" } | null>(null);
   const buttonRefs = useRef<Partial<Record<string, HTMLButtonElement | null>>>({});
 
   const hidden = available.filter((widget) => !draft.includes(widget));
@@ -54,11 +54,13 @@ export function LayoutEditor({
   };
 
   const hide = (widget: DashboardWidgetId) => {
+    pendingFocus.current = { widget, dir: "toggle" };
     onChange(draft.filter((item) => item !== widget));
   };
 
   const show = (widget: DashboardWidgetId) => {
     if (draft.includes(widget)) return;
+    pendingFocus.current = { widget, dir: "toggle" };
     onChange([...draft, widget]);
   };
 
@@ -66,6 +68,9 @@ export function LayoutEditor({
     <section
       id={id}
       aria-label={t("dashboard.editor.label")}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !saving) onCancel();
+      }}
       className="space-y-4 rounded-lg border border-line bg-raised p-4"
     >
       <div className="space-y-1">
@@ -124,6 +129,9 @@ export function LayoutEditor({
                       {t("dashboard.editor.moveDown")}
                     </button>
                     <Button
+                      ref={(node) => {
+                        buttonRefs.current[`${widget}:toggle`] = node;
+                      }}
                       type="button"
                       variant="ghost"
                       size="sm"
@@ -158,6 +166,9 @@ export function LayoutEditor({
                     <p className="text-xs text-faint">{t(meta.description)}</p>
                   </div>
                   <Button
+                    ref={(node) => {
+                      buttonRefs.current[`${widget}:toggle`] = node;
+                    }}
                     type="button"
                     variant="ghost"
                     size="sm"

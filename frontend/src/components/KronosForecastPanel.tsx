@@ -261,7 +261,12 @@ export function KronosForecastPanel({
                 {t("kronos.tableEmpty")}
               </p>
             ) : (
-              <div className="overflow-x-auto">
+              <div
+                role="region"
+                aria-label={t("kronos.tableCaption")}
+                tabIndex={0}
+                className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-rise"
+              >
                 <table className="w-full min-w-[30rem] text-left text-xs">
                   <caption className="sr-only">{t("kronos.tableCaption")}</caption>
                   <thead>

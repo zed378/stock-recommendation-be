@@ -9,6 +9,7 @@ import {
 import type { components } from "@/api/schema";
 import { useI18n } from "@/i18n/context";
 import { Freshness } from "@/components/Freshness";
+import { syncChartMotion } from "@/components/chartMotion";
 import { isMarketValue } from "@/components/market/values";
 import { readToken, withAlpha } from "@/components/tokens";
 
@@ -59,14 +60,16 @@ export function PriceChart({ candles, height = 420 }: { candles: Candle[]; heigh
         vertLines: { color: lineColor },
         horzLines: { color: lineColor },
       },
-      rightPriceScale: { borderColor: lineColor, scaleMargins: { top: 0.08, bottom: 0.26 } },
-      timeScale: { borderColor: lineColor, timeVisible: false },
+      rightPriceScale: { borderColor: lineColor, entireTextOnly: true, scaleMargins: { top: 0.08, bottom: 0.26 } },
+      timeScale: { borderColor: lineColor, timeVisible: false, fixLeftEdge: true, fixRightEdge: true },
       crosshair: { mode: 1 },
       localization: { locale: locale === "id" ? "id-ID" : "en-US" },
     });
     chart.current = instance;
+    const stopMotionSync = syncChartMotion(instance);
 
     const priceSeries = instance.addSeries(CandlestickSeries, {
+      priceLineColor: mutedColor,
       upColor: riseColor,
       downColor: fallColor,
       borderUpColor: riseColor,
@@ -76,6 +79,7 @@ export function PriceChart({ candles, height = 420 }: { candles: Candle[]; heigh
     });
 
     const volumeSeries = instance.addSeries(HistogramSeries, {
+      priceLineColor: mutedColor,
       priceFormat: { type: "volume" },
       priceScaleId: "volume",
     });
@@ -114,6 +118,7 @@ export function PriceChart({ candles, height = 420 }: { candles: Candle[]; heigh
 
     return () => {
       observer.disconnect();
+      stopMotionSync?.();
       instance.remove();
       chart.current = null;
     };
@@ -125,7 +130,7 @@ export function PriceChart({ candles, height = 420 }: { candles: Candle[]; heigh
       {latest && latest !== candles.at(-1) && (
         <Freshness label="freshness.chart" data={{ ...latest, latest_data_at: latest.timestamp }} />
       )}
-      {latest && <div ref={container} className="w-full" />}
+      {latest && <div ref={container} role="group" aria-label={t("asset.priceChart")} className="w-full" />}
     </>
   );
 }

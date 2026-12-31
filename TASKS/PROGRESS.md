@@ -49,6 +49,8 @@ Built in git after that release, **not deployed**: custom dashboard (`/dashboard
 
 Phase 3 follow-up (2026-12-31, local only): Decisions and Monitoring show recorded entry and observed price metadata. [Verification and limits](../MEMORY/records/2026-12-31-aidss-price-provenance.md).
 
+Phases 0 and 9 (2026-12-31, local only): [Post-revamp browser baseline](../MEMORY/records/2026-12-31-aidss-baseline.md) covers the dashboard, all asset tabs, admin and Trader routes in both languages, with mock API checks, UI fixes and an inventory of the 86 screenshots.
+
 ### The analysis platform (built; not changed by this plan)
 
 Python 3.11+, FastAPI, PostgreSQL 16 with pgvector, React and Vite. Market data, indicators, a multi-agent

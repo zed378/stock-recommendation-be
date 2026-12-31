@@ -167,11 +167,13 @@ export function Recommendation({
             </p>
           </div>
 
-          <Stat
-            label={t("rec.horizon")}
-            value={rec.horizon ? rec.horizon : t("rec.missingField")}
-            mono={false}
-          />
+          <dl>
+            <Stat
+              label={t("rec.horizon")}
+              value={rec.horizon ? rec.horizon : t("rec.missingField")}
+              mono={false}
+            />
+          </dl>
         </div>
 
         <div className="mt-4 border-t border-line pt-3">
@@ -336,9 +338,9 @@ export function Recommendation({
               <dt className="text-xs text-faint">{row.label}</dt>
               <dd className="mt-1 font-mono text-sm tnum text-ink">{row.value}</dd>
               {row.method && (
-                <p className="mt-1.5 text-xs leading-relaxed text-faint">
+                <dd className="mt-1.5 text-xs leading-relaxed text-faint">
                   {t("rec.method")}: {row.method}
-                </p>
+                </dd>
               )}
             </div>
           ))}
@@ -557,27 +559,22 @@ function ConfidenceBasisSection({ basis }: { basis: Basis | null }) {
       {hasAnyComponent ? (
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {rows.map((row) => (
-            <div key={row.key} className="min-w-0">
-              <div className="flex items-baseline justify-between gap-2">
-                <dt className="text-xs text-ink">{t(row.key)}</dt>
-                <dd className="font-mono text-xs tnum text-ink">
-                  {row.value !== undefined
-                    ? `${n(row.value * 100, 0)}%`
-                    : t("rec.componentMissing")}
-                </dd>
-              </div>
-              {row.value !== undefined && (
-                <div
-                  aria-hidden="true"
-                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface"
-                >
-                  <div
-                    className="h-full rounded-full bg-muted"
-                    style={{ width: `${Math.max(0, Math.min(1, row.value)) * 100}%` }}
-                  />
-                </div>
-              )}
-              <p className="mt-1 text-xs leading-relaxed text-faint">{t(row.whatKey)}</p>
+            <div key={row.key} className="grid min-w-0 grid-cols-[1fr_auto] items-baseline gap-x-2">
+              <dt className="text-xs text-ink">{t(row.key)}</dt>
+              <dd className="font-mono text-xs tnum text-ink">
+                {row.value !== undefined ? `${n(row.value * 100, 0)}%` : t("rec.componentMissing")}
+              </dd>
+              <dd className="col-span-2">
+                {row.value !== undefined && (
+                  <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface">
+                    <div
+                      className="h-full rounded-full bg-muted"
+                      style={{ width: `${Math.max(0, Math.min(1, row.value)) * 100}%` }}
+                    />
+                  </div>
+                )}
+                <p className="mt-1 text-xs leading-relaxed text-faint">{t(row.whatKey)}</p>
+              </dd>
             </div>
           ))}
         </dl>

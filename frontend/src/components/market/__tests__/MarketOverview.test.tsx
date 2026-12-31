@@ -454,6 +454,7 @@ describe("MarketOverview page", () => {
     const { container } = renderPage();
 
     const breadth = await screen.findByRole("region", { name: "Market breadth" });
+    expect(breadth.querySelector("dl > div > p")).toBeNull();
     const totals = screen.getByRole("region", { name: "Session totals" });
     const movers = screen.getByRole("region", { name: "Top movers" });
     const sectors = screen.getByRole("region", { name: "Sector performance" });

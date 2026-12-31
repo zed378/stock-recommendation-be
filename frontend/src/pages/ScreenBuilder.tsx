@@ -52,7 +52,7 @@ function ScreenMatch({ row }: { row: RunResult["results"][number] }) {
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <Link
           to={`/assets/${row.ticker}`}
-          className="font-mono text-sm font-semibold text-ink hover:text-rise"
+          className="inline-flex items-center font-mono text-sm font-semibold text-ink hover:text-rise max-sm:min-h-11 max-sm:min-w-11"
         >
           {row.ticker}
         </Link>
@@ -132,13 +132,20 @@ export function ScreenBuilder() {
     onError: (caught: Error) => setError(caught.message),
   });
 
-  if (vocabulary.isLoading) return <Loading />;
-  if (vocabulary.isError)
+  const heading = (
+    <div>
+      <h1 className="text-lg font-semibold text-ink">{t("screen.title")}</h1>
+      <p className="mt-1 max-w-2xl text-sm text-muted">{t("screen.intro")}</p>
+    </div>
+  );
+  if (vocabulary.isLoading || vocabulary.isError)
     return (
-      <ErrorNote
-        message={(vocabulary.error as Error).message}
-        onRetry={() => vocabulary.refetch()}
-      />
+      <div className="space-y-6">
+        {heading}
+        {vocabulary.isError ? (
+          <ErrorNote message={vocabulary.error.message} onRetry={() => vocabulary.refetch()} />
+        ) : <Loading />}
+      </div>
     );
 
   const fields = vocabulary.data?.fields ?? [];
@@ -160,10 +167,7 @@ export function ScreenBuilder() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-semibold text-ink">{t("screen.title")}</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">{t("screen.intro")}</p>
-      </div>
+      {heading}
 
       {error && <ErrorNote message={error} onRetry={() => setError(null)} />}
 
@@ -185,6 +189,7 @@ export function ScreenBuilder() {
                   </span>
 
                   <select
+                    aria-label={t("screen.field")}
                     className={`${inputClass} w-auto min-w-44`}
                     value={rule.field}
                     onChange={(event) => {
@@ -209,6 +214,7 @@ export function ScreenBuilder() {
                   </select>
 
                   <select
+                    aria-label={t("screen.operator")}
                     className={`${inputClass} w-auto min-w-36`}
                     value={rule.operator}
                     onChange={(event) => {
@@ -241,7 +247,7 @@ export function ScreenBuilder() {
                   <button
                     type="button"
                     onClick={() => setRules((c) => c.filter((_, at) => at !== index))}
-                    className="rounded-md px-2 py-1 text-xs text-faint transition-colors hover:bg-hover hover:text-fall"
+                    className="rounded-md px-2 py-1 text-xs text-faint transition-colors hover:bg-hover hover:text-fall max-sm:min-h-11"
                   >
                     {t("common.remove")}
                   </button>
@@ -350,6 +356,7 @@ function ValueInput({
       <div className="flex items-center gap-1.5">
         <input
           type="number"
+          aria-label={t("screen.minimum")}
           className={`${inputClass} w-28`}
           value={pair[0]}
           onChange={(event) => onChange([Number(event.target.value), pair[1]])}
@@ -357,6 +364,7 @@ function ValueInput({
         <span className="text-xs text-faint">{t("screen.and")}</span>
         <input
           type="number"
+          aria-label={t("screen.maximum")}
           className={`${inputClass} w-28`}
           value={pair[1]}
           onChange={(event) => onChange([pair[0], Number(event.target.value)])}
@@ -368,6 +376,7 @@ function ValueInput({
   if (field.type === "boolean") {
     return (
       <select
+        aria-label={t("screen.value")}
         className={`${inputClass} w-auto`}
         value={String(rule.value)}
         onChange={(event) => onChange(event.target.value === "true")}
@@ -382,6 +391,7 @@ function ValueInput({
     return (
       <input
         type="date"
+        aria-label={t("screen.value")}
         className={`${inputClass} w-auto`}
         value={String(rule.value ?? "")}
         onChange={(event) => onChange(event.target.value)}
@@ -394,6 +404,7 @@ function ValueInput({
     return (
       <select
         multiple
+        aria-label={t("screen.value")}
         className={`${inputClass} h-24 w-auto min-w-52`}
         value={chosen}
         onChange={(event) =>
@@ -412,6 +423,7 @@ function ValueInput({
   return (
     <input
       type="number"
+      aria-label={t("screen.value")}
       className={`${inputClass} w-32`}
       value={Number(rule.value ?? 0)}
       onChange={(event) => onChange(Number(event.target.value))}
@@ -503,6 +515,7 @@ function SavedScreens({ onLoad }: { onLoad: (rules: Rule[]) => void }) {
   });
 
   if (saved.isLoading) return <Loading />;
+  if (saved.isError) return <ErrorNote message={saved.error.message} onRetry={() => saved.refetch()} />;
   const all = saved.data ?? [];
   if (all.length === 0) return null;
 
@@ -555,7 +568,7 @@ function SavedScreens({ onLoad }: { onLoad: (rules: Rule[]) => void }) {
                     type="button"
                     onClick={() => toggle(screen.id)}
                     aria-expanded={expanded}
-                    className="flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-rise"
+                    className="flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-rise max-sm:min-h-11 max-sm:min-w-11"
                   >
                     {/* Rotated rather than swapped for a second glyph: one shape
                         turning says the same row is opening, where two shapes
@@ -581,7 +594,7 @@ function SavedScreens({ onLoad }: { onLoad: (rules: Rule[]) => void }) {
                     {screen.name}
                   </button>
                   <span className="text-xs text-faint">
-                    {t("screen.ruleCount", { count: screen.rules.length })}
+                    {screen.rules.length === 1 ? t("screen.oneRule") : t("screen.ruleCount", { count: screen.rules.length })}
                   </span>
 
                   {/* What the last scheduled run found, including when it found
@@ -591,10 +604,12 @@ function SavedScreens({ onLoad }: { onLoad: (rules: Rule[]) => void }) {
                       interrupting anybody to say nothing happened. */}
                   {screen.last_run_at && (
                     <span className="text-xs text-faint">
-                      {t("screen.lastRun", {
-                        when: dateTime(screen.last_run_at),
-                        count: screen.last_match_count ?? 0,
-                      })}
+                      {screen.last_match_count == null
+                        ? t("screen.lastRunNoCount", { when: dateTime(screen.last_run_at) })
+                        : t("screen.lastRun", {
+                            when: dateTime(screen.last_run_at),
+                            count: screen.last_match_count,
+                          })}
                     </span>
                   )}
 

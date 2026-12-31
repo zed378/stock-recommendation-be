@@ -62,8 +62,6 @@ export function Shared() {
     onError: (caught: Error) => setError(caught.message),
   });
 
-  if (incoming.isLoading || outgoing.isLoading) return <Loading />;
-
   const received = incoming.data ?? [];
   const sent = outgoing.data ?? [];
 
@@ -77,7 +75,11 @@ export function Shared() {
       {error && <ErrorNote message={error} onRetry={() => setError(null)} />}
 
       <Card title={t("shared.incoming")}>
-        {received.length === 0 ? (
+        {incoming.isLoading ? (
+          <Loading />
+        ) : incoming.isError ? (
+          <ErrorNote message={incoming.error.message} onRetry={() => incoming.refetch()} />
+        ) : received.length === 0 ? (
           <Empty message={t("shared.noIncoming")} hint={t("shared.noIncomingHint")} />
         ) : (
           <ul className="divide-y divide-line">
@@ -89,7 +91,7 @@ export function Shared() {
                 <span className="text-sm font-medium text-ink">{item.label}</span>
                 <span className="text-xs text-muted">{item.counterpart_email}</span>
                 {item.note && (
-                  <span className="min-w-0 flex-1 truncate text-sm text-ink/70">
+                  <span className="min-w-0 grow basis-48 wrap-anywhere text-sm text-ink/70">
                     &ldquo;{item.note}&rdquo;
                   </span>
                 )}
@@ -106,7 +108,11 @@ export function Shared() {
       <ShareForm onError={setError} />
 
       <Card title={t("shared.outgoing")}>
-        {sent.length === 0 ? (
+        {outgoing.isLoading ? (
+          <Loading />
+        ) : outgoing.isError ? (
+          <ErrorNote message={outgoing.error.message} onRetry={() => outgoing.refetch()} />
+        ) : sent.length === 0 ? (
           <Empty message={t("shared.noOutgoing")} />
         ) : (
           <ul className="divide-y divide-line">
@@ -198,17 +204,19 @@ function ShareForm({ onError }: { onError: (message: string | null) => void }) {
           />
         </Field>
 
-        <Field label={t("shared.what")}>
+        <fieldset>
+          <legend className="mb-1.5 text-xs font-medium text-muted">{t("shared.what")}</legend>
           <div className="flex flex-wrap gap-2">
             {(["watchlist", "analysis"] as const).map((option) => (
               <button
                 key={option}
                 type="button"
+                aria-pressed={kind === option}
                 onClick={() => {
                   setKind(option);
                   setSubject("");
                 }}
-                className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
+                className={`rounded-md border px-3 py-1.5 text-sm transition-colors aria-pressed:underline max-sm:min-h-11 ${
                   kind === option
                     ? "border-rise/50 bg-rise/10 text-ink"
                     : "border-line text-muted hover:text-ink"
@@ -218,9 +226,11 @@ function ShareForm({ onError }: { onError: (message: string | null) => void }) {
               </button>
             ))}
           </div>
-        </Field>
+        </fieldset>
 
-        {kind === "watchlist" ? (
+        {kind === "watchlist" && watchlists.isError ? (
+          <ErrorNote message={watchlists.error.message} onRetry={() => watchlists.refetch()} />
+        ) : kind === "watchlist" ? (
           <Field label={t("shared.pickWatchlist")}>
             <select
               className={inputClass}

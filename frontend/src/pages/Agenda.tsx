@@ -44,7 +44,8 @@ export function Agenda() {
               <button
                 key={option}
                 onClick={() => setDays(option)}
-                className={`px-3 py-1 font-mono text-xs transition-colors ${
+                aria-pressed={days === option}
+                className={`px-3 py-1 font-mono text-xs transition-colors aria-pressed:underline max-sm:min-h-11 max-sm:min-w-11 ${
                   days === option ? "bg-hover text-ink" : "text-faint hover:text-muted"
                 }`}
               >
@@ -52,7 +53,7 @@ export function Agenda() {
               </button>
             ))}
           </div>
-          <label className="flex items-center gap-1.5 text-xs text-muted">
+          <label className="flex items-center gap-1.5 text-xs text-muted max-sm:min-h-11">
             <input
               type="checkbox"
               checked={watchlistOnly}
@@ -95,14 +96,14 @@ export function Agenda() {
                 </span>
                 <Link
                   to={`/assets/${item.ticker}`}
-                  className="font-mono text-sm font-semibold text-ink hover:text-rise"
+                  className="inline-flex items-center font-mono text-sm font-semibold text-ink hover:text-rise max-sm:min-h-11 max-sm:min-w-11"
                 >
                   {item.ticker}
                 </Link>
                 <span className="rounded border border-line px-1.5 py-0.5 text-xs text-faint">
                   {t(`agenda.kind.${item.kind}` as MessageKey)}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm text-ink/85">
+                <span className="min-w-0 grow basis-48 wrap-anywhere text-sm text-ink/85">
                   {item.title}
                 </span>
                 {/* Where the date came from, on every row. A date lifted out of
@@ -114,7 +115,7 @@ export function Agenda() {
                     href={item.source_url}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="text-xs text-faint underline hover:text-muted"
+                    className="inline-flex items-center text-xs text-faint underline hover:text-muted max-sm:min-h-11 max-sm:min-w-11"
                   >
                     {t(`agenda.source.${item.source}` as MessageKey)}
                   </a>

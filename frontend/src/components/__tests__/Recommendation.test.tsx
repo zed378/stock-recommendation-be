@@ -9,6 +9,7 @@ import { EvidenceChart } from "@/components/EvidenceChart";
 import { PriceChart } from "@/components/PriceChart";
 import { Strategy } from "@/components/Strategy";
 import { TradingAgentsPanel } from "@/components/TradingAgentsPanel";
+import { readToken } from "@/components/tokens";
 import type { components } from "@/api/schema";
 
 const mockGet = vi.fn();
@@ -28,6 +29,8 @@ const createChartMock = vi.fn();
 const addSeriesMock = vi.fn();
 const createPriceLineMock = vi.fn();
 const setDataMock = vi.fn();
+const applyOptionsMock = vi.fn();
+const scrollToPosition = vi.fn();
 vi.mock("lightweight-charts", () => ({
   CandlestickSeries: "CandlestickSeries",
   HistogramSeries: "HistogramSeries",
@@ -42,9 +45,9 @@ vi.mock("lightweight-charts", () => ({
           createPriceLine: createPriceLineMock,
         };
       },
-      timeScale: () => ({ fitContent: vi.fn() }),
+      timeScale: () => ({ fitContent: vi.fn(), scrollPosition: () => -4, scrollToPosition }),
       priceScale: () => ({ applyOptions: vi.fn() }),
-      applyOptions: vi.fn(),
+      applyOptions: applyOptionsMock,
       remove: vi.fn(),
     };
   },
@@ -106,6 +109,8 @@ beforeEach(() => {
   addSeriesMock.mockReset();
   createPriceLineMock.mockReset();
   setDataMock.mockReset();
+  applyOptionsMock.mockReset();
+  scrollToPosition.mockReset();
 });
 
 afterEach(() => {
@@ -174,6 +179,8 @@ describe("Recommendation reading order and honesty", () => {
     const levelsSection = screen.getByRole("region", { name: "Price levels and their method" });
     const invalidationSection = screen.getByRole("region", { name: "Invalidation conditions" });
     const provenanceSection = screen.getByRole("region", { name: "Provenance" });
+    expect(stanceSection.querySelector("dt")?.closest("dl")).toBeInTheDocument();
+    expect(levelsSection.querySelector("dl > div > p")).toBeNull();
 
     const ordered = [
       stanceSection,
@@ -221,7 +228,8 @@ describe("Recommendation reading order and honesty", () => {
 
     // Confidence components sit right inside Section 1.
     const stanceSection = screen.getByRole("region", { name: "Stance and confidence" });
-    expect(within(stanceSection).getByText("Evidence coverage")).toBeInTheDocument();
+    const coverage = within(stanceSection).getByText("Evidence coverage");
+    expect(coverage.matches("dl > div > dt")).toBe(true);
     expect(within(stanceSection).getByText("80%")).toBeInTheDocument();
     expect(within(stanceSection).getByText("Directional agreement")).toBeInTheDocument();
     expect(within(stanceSection).getByText("100%")).toBeInTheDocument();
@@ -357,6 +365,40 @@ describe("Recommendation reading order and honesty", () => {
 });
 
 describe("EvidenceChart states and accessible levels", () => {
+  it("disables touch inertia on both charts and stops an active scroll when motion is reduced", async () => {
+    const media = Object.assign(new EventTarget(), { matches: true });
+    vi.stubGlobal("matchMedia", () => media);
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    try {
+      const timestamp = "2026-12-29T00:00:00Z";
+      mockGet.mockResolvedValueOnce({
+        data: { bars: [{ t: timestamp, o: "89", h: "92", l: "88", c: "90" }] },
+        response: { status: 200 },
+      });
+      const view = wrap(<>
+        <PriceChart candles={[{ timestamp, open: "89", high: "92", low: "88", close: "90", volume: "20" }]} />
+        <EvidenceChart ticker="BBCA" />
+      </>);
+      await waitFor(() => expect(createChartMock).toHaveBeenCalledTimes(2));
+      const touchSettings = () => applyOptionsMock.mock.calls.flatMap(([o]) =>
+        o.kineticScroll ? [o.kineticScroll.touch] : []);
+      expect(touchSettings()).toEqual([false, false]);
+      media.matches = false;
+      media.dispatchEvent(new Event("change"));
+      expect(touchSettings().slice(-2)).toEqual([true, true]);
+      media.matches = true;
+      media.dispatchEvent(new Event("change"));
+      expect(touchSettings().slice(-2)).toEqual([false, false]);
+      expect(scrollToPosition.mock.calls).toEqual([[-4, false], [-4, false]]);
+      view.unmount();
+      applyOptionsMock.mockClear();
+      media.dispatchEvent(new Event("change"));
+      expect(applyOptionsMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("does not plot a missing close or volume as zero", () => {
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     try {
@@ -427,13 +469,14 @@ describe("EvidenceChart states and accessible levels", () => {
     try {
       const candle = { timestamp: "2026-12-29T00:00:00Z", open: "89", high: "92", low: "88", close: "90", volume: "100" };
       wrap(<PriceChart candles={[candle]} />);
+      expect(screen.getByRole("group", { name: /price chart/i })).toBeInTheDocument();
       expect(createChartMock).toHaveBeenCalledWith(
         expect.any(HTMLElement),
         expect.objectContaining({
           layout: expect.objectContaining({ textColor: mutedToken, fontFamily: fontToken }),
           grid: { vertLines: { color: lineToken }, horzLines: { color: lineToken } },
-          rightPriceScale: expect.objectContaining({ borderColor: lineToken }),
-          timeScale: expect.objectContaining({ borderColor: lineToken }),
+          rightPriceScale: expect.objectContaining({ borderColor: lineToken, entireTextOnly: true }),
+          timeScale: expect.objectContaining({ borderColor: lineToken, fixLeftEdge: true, fixRightEdge: true }),
         }),
       );
       expect(addSeriesMock).toHaveBeenCalledWith(
@@ -468,10 +511,15 @@ describe("EvidenceChart states and accessible levels", () => {
         expect.any(HTMLElement),
         expect.objectContaining({
           layout: expect.objectContaining({ textColor: mutedToken, fontFamily: fontToken }),
+          rightPriceScale: expect.objectContaining({ entireTextOnly: true }),
+          timeScale: expect.objectContaining({ fixLeftEdge: true, fixRightEdge: true }),
         }),
       );
+      expect(addSeriesMock.mock.calls.map(([, options]) => options.priceLineColor)).toEqual([
+        mutedToken, mutedToken, mutedToken,
+      ]);
       expect(createPriceLineMock).toHaveBeenCalledWith(
-        expect.objectContaining({ color: riseToken }),
+        expect.objectContaining({ color: riseToken, axisLabelTextColor: readToken("--color-surface") }),
       );
     } finally {
       for (const name of ["--color-rise", "--color-fall", "--color-muted", "--color-line", "--font-mono"]) {
@@ -508,6 +556,7 @@ describe("EvidenceChart states and accessible levels", () => {
     expect(screen.getByText("Source: stored-feed")).toBeVisible();
     expect(screen.getByText("Source: chart-feed")).toBeVisible();
     expect(screen.getByRole("img", { name: /Price chart with the support/i })).toBeInTheDocument();
+    expect(createChartMock.mock.calls.at(-1)?.[0]).not.toHaveAttribute("role", "img");
     expect(screen.getByText("nearest confirmed swing low below the close")).toBeInTheDocument();
     expect(screen.getByText("Price above 50-bar average")).toBeInTheDocument();
     // Even when conflicting marks are empty, the column stays visible.
@@ -583,7 +632,7 @@ describe("Strategy panel", () => {
     expect(screen.queryByText("suggested stop")).not.toBeInTheDocument();
 
     const idBtn = screen.getByRole("button", { name: "id" });
-    expect(idBtn).toHaveClass("max-sm:min-h-11", "max-sm:min-w-11");
+    expect(idBtn).toHaveClass("max-sm:min-h-11", "max-sm:min-w-11", "aria-pressed:underline");
     fireEvent.click(idBtn);
 
     await waitFor(() => {

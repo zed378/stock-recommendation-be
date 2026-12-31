@@ -21,18 +21,20 @@ import { useDialogFocus } from "./useDialogFocus";
 export function Modal({
   title,
   onClose,
+  returnFocus,
   children,
   footer,
   wide = false,
 }: {
   title: string;
   onClose: () => void;
+  returnFocus?: HTMLElement;
   children: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
 }) {
   // React moves focus to autoFocus children before effects run.
-  const [opener] = useState(() => document.activeElement);
+  const [opener] = useState(() => returnFocus ?? document.activeElement);
   const panel = useDialogFocus(true, onClose, opener);
 
   return createPortal(
@@ -50,16 +52,16 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${wide ? "max-w-3xl" : "max-w-md"} wrap-anywhere overflow-hidden rounded-lg border border-line bg-raised shadow-xl`}
+        className={`flex max-h-full w-full flex-col ${wide ? "max-w-3xl" : "max-w-md"} wrap-anywhere overflow-hidden rounded-lg border border-line bg-raised shadow-xl`}
       >
-        <header className="border-b border-line px-4 py-3">
+        <div className="border-b border-line px-4 py-3">
           <h2 className="text-sm font-medium text-ink">{title}</h2>
-        </header>
-        <div className={`${wide ? "max-h-[65dvh] overflow-y-auto" : ""} px-4 py-4 text-sm text-muted`}>{children}</div>
+        </div>
+        <div className={`${wide ? "max-h-[65dvh]" : ""} overflow-y-auto px-4 py-4 text-sm text-muted`}>{children}</div>
         {footer && (
-          <footer className="flex justify-end gap-2 border-t border-line px-4 py-3">
+          <div className="flex justify-end gap-2 border-t border-line px-4 py-3">
             {footer}
-          </footer>
+          </div>
         )}
       </div>
     </div>,
@@ -155,13 +157,13 @@ export function Button({
   className = "",
   disabled,
   ...rest
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+}: React.ComponentProps<"button"> & {
   variant?: "primary" | "ghost" | "danger";
   size?: "sm" | "md";
   busy?: boolean;
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-md font-medium " +
+    "inline-flex items-center justify-center gap-2 rounded-md font-medium max-sm:min-w-11 " +
     "transition-colors disabled:cursor-not-allowed disabled:opacity-50 " +
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise";
   // `max-sm:min-h-11` is 44px: the tap-target minimum on a phone. From `sm` up the controls

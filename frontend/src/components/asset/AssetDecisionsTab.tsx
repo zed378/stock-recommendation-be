@@ -174,7 +174,7 @@ export function AssetDecisionsTab({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setStatusFilter(option.id)}
-                className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
+                className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors aria-pressed:underline max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
                   active
                     ? "border-rise/40 bg-rise/10 text-ink"
                     : "border-line bg-surface text-muted hover:bg-hover hover:text-ink"

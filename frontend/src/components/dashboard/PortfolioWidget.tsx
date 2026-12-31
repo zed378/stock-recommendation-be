@@ -161,10 +161,10 @@ export function PortfolioWidget() {
                     <span className="font-sans text-xs text-muted">{t("portfolio.noValue")}</span>
                   )}
                 </dd>
-                <p className="mt-1 text-xs text-faint">
+                <dd className="mt-1 text-xs text-faint">
                   {t("portfolio.positionCount")}:{" "}
                   {figure(i18n, metrics.position_count, "count") ?? t("portfolio.noValue")}
-                </p>
+                </dd>
               </div>
 
               <div className="rounded-md border border-line bg-surface p-3">
@@ -174,7 +174,7 @@ export function PortfolioWidget() {
                     <span className="font-sans text-xs text-muted">{t("portfolio.noValue")}</span>
                   )}
                 </dd>
-                {reading && <p className="mt-1 text-xs text-muted">{reading}</p>}
+                {reading && <dd className="mt-1 text-xs text-muted">{reading}</dd>}
               </div>
 
               <div className="rounded-md border border-line bg-surface p-3">
@@ -186,14 +186,14 @@ export function PortfolioWidget() {
                     </span>
                   )}
                 </dd>
-                <p className="mt-1 text-xs text-faint">
+                <dd className="mt-1 text-xs text-faint">
                   {t("portfolio.currentDrawdown")}:{" "}
                   <span className="font-mono tnum">
                     {figure(i18n, risk.current_drawdown, "percent") ??
                       riskReason(risk, "current_drawdown") ??
                       t("portfolio.noValue")}
                   </span>
-                </p>
+                </dd>
               </div>
 
               <div className="rounded-md border border-line bg-surface p-3">
@@ -205,7 +205,7 @@ export function PortfolioWidget() {
                     </span>
                   )}
                 </dd>
-                <p className="mt-1 text-xs text-faint">{observations(i18n, risk)}</p>
+                <dd className="mt-1 text-xs text-faint">{observations(i18n, risk)}</dd>
               </div>
             </dl>
 

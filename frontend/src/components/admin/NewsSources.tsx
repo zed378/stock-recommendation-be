@@ -95,7 +95,7 @@ export function NewsSourcesPanel() {
   // has no meaning and would otherwise have to be prevented by hand.
   const [editing, setEditing] = useState<Source | "new" | null>(null);
   const [deleting, setDeleting] = useState<Source | null>(null);
-  const [tested, setTested] = useState<{ source: Source; result: TestResult } | null>(null);
+  const [tested, setTested] = useState<{ source: Source; result: TestResult; opener: HTMLButtonElement } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
   const [page, setPage] = useState<PageState>({ limit: 50, offset: 0 });
@@ -181,10 +181,7 @@ export function NewsSourcesPanel() {
       if (failed) throw new Error(errorMessage(failed, t("common.error")));
       return { source, result: data as TestResult };
     },
-    onSuccess: (value) => {
-      setTested(value);
-      invalidate();
-    },
+    onSuccess: () => { invalidate(); },
     onError: (caught: Error) => setError(caught.message),
   });
 
@@ -292,14 +289,14 @@ export function NewsSourcesPanel() {
                   key={option.id}
                   onClick={() => setFilter(option.id)}
                   aria-pressed={filter === option.id}
-                  className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                  className={`rounded-md border px-2.5 py-1 text-xs transition-colors aria-pressed:underline max-sm:min-h-11 max-sm:min-w-11 ${
                     filter === option.id
                       ? "border-rise/40 bg-rise/10 text-rise"
                       : "border-line text-muted hover:text-ink"
                   }`}
                 >
                   {t(option.label)}
-                  <span className="ml-1 text-faint">{count}</span>
+                  <span className="ml-1 text-muted">{count}</span>
                 </button>
               );
             })}
@@ -380,7 +377,9 @@ export function NewsSourcesPanel() {
                     size="sm"
                     variant="ghost"
                     busy={probe.isPending && probe.variables?.id === source.id}
-                    onClick={() => probe.mutate(source)}
+                    onClick={({ currentTarget: opener }) => probe.mutate(source, {
+                      onSuccess: (value) => setTested({ ...value, opener }),
+                    })}
                   >
                     {t("admin.news.test")}
                   </Button>
@@ -587,7 +586,7 @@ function SourceDialog({
                   setName(suggestion.name);
                   setUrl(suggestion.url);
                 }}
-                className="block w-full rounded-md border border-line px-2.5 py-1.5 text-left text-xs text-muted transition-colors hover:bg-hover hover:text-ink"
+                className="block w-full rounded-md border border-line px-2.5 py-1.5 text-left text-xs text-muted transition-colors hover:bg-hover hover:text-ink max-sm:min-h-11"
               >
                 {suggestion.name}
               </button>
@@ -608,10 +607,12 @@ function SourceDialog({
 function TestDialog({
   source,
   result,
+  opener,
   onClose,
 }: {
   source: Source;
   result: TestResult;
+  opener: HTMLButtonElement;
   onClose: () => void;
 }) {
   const { t, dateTime } = useI18n();
@@ -619,6 +620,7 @@ function TestDialog({
   return (
     <Modal
       title={t("admin.news.testTitle", { name: source.name })}
+      returnFocus={opener}
       onClose={onClose}
       footer={
         <Button variant="ghost" onClick={onClose}>

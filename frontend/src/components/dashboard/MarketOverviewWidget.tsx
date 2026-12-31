@@ -11,7 +11,7 @@ import {
   moverDirection,
   type MarketMover,
 } from "@/components/market/format";
-import { Card, Empty, ErrorNote, Loading, tickerLinkHitArea } from "@/components/primitives";
+import { Card, Empty, ErrorNote, Loading } from "@/components/primitives";
 import { useI18n } from "@/i18n/context";
 import { WIDGET_META } from "./types";
 
@@ -58,7 +58,7 @@ export function MarketOverviewWidget() {
                 <div className="flex min-w-0 items-baseline gap-2">
                   <Link
                     to={`/assets/${encodeURIComponent(row.ticker)}`}
-                    className={`font-mono text-xs font-semibold text-ink hover:text-rise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${tickerLinkHitArea}`}
+                    className="inline-flex items-center font-mono text-xs font-semibold text-ink hover:text-rise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise max-sm:min-h-11 max-sm:min-w-11"
                   >
                     {row.ticker}
                   </Link>

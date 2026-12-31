@@ -279,10 +279,10 @@ export function AssetAnalysisTab({
         value={analysisMode}
         disabled={running}
         onChange={(e) => setAnalysisMode(e.target.value as "standard" | "trading_agents")}
-        aria-label="Analysis mode"
+        aria-label={t("rec.mode")}
       >
-        <option value="standard">Standard</option>
-        <option value="trading_agents">TradingAgents Debate</option>
+        <option value="standard">{t("analysis.standard")}</option>
+        <option value="trading_agents">{t("agents.title")}</option>
       </select>
       <Button busy={running} onClick={() => start.mutate()}>
         {running ? t("analysis.running") : t("analysis.run")}
@@ -373,7 +373,7 @@ export function AssetAnalysisTab({
 
       {!running && !result && (
         <Card>
-          <Empty message={t("analysis.empty")} action={runButton} />
+          <Empty message={t("analysis.empty")} />
         </Card>
       )}
 

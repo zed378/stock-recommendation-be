@@ -150,7 +150,7 @@ export function AssetDetail() {
                 type="button"
                 aria-pressed={timeframe === option}
                 onClick={() => setTimeframe(option)}
-                className={`px-2.5 py-1 font-mono text-xs transition-colors max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
+                className={`px-2.5 py-1 font-mono text-xs transition-colors aria-pressed:underline max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
                   timeframe === option ? "bg-hover text-ink" : "text-faint hover:text-muted"
                 }`}
               >
@@ -188,9 +188,9 @@ export function AssetDetail() {
 
       {registerIssuer.isSuccess && registerIssuer.data && (
         <p className="rounded-md border border-rise/25 bg-rise/5 px-3 py-2 text-xs text-rise">
-          {t("asset.added", {
-            count: (registerIssuer.data as { seeded_bars?: number }).seeded_bars ?? 0,
-          })}
+          {typeof registerIssuer.data.seeded_bars === "number"
+            ? t("asset.added", { count: registerIssuer.data.seeded_bars })
+            : t("asset.addedNoCount")}
         </p>
       )}
 

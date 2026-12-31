@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { AlertsWidget } from "@/components/dashboard/AlertsWidget";
@@ -31,6 +31,8 @@ export function Dashboard() {
   const queryClient = useQueryClient();
   const editorId = useId();
   const customizeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const submitter = useRef<HTMLButtonElement | null>(null);
 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<DashboardWidgetId[]>([]);
@@ -67,8 +69,21 @@ export function Dashboard() {
     },
   });
 
-  const openEditor = () => {
+  useEffect(() => {
+    // A pending save disables its button. Restore lost focus only if the user hasn't moved on.
+    if (saveLayout.error && document.activeElement === document.body) submitter.current?.focus();
+  }, [saveLayout.error]);
+
+  const save = (button: HTMLButtonElement, widgets: DashboardWidgetId[]) => {
+    submitter.current = button;
+    setSaveError(null);
+    saveLayout.mutate(widgets);
+  };
+
+  const openEditor = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (!layout.data) return;
+    opener.current = event.currentTarget;
+    customizeButtonRef.current?.focus();
     setDraft(layout.data.widgets);
     setSaveError(null);
     setSavedNotice(false);
@@ -78,7 +93,7 @@ export function Dashboard() {
   const closeEditor = () => {
     setEditing(false);
     setSaveError(null);
-    customizeButtonRef.current?.focus();
+    opener.current?.focus();
   };
 
   const data = layout.data;
@@ -97,7 +112,11 @@ export function Dashboard() {
             type="button"
             aria-expanded={editing}
             aria-controls={editing ? editorId : undefined}
-            onClick={editing ? closeEditor : openEditor}
+            aria-disabled={saveLayout.isPending}
+            onKeyDown={(event) => {
+              if (editing && !saveLayout.isPending && event.key === "Escape") closeEditor();
+            }}
+            onClick={saveLayout.isPending ? undefined : editing ? closeEditor : openEditor}
             className="inline-flex items-center justify-center rounded-md border border-line bg-transparent px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-hover hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
           >
             {editing ? t("dashboard.closeCustomize") : t("dashboard.customize")}
@@ -133,7 +152,7 @@ export function Dashboard() {
                 setSaveError(null);
                 setDraft(next);
               }}
-              onSave={() => saveLayout.mutate(draft)}
+              onSave={(event) => save(event.currentTarget, draft)}
               onCancel={closeEditor}
               onReset={() => {
                 setSaveError(null);
@@ -148,20 +167,32 @@ export function Dashboard() {
 
           {data.widgets.length === 0 ? (
             <Card>
+              {!editing && saveError && (
+                <div role="alert">
+                  <ErrorNote message={saveError} />
+                </div>
+              )}
               <Empty
                 message={t("dashboard.emptyTitle")}
                 hint={t("dashboard.emptyHint")}
                 action={
                   <div className="flex flex-wrap justify-center gap-2">
-                    <Button type="button" variant="ghost" size="sm" onClick={openEditor}>
-                      {t("dashboard.customize")}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={saveLayout.isPending}
+                      onClick={editing ? closeEditor : openEditor}
+                    >
+                      {editing ? t("dashboard.closeCustomize") : t("dashboard.customize")}
                     </Button>
                     <Button
                       type="button"
                       variant="primary"
                       size="sm"
+                      disabled={editing}
                       busy={saveLayout.isPending}
-                      onClick={() => saveLayout.mutate([...data.available_widgets])}
+                      onClick={(event) => save(event.currentTarget, [...data.available_widgets])}
                     >
                       {t("dashboard.restoreDefault")}
                     </Button>

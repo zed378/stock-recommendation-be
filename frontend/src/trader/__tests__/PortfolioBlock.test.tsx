@@ -85,6 +85,7 @@ describe("the portfolio block reads cleanly", () => {
       </I18nContext.Provider>,
     );
     const row = screen.getByText("PIPPINIDR").closest("tr") as HTMLElement;
+    expect(row.closest("table")?.parentElement?.tabIndex).toBe(0);
     const cells = within(row).getAllByRole("cell");
     for (const cell of cells.slice(1)) {
       expect(cell.className).toContain("text-right");

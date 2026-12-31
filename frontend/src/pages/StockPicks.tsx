@@ -66,6 +66,7 @@ export function StockPicks() {
 
   return (
     <div className="space-y-6">
+      <h1 className="text-lg font-semibold text-ink">{t("picks.title")}</h1>
       {/* Both lists now read the same whole-exchange pass. The scan above
           reports which alert criteria an issuer met; the screener below ranks
           the same issuers by the horizon conditions. They used to disagree
@@ -74,7 +75,6 @@ export function StockPicks() {
       <MarketScan scope="global" />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-lg font-semibold text-ink">{t("picks.title")}</h1>
         <div className="flex flex-wrap items-center gap-3">
           <div
             role="group"
@@ -87,7 +87,7 @@ export function StockPicks() {
                 type="button"
                 aria-pressed={horizon === option}
                 onClick={() => setHorizon(option)}
-                className={`px-3 py-1 font-mono text-xs transition-colors max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
+                className={`px-3 py-1 font-mono text-xs transition-colors aria-pressed:underline max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
                   horizon === option ? "bg-hover text-ink" : "text-faint hover:text-muted"
                 }`}
               >

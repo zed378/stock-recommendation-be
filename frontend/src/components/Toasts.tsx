@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ToastContext, type Toast } from "@/components/toastContext";
+import { useI18n } from "@/i18n/context";
 
 /**
  * Transient messages in the top-right corner.
@@ -62,6 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
+  const { t } = useI18n();
   useEffect(() => {
     const timer = setTimeout(onDismiss, DISMISS_AFTER_MS);
     return () => clearTimeout(timer);
@@ -82,8 +84,8 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
         </div>
         <button
           onClick={onDismiss}
-          aria-label="Dismiss"
-          className="shrink-0 rounded px-1 text-faint transition-colors hover:text-ink"
+          aria-label={t("common.dismissToast")}
+          className="shrink-0 rounded px-1 text-faint transition-colors hover:text-ink max-sm:size-11"
         >
           ×
         </button>

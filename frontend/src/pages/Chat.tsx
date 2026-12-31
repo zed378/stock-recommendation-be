@@ -19,9 +19,10 @@ type ChatResponse = components["schemas"]["ChatResponse"];
 interface Turn {
   question: string;
   answer: ChatResponse | null;
+  error?: string;
 }
 
-const MODES: ChatMode[] = ["learn", "research", "knowledge"];
+const MODES = ["learn", "research", "knowledge"] as const;
 
 export function Chat() {
   const { t } = useI18n();
@@ -36,12 +37,13 @@ export function Chat() {
         body: { question: asked, mode, ticker: ticker.trim().toUpperCase() || null },
       });
       if (error) throw new Error(errorMessage(error, t("common.error")));
-      return data!;
+      if (!data?.answer.trim()) throw new Error(t("chat.noAnswer"));
+      return data;
     },
-    onSuccess: (data) => {
+    onSettled: (data, error) => {
       setTurns((current) =>
         current.map((turn, index) =>
-          index === current.length - 1 ? { ...turn, answer: data } : turn,
+          index === current.length - 1 ? { ...turn, answer: data ?? null, error: error?.message } : turn,
         ),
       );
     },
@@ -50,7 +52,7 @@ export function Chat() {
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const asked = question.trim();
-    if (!asked) return;
+    if (!asked || ask.isPending) return;
     setTurns((current) => [...current, { question: asked, answer: null }]);
     setQuestion("");
     ask.mutate(asked);
@@ -77,8 +79,8 @@ export function Chat() {
 
             {turn.answer ? (
               <Answer answer={turn.answer} />
-            ) : ask.isError && index === turns.length - 1 ? (
-              <ErrorNote message={(ask.error as Error).message} />
+            ) : turn.error ? (
+              <div role="alert"><ErrorNote message={turn.error} /></div>
             ) : (
               <Loading label={t("chat.sending")} />
             )}
@@ -86,7 +88,7 @@ export function Chat() {
         ))}
       </div>
 
-      <form onSubmit={submit} className="sticky bottom-4 space-y-2">
+      <form onSubmit={submit} className="sticky bottom-0 space-y-2 bg-surface pt-2 pb-4">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex overflow-hidden rounded-md border border-line">
             {MODES.map((option) => (
@@ -94,11 +96,12 @@ export function Chat() {
                 key={option}
                 type="button"
                 onClick={() => setMode(option)}
-                className={`px-2.5 py-1 text-xs transition-colors ${
+                aria-pressed={mode === option}
+                className={`px-2.5 py-1 text-xs transition-colors aria-pressed:underline max-sm:min-h-11 ${
                   mode === option ? "bg-hover text-ink" : "text-faint hover:text-muted"
                 }`}
               >
-                {option}
+                {t(`chat.mode.${option}`)}
               </button>
             ))}
           </div>
@@ -107,6 +110,7 @@ export function Chat() {
             value={ticker}
             onChange={(e) => setTicker(e.target.value)}
             placeholder={t("portfolio.ticker")}
+            aria-label={t("portfolio.ticker")}
           />
         </div>
 
@@ -116,6 +120,7 @@ export function Chat() {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder={t("chat.placeholder")}
+            aria-label={t("chat.placeholder")}
           />
           <Button type="submit" busy={ask.isPending}>
             {ask.isPending ? t("chat.sending") : t("chat.send")}
@@ -137,7 +142,7 @@ function Answer({ answer }: { answer: ChatResponse }) {
 
       {answer.follow_up_questions?.length ? (
         <div className="mt-4 border-t border-line pt-3">
-          <p className="mb-1.5 text-xs text-faint">Follow-up</p>
+          <p className="mb-1.5 text-xs text-faint">{t("marketChat.followUps")}</p>
           <ul className="space-y-1">
             {answer.follow_up_questions.map((item, index) => (
               <li key={index} className="text-xs text-muted">
@@ -153,7 +158,7 @@ function Answer({ answer }: { answer: ChatResponse }) {
         {answer.model && <span className="font-mono">{answer.model}</span>}
         {answer.prompt_version && <span className="font-mono">{answer.prompt_version}</span>}
         {answer.sources_used?.length ? (
-          <span>{answer.sources_used.length} sources</span>
+          <span>{t("chat.sources", { count: answer.sources_used.length })}</span>
         ) : null}
       </div>
 
@@ -162,7 +167,10 @@ function Answer({ answer }: { answer: ChatResponse }) {
           on nothing from reading like one built on something. */}
       {answer.data_sufficiency && (
         <Caveat>
-          {t("analysis.skippedNote").split(".")[0]} — {answer.data_sufficiency}
+          {t("rec.signal.sufficiency")}: {answer.data_sufficiency === "sufficient" ||
+          answer.data_sufficiency === "partial" || answer.data_sufficiency === "insufficient"
+            ? t(`rec.sufficiency.${answer.data_sufficiency}`)
+            : answer.data_sufficiency}
         </Caveat>
       )}
     </Card>

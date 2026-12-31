@@ -36,7 +36,7 @@ export function Backdrop() {
     const context = canvas.getContext("2d");
     if (!context) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const linkColor = readToken("--color-rise");
     const pointColor = readToken("--color-muted");
 
@@ -112,22 +112,26 @@ export function Backdrop() {
     draw();
 
     let frame = 0;
-    if (!reduced) {
-      const loop = () => {
-        draw();
-        frame = requestAnimationFrame(loop);
-      };
+    const loop = () => {
+      draw();
       frame = requestAnimationFrame(loop);
-    }
+    };
+    const syncMotion = () => {
+      cancelAnimationFrame(frame);
+      if (!reduced.matches) frame = requestAnimationFrame(loop);
+    };
+    syncMotion();
+    reduced.addEventListener("change", syncMotion);
 
     const onResize = () => {
       resize();
       seed();
-      if (reduced) draw();
+      if (reduced.matches) draw();
     };
     window.addEventListener("resize", onResize);
 
     return () => {
+      reduced.removeEventListener("change", syncMotion);
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
     };

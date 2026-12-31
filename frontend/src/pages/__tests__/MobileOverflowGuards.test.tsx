@@ -7,7 +7,10 @@ import { I18nProvider } from "@/i18n";
 import { AssetDetail } from "@/pages/AssetDetail";
 import { StockPicks } from "@/pages/StockPicks";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.removeItem("aidss.locale");
+});
 
 vi.mock("@/components/Toasts", () => ({
   useToasts: () => ({ push: vi.fn() }),
@@ -75,7 +78,11 @@ function wrap(ui: React.ReactElement, initialEntry = "/") {
 }
 
 describe("Mobile overflow guards", () => {
-  it("wraps the AssetDetail Analysis mode selector and run button at narrow widths", async () => {
+  it.each([
+    ["id", "Mode analisis", "Standar", "Jalankan analisis"],
+    ["en", "Analysis mode", "Standard", "Run analysis"],
+  ])("wraps a single set of analysis controls when no result exists (%s)", async (locale, label, standard, run) => {
+    localStorage.setItem("aidss.locale", locale);
     wrap(
       <Routes>
         <Route path="/assets/:ticker" element={<AssetDetail />} />
@@ -86,11 +93,11 @@ describe("Mobile overflow guards", () => {
     const analysisTab = await screen.findByRole("tab", { name: /Analysis|Analisis/i });
     fireEvent.click(analysisTab);
 
-    const modeSelects = await screen.findAllByLabelText("Analysis mode");
-    expect(modeSelects.length).toBeGreaterThan(0);
-    for (const select of modeSelects) {
-      expect(select.parentElement).toHaveClass("flex", "flex-wrap");
-    }
+    const mode = await screen.findByRole("combobox");
+    expect(mode).toHaveAccessibleName(label);
+    expect(mode).toHaveDisplayValue(standard);
+    expect(mode.parentElement).toHaveClass("flex", "flex-wrap");
+    expect(mode.parentElement).toContainElement(screen.getByRole("button", { name: run }));
   });
 
   it("uses grid-cols-1 on StockPicks so narrow viewports keep minmax(0, 1fr) tracks", async () => {

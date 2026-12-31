@@ -93,6 +93,7 @@ describe("KronosForecastPanel", () => {
 
     expect(await screen.findByText("NeoQuasar/Kronos-base")).toBeInTheDocument();
     const inputsBox = screen.getByText("Model inputs and horizon").parentElement!;
+    expect(screen.getByRole("table").parentElement).toHaveAttribute("tabindex", "0");
     expect(within(inputsBox).getByText("NeoQuasar/Kronos-Tokenizer-base")).toBeInTheDocument();
     expect(within(inputsBox).getByText("kronos")).toBeInTheDocument();
     expect(within(inputsBox).getByText("120 bars")).toBeInTheDocument();

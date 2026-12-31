@@ -10,6 +10,7 @@ import {
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
 import { Freshness, type PriceMetadata } from "@/components/Freshness";
+import { syncChartMotion } from "@/components/chartMotion";
 import { isMarketValue } from "@/components/market/values";
 import { Card, Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
 import { readToken, type TokenName } from "@/components/tokens";
@@ -119,13 +120,15 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
         vertLines: { color: lineColor },
         horzLines: { color: lineColor },
       },
-      rightPriceScale: { borderColor: lineColor },
-      timeScale: { borderColor: lineColor },
+      rightPriceScale: { borderColor: lineColor, entireTextOnly: true },
+      timeScale: { borderColor: lineColor, fixLeftEdge: true, fixRightEdge: true },
       localization: { locale: locale === "id" ? "id-ID" : "en-US" },
     });
     chart.current = instance;
+    const stopMotionSync = syncChartMotion(instance);
 
     const series = instance.addSeries(CandlestickSeries, {
+      priceLineColor: mutedColor,
       upColor: riseColor,
       downColor: fallColor,
       borderVisible: false,
@@ -154,6 +157,7 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
         lineWidth: 1,
         lineStyle: meta?.lineStyle ?? LineStyle.Dashed,
         axisLabelVisible: true,
+        axisLabelTextColor: readToken("--color-surface"),
         title: translatedTitle === levelKey ? level.key.replace(/_/g, " ") : translatedTitle,
       });
     }
@@ -183,6 +187,7 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
       } else {
         window.removeEventListener("resize", applyWidth);
       }
+      stopMotionSync?.();
       instance.remove();
       chart.current = null;
     };
@@ -240,7 +245,8 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
 
       {bars.length !== rawBars?.length && <p className="text-xs text-muted">{t("freshness.chartGaps")}</p>}
       <Freshness label="freshness.chart" data={{ data_source: latest.data_source, latest_data_at: latest.t }} />
-      <div ref={container} role="img" aria-label={t("evidence.altText")} className="w-full" />
+      <span role="img" aria-label={t("evidence.altText")} className="sr-only" />
+      <div ref={container} className="w-full" />
 
       <Freshness label="rec.title" data={query.data.recommendation_provenance} />
       <ul className="mt-3 space-y-1.5">
