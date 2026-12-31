@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built in repo (`8bfc916..f1736f2`), not deployed |
+| **Status** | Original revamp (`8bfc916..f1736f2`) plus decision and alert price metadata. Local build verified; deployment pending. |
 | **Scope** | `frontend/src/` (excluding `frontend/src/trader/`), `frontend/index.html`, `frontend/vite.config.ts`, `frontend/nginx.conf` |
 | **Plan refs** | `docs/superpowers/plans/2026-12-30-aidss-revamp.md`, `docs/superpowers/plans/2026-12-30-landing-revamp.md` |
 
@@ -121,7 +121,8 @@ Updated in `frontend/src/index.css`, `frontend/src/components/primitives.tsx`, `
 - Invalid calendar dates (for example February 30) and missing fields display as unknown.
 - `is_delayed === true` highlights as delayed; `false` reads no delay reported; `null`/`undefined` reads delay unknown.
 - Holdings show input method (`manual` / `import`) and `updated_at`.
-- `AssetDecisionsTab` and `Monitoring` alerts currently render `<Freshness label="freshness.priceData" />` without backend metadata, so they display unknown until those API responses carry provenance.
+- `AssetDecisionsTab` labels the entry price's source, time and delay separately from the decision and settlement dates. The entry data stays the same after settlement.
+- `Monitoring` labels the observed price on each price or stance alert. The alert trigger time, latest poll and reference level are separate. A day-only quote shows the session date. Older rows show unknown for each missing field.
 - `frontend/src/components/market/values.ts` provides `isMarketValue` so `null`, `undefined`, and `""` are never coerced to `0` while real zero volumes stay valid.
 
 ---

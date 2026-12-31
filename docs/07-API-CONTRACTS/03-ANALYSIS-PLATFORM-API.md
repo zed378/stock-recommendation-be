@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Built in repo (`8bfc916..f1736f2`), not deployed |
-| **Scope** | `src/aidss/api/`, `src/aidss/market/overview.py`, `src/aidss/domain/types.py` |
+| **Status** | Original revamp (`8bfc916..f1736f2`) plus decision and alert price metadata. Local tests passed; deployment pending. |
+| **Scope** | `src/aidss/api/`, `src/aidss/market/overview.py`, `src/aidss/domain/types.py`, quote adapters and monitoring |
 | **Guarantee** | Read-only and additive; no order, broker, or execution routes (`tests/test_architecture_constraints.py`) |
 
 This document records the HTTP contract changes added to the **AIDSS analysis platform** API by the revamp. The Trader operator API remains documented separately in `00-API-STANDARDS.md` and `01-TRADER-API.md`.
@@ -63,7 +63,7 @@ Defined in `src/aidss/api/routes/assets.py`.
 | Field | Type | Meaning |
 |---|---|---|
 | `data_source` | `str \| None` | Recorded source identifier of the latest price input (for example `idx_trading_summary` or a candle row's `source`) |
-| `latest_data_at` | `datetime \| date \| str \| None` | Timestamp of the latest price bar, or session `date` for `MarketScanResponse` (`idx_trading_summary` has no time of day) |
+| `latest_data_at` | `datetime \| date \| str \| None` | Recorded price timestamp, or a session date when only the day was recorded |
 | `is_delayed` | `bool \| None` | `null` when feed delay was not recorded; historical rows do not infer delay from current provider settings |
 
 ### Endpoints carrying provenance
@@ -74,6 +74,8 @@ Defined in `src/aidss/api/routes/assets.py`.
 | `GET /assets/{ticker}/indicators` (`IndicatorSnapshotResponse`) | `data_source`, `latest_data_at`, `is_delayed` | From `candles[-1].provenance` |
 | `POST /assets/{ticker}/analysis`, `GET /assets/{ticker}/analysis` (`AnalysisResponse`) | Top-level + nested `recommendation` | Captured from `context.candles[-1].provenance` on run; older stored results return `null` |
 | `GET /assets/{ticker}/recommendation` (`RecommendationResponse`) | `data_source`, `latest_data_at`, `is_delayed` | Read from stored analysis payload; older stored results return `null` |
+| `GET /assets/{ticker}/decisions`, `POST /assets/{ticker}/decisions/settle` (`TradingDecisionResponse`) | `data_source`, `latest_data_at`, `is_delayed` | Entry bar from the decision's linked analysis for the same asset. The later settlement bar only supplies the outcome. Missing links or provenance return `null` fields. |
+| `GET /alerts` (`AlertResponse`) | `data_source`, `latest_data_at`, `is_delayed` | Observed quote at alert creation, with date-only precision when the provider reports just a trading day. Trigger time and reference levels are separate. Agenda and legacy alerts without a recorded quote return `null` fields. |
 | `POST /assets/{ticker}/forecast` (`KronosForecastResponse`) | `data_source`, `latest_data_at`, `is_delayed` | From `candles[-1].provenance` |
 | `GET /assets/{ticker}/strategy` (`StrategyResponse`) | `data_source`, `latest_data_at`, `is_delayed`, plus `analysis_result_id` | Read via `recommendation_provenance(result)` from the matching `AnalysisResult` so chart/analysis mismatches can be detected |
 | `GET /market-scan` (`MarketScanResponse`) | `data_source`, `latest_data_at` (`date`), `is_delayed` | From `scan_provenance(row)` (`signals["data_source"]` and `signals["as_of"]`, avoiding treating `scanned_at` as the ticker's last trade date) |
@@ -81,7 +83,7 @@ Defined in `src/aidss/api/routes/assets.py`.
 | `GET /assets/{ticker}/evidence` (`ChartEvidence` dict) | `recommendation_provenance`, per-bar `data_source` | Keeps recommendation provenance separate from newer chart bars |
 | `POST /portfolio/analysis` (`PortfolioContext` holdings) | `data_source`, `latest_data_at`, `is_delayed` | `load_positions` reuses `load_candles(..., Timeframe.D1, limit=1)` so each priced holding keeps its bar provenance |
 
-Not yet carrying provenance fields: `TradingDecisionResponse` (`GET /assets/{ticker}/decisions`) and `AlertResponse` (`GET /alerts`). The frontend displays explicit unknown metadata on those rows rather than omitting provenance or guessing.
+The frontend displays each missing field as unknown. Alerts keep the original quote snapshot's delay flag, `not provider.supports_realtime()`, which describes the feed's capability at that poll. It does not measure latency. A `false` flag displays as “No delay reported”.
 
 ---
 

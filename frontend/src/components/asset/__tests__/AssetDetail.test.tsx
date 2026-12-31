@@ -378,6 +378,29 @@ describe("AssetDetail workspace tabs", () => {
 });
 
 describe("AssetDetail Decisions tab", () => {
+  it("shows the recorded entry bar separately from the settlement and leaves legacy rows unknown", async () => {
+    const entryTime = "2026-12-18T08:00:00Z";
+    mockGet.mockImplementation(async (path: string) => ({
+      data: path.endsWith("/decisions")
+        ? [
+            { ...sampleDecisions[0], data_source: "entry-feed", latest_data_at: entryTime, is_delayed: false },
+            sampleDecisions[1],
+          ]
+        : sampleCandles,
+      response: { status: 200 },
+    }));
+    renderAsset("/assets/BBCA?tab=decisions");
+    const settled = (await screen.findByText("Maintain buy stance with strict stop.")).closest("li")!;
+    expect(settled).toHaveTextContent("Entry price data");
+    expect(settled).toHaveTextContent("Source: entry-feed");
+    expect(settled.querySelector("time")).toHaveAttribute("datetime", entryTime);
+    expect(settled).toHaveTextContent("No delay reported");
+    const legacy = screen.getByText("Stay on watchlist pending confirmation.").closest("li");
+    expect(legacy).toHaveTextContent("Source: Unknown");
+    expect(legacy).toHaveTextContent("Price time: Unknown");
+    expect(legacy).toHaveTextContent("Delay unknown");
+  });
+
   it("keeps blank entry and settlement prices out of the figures", async () => {
     mockGet.mockImplementation(async (path: string) => ({
       data: path.endsWith("/decisions")

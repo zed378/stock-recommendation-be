@@ -16,6 +16,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
+import httpx
 import pytest
 
 from aidss.db.models import Alert, AlertDirection, AlertKind, Asset, User
@@ -307,10 +308,13 @@ class StubProvider:
 
     name = "stub"
 
-    def __init__(self, price: Decimal, previous_close: Decimal, *, realtime: bool = False):
+    def __init__(
+        self, price: Decimal, previous_close: Decimal, *, realtime: bool = False, quoted_at=NOW
+    ):
         self._price = price
         self._previous_close = previous_close
         self._realtime = realtime
+        self._quoted_at = quoted_at
         self.asked: list[str] = []
 
     def get_quote(self, ticker: str):
@@ -320,7 +324,7 @@ class StubProvider:
         return Quote(
             ticker=ticker,
             price=self._price,
-            timestamp=NOW,
+            timestamp=self._quoted_at,
             previous_close=self._previous_close,
         )
 
@@ -362,6 +366,117 @@ def test_a_pass_stores_an_observation(session, watched) -> None:
     assert provider.asked == ["BBCA"]
     assert report.polled == 1
     assert report.quoted == 1
+
+
+@pytest.fixture
+def watcher_headers(session, watched, client):
+    user, _ = watched
+    session.commit()
+    login = client.post(
+        "/auth/login", json={"email": user.email, "password": "correct-horse-battery"}
+    )
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+@pytest.mark.parametrize("realtime", [True, False])
+def test_alert_keeps_the_original_quote_across_duplicate_polls(
+    session, client, watcher_headers, realtime
+) -> None:
+    from aidss.monitoring.poller import poll_watched_assets
+
+    first = StubProvider(Decimal(12000), Decimal(10000), realtime=realtime)
+    later = StubProvider(
+        Decimal(12000), Decimal(10000), realtime=not realtime, quoted_at=NOW + timedelta(minutes=8)
+    )
+    later.name = "replacement"
+    assert poll_watched_assets(session, first, now=NOW + timedelta(minutes=5)).alerts_raised == 1
+    assert poll_watched_assets(session, later, now=NOW + timedelta(minutes=10)).alerts_raised == 0
+    session.commit()
+
+    [alert] = client.get("/alerts", headers=watcher_headers).json()
+    assert Decimal(alert["observed_price"]) == Decimal(12000)
+    assert Decimal(alert["context"]["ceiling"]) == Decimal(alert["reference_price"])
+    assert "price_provenance" not in alert["context"]
+    assert alert["data_source"] == "stub"
+    assert datetime.fromisoformat(alert["latest_data_at"]) == NOW
+    assert alert["is_delayed"] is (not realtime)
+
+
+def test_legacy_alert_and_agenda_source_do_not_borrow_a_price(
+    session, watched, client, watcher_headers
+) -> None:
+    from aidss.monitoring.poller import poll_watched_assets
+
+    user, asset = watched
+    [legacy] = record(session, user.id, asset.id, call(asset_id=asset.id, price=Decimal(12000)))
+    legacy.context = {}
+    session.add(
+        Alert(
+            user_id=user.id,
+            asset_id=asset.id,
+            kind=AlertKind.AGENDA_UPCOMING,
+            dedup_key="agenda",
+            message="Upcoming event",
+            context={"source": "calendar"},
+        )
+    )
+    poll_watched_assets(session, StubProvider(Decimal(10000), Decimal(9800)), now=NOW)
+    session.commit()
+
+    alerts = client.get("/alerts", headers=watcher_headers).json()
+    assert len(alerts) == 2
+    contexts = {alert["kind"]: alert["context"] for alert in alerts}
+    assert contexts[AlertKind.AGENDA_UPCOMING] == {"source": "calendar"}
+    assert contexts[legacy.kind] == {}
+    for alert in alerts:
+        assert alert["data_source"] is None
+        assert alert["latest_data_at"] is None
+        assert alert["is_delayed"] is None
+
+
+@pytest.mark.parametrize(
+    ("source", "reported"),
+    [
+        ("yahoo", None),
+        ("yahoo", "2026-08-03T00:00:00Z"),
+        ("alphavantage", None),
+        ("alphavantage", "2026-08-03"),
+    ],
+)
+def test_alert_preserves_the_time_precision_reported_by_the_provider(
+    session, client, watcher_headers, source, reported
+) -> None:
+    from aidss.monitoring.poller import poll_watched_assets
+    from aidss.plugins.adapters.market_alphavantage import AlphaVantageMarketDataProvider
+    from aidss.plugins.adapters.market_yahoo import YahooMarketDataProvider
+
+    def quote_response(request):
+        if source == "yahoo":
+            meta = {"regularMarketPrice": 12000, "chartPreviousClose": 10000}
+            if reported is not None:
+                meta["regularMarketTime"] = int(datetime.fromisoformat(reported).timestamp())
+            return httpx.Response(200, json={"chart": {"result": [{"meta": meta}]}})
+        quote = {
+            "05. price": "12000",
+            "08. previous close": "10000",
+            "07. latest trading day": reported,
+        }
+        return httpx.Response(200, json={"Global Quote": quote})
+
+    transport = httpx.MockTransport(quote_response)
+    with httpx.Client(transport=transport, base_url="https://test") as http:
+        provider = (
+            YahooMarketDataProvider(client=http)
+            if source == "yahoo"
+            else AlphaVantageMarketDataProvider("fixture", client=http)
+        )
+        poll_watched_assets(session, provider, now=NOW)
+    session.commit()
+
+    [alert] = client.get("/alerts", headers=watcher_headers).json()
+    assert alert["data_source"] == source
+    assert alert["latest_data_at"] == reported
+    assert alert["is_delayed"] is True
 
 
 def test_a_pass_reads_the_latest_recommendation_without_exploding(session, watched) -> None:

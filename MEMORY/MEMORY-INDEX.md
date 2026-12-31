@@ -2,6 +2,7 @@
 
 One line per record, newest first. Add new entries at the top.
 
+- [Decision and alert price provenance (2026-12-31)](records/2026-12-31-aidss-price-provenance.md): entry bars from linked analyses, observed quotes saved with alerts, missing metadata stays unknown. Verified locally.
 - [Analysis platform revamp documentation (2026-12-31)](records/2026-12-31-aidss-revamp-docs.md) — documented `8bfc916..f1736f2` (market overview, ticker search, nav groups, portfolio risk, asset tabs, provenance/freshness, tokens/fonts, landing pre-render, nginx, `noindex`); not deployed, `nginx.conf` never run, no live browser QA
 - [Analysis web app browser QA (2026-12-31)](records/2026-12-31-aidss-browser-qa.md): 390/1440 px and keyboard checks against a mock API, fixes merged; not deployed, real data, phones and screen readers unchecked
 
@@ -96,3 +97,4 @@ One line per record, newest first. Add new entries at the top.
 - [Stock-pick replay owner CLI, session report, and runbook (2026-12-17)](records/2026-12-17-stock-pick-replay-job.md) — REPLAY-A `replay_cli.py` (`show`/`start`/`status`), read-only `stock_pick_session_report.py`, runbook `12-STOCK-PICK-REPLAY.md`, 15 tests; disabled by default, worker integration pending merge
 - [Master key file permission incident and host fix (2026-12-17)](records/2026-12-17-master-key-permission.md) — active Indodax credential unreadable for ~4 weeks while RUNNING (`600` uid `1000` vs container uid `999`); host key file set to `999:999` mode `400`; Trader `HALTED` on startup `stale_data` with 2 unknown open orders (`MCT/IDR`, `UNMD/IDR`) pending owner resolution; fail-closed halt code fix in progress
 - [Release b89b200 (2026-12-31)](records/2026-12-31-release-b89b200.md): revamp, landing page and QA fixes deployed; Trader stays HALTED; signed-in screens not checked live
+- [Custom dashboard (2026-12-31)](records/2026-12-31-aidss-custom-dashboard.md): per-account widget layout, migration `d4f8a1c6e290`; not deployed, not yet checked in a browser

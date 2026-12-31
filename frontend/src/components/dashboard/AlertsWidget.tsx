@@ -85,7 +85,7 @@ export function AlertsWidget() {
                     </span>
                   </div>
                   <p className="text-sm leading-relaxed text-ink">{alert.message}</p>
-                  {hasPriceRef && <Freshness label="freshness.priceData" />}
+                  {hasPriceRef && <Freshness data={alert} label="freshness.observedPriceData" />}
                 </li>
               );
             })}

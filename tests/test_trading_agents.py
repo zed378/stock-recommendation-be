@@ -16,7 +16,7 @@ from aidss.collectors.vendors import (
     fetch_sec_company_facts,
     fetch_stocktwits_messages,
 )
-from aidss.db.models import Asset, HistoricalPrice, TradingDecisionLog
+from aidss.db.models import AnalysisResult, Asset, HistoricalPrice, TradingDecisionLog
 from aidss.domain.types import RecommendationLabel, Timeframe
 
 
@@ -177,6 +177,89 @@ def test_trading_agents_mode_runs_full_debate_and_logs_decision(
     assert len(decisions) >= 1
     assert decisions[0]["ticker"] == "BBCA"
     assert decisions[0]["final_rating"] == "watchlist"
+    assert decisions[0]["data_source"] == "fixture"
+    assert decisions[0]["latest_data_at"] == body["latest_data_at"]
+    assert decisions[0]["is_delayed"] is None
+
+
+def test_decision_provenance_follows_the_linked_analysis_through_settlement(
+    session, client, auth_headers
+) -> None:
+    asset = Asset(ticker="BBCA", exchange="IDX")
+    other = Asset(ticker="TLKM", exchange="IDX")
+    session.add_all([asset, other])
+    session.flush()
+    price_time = datetime(2025, 1, 6, 8, tzinfo=UTC)
+    stored = {
+        "data_source": "entry-feed",
+        "latest_data_at": price_time.isoformat(),
+        "is_delayed": False,
+    }
+
+    def analysis_id(instrument, result):
+        analysis = AnalysisResult(
+            asset_id=instrument.id, analysis_type="technical", context_snapshot={"result": result}
+        )
+        session.add(analysis)
+        session.flush()
+        return analysis.id
+
+    links = {
+        "original": analysis_id(asset, stored),
+        "session only": analysis_id(asset, {"latest_data_at": "2025-01-06"}),
+        "legacy": analysis_id(asset, {"timeframe": "1d"}),
+        "unlinked": None,
+        "wrong asset": analysis_id(other, stored),
+        "partial": analysis_id(asset, {"data_source": "second-feed", "latest_data_at": "bad"}),
+    }
+    for label, link in links.items():
+        session.add(
+            TradingDecisionLog(
+                asset_id=asset.id,
+                ticker=asset.ticker,
+                exchange=asset.exchange,
+                analysis_result_id=link,
+                portfolio_decision=label,
+                final_rating=RecommendationLabel.BUY,
+                trade_date=price_time + timedelta(hours=1),
+                entry_price=Decimal("100"),
+            )
+        )
+    session.add(
+        HistoricalPrice(
+            asset_id=asset.id,
+            timeframe=Timeframe.D1.value,
+            timestamp=price_time + timedelta(days=2),
+            open=Decimal("105"),
+            high=Decimal("112"),
+            low=Decimal("104"),
+            close=Decimal("110"),
+            volume=1000,
+            source="settlement-feed",
+        )
+    )
+    session.commit()
+
+    path = "/assets/BBCA/decisions"
+    for response in (
+        client.post(f"{path}/settle", headers=auth_headers),
+        client.get(path, headers=auth_headers),
+    ):
+        assert response.status_code == 200
+        rows = {row["portfolio_decision"]: row for row in response.json()}
+        row = rows["original"]
+        assert Decimal(row["settled_price"]) == Decimal("110")
+        assert row["data_source"] == "entry-feed"
+        assert datetime.fromisoformat(row["latest_data_at"]) == price_time
+        assert row["is_delayed"] is False
+        assert rows["session only"]["latest_data_at"] == "2025-01-06"
+        assert rows["session only"]["data_source"] is None
+        assert rows["session only"]["is_delayed"] is None
+        assert rows["partial"]["data_source"] == "second-feed"
+        assert rows["partial"]["latest_data_at"] is None
+        assert rows["partial"]["is_delayed"] is None
+        for label in ("legacy", "unlinked", "wrong asset"):
+            assert all(rows[label][field] is None for field in stored)
 
 
 def test_decision_settlement_is_lookahead_safe(session) -> None:

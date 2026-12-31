@@ -242,16 +242,15 @@ def poll_watched_assets(
 
         previous_price = _last_observed_price(session, asset_id)
 
-        session.add(
-            QuoteSnapshot(
-                asset_id=asset_id,
-                price=quote.price,
-                previous_close=quote.previous_close,
-                quoted_at=quote.timestamp,
-                source=provider.name,
-                is_delayed=not provider.supports_realtime(),
-            )
+        snapshot = QuoteSnapshot(
+            asset_id=asset_id,
+            price=quote.price,
+            previous_close=quote.previous_close,
+            quoted_at=quote.timestamp,
+            source=provider.name,
+            is_delayed=not provider.supports_realtime(),
         )
+        session.add(snapshot)
         session.flush()
         report.quoted += 1
 
@@ -333,13 +332,20 @@ def poll_watched_assets(
         if not candidates and not per_user:
             continue
 
+        # Even a rule based on historical bars records this quote as its observed price.
+        provenance = quote.provenance(source=snapshot.source, is_delayed=snapshot.is_delayed)
+
         # Everyone watching it, plus anyone holding it who is not. A holder
         # who removed the asset from their watchlist still asked to be told
         # about their own position.
         recipients = list(dict.fromkeys([*user_ids, *per_user]))
         for user_id in recipients:
             stored = record(
-                session, user_id, asset_id, candidates + per_user.get(user_id, [])
+                session,
+                user_id,
+                asset_id,
+                candidates + per_user.get(user_id, []),
+                price_provenance=provenance,
             )
             report.alerts_raised += len(stored)
             if stored:

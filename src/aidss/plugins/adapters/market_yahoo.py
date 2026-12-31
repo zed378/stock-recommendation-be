@@ -255,10 +255,9 @@ class YahooMarketDataProvider(MarketDataProvider):
             ticker=ticker.strip().upper(),
             price=_to_decimal(price),
             timestamp=(
-                datetime.fromtimestamp(int(timestamp), tz=UTC)
-                if timestamp
-                else datetime.now(UTC)
+                datetime.fromtimestamp(int(timestamp), tz=UTC) if timestamp else datetime.now(UTC)
             ),
+            time_precision="datetime" if timestamp else "unknown",
             previous_close=(
                 _to_decimal(meta["chartPreviousClose"])
                 if meta.get("chartPreviousClose") is not None

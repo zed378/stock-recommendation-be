@@ -31,6 +31,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from aidss.db.models import Alert, AlertDirection, AlertKind
+from aidss.domain.types import PriceProvenance
 from aidss.market.idx_rules import auto_reject_band
 from aidss.monitoring.signals import (
     EXTREME_BAND,
@@ -748,6 +749,8 @@ def record(
     user_id: uuid.UUID,
     asset_id: uuid.UUID,
     candidates: list[AlertCandidate],
+    *,
+    price_provenance: PriceProvenance | None = None,
 ) -> list[Alert]:
     """Store the candidates that are new for this user.
 
@@ -765,6 +768,9 @@ def record(
         if existing is not None:
             continue
 
+        context = candidate.context
+        if candidate.observed_price is not None and price_provenance is not None:
+            context = {**context, "price_provenance": price_provenance.as_payload()}
         alert = Alert(
             user_id=user_id,
             asset_id=asset_id,
@@ -773,7 +779,7 @@ def record(
             observed_price=candidate.observed_price,
             reference_price=candidate.reference_price,
             message=candidate.message,
-            context=candidate.context or None,
+            context=context or None,
             dedup_key=key,
         )
         session.add(alert)

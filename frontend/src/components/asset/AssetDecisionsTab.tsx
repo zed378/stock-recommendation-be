@@ -263,7 +263,7 @@ export function AssetDecisionsTab({
                   </span>
                 </div>
 
-                <Freshness label="freshness.priceData" />
+                <Freshness data={row} label="freshness.entryPriceData" />
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 sm:gap-x-6">
                   <Stat
                     label={t("rec.confidence")}

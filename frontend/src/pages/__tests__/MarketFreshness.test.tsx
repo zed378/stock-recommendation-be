@@ -95,6 +95,31 @@ describe("Stored price freshness", () => {
     expect(screen.getByText("Crossed 103").closest("li")).toHaveTextContent("Price time: Unknown");
   });
 
+  it("shows each alert's observed quote separately from the trigger and the latest poll", async () => {
+    const original = "2026-12-21T06:30:00Z";
+    const trigger = "2026-12-21T06:40:00Z";
+    const alert = { ticker: "BBCA", kind: "level_crossed", observed_price: "103", triggered_at: trigger };
+    open(<Monitoring />, {
+      "/monitoring/quotes": [{
+        ticker: "BBCA", price: "104", source: "new-feed", quoted_at: "2026-12-22T06:00:00Z", is_delayed: false,
+      }],
+      "/alerts": [
+        { ...alert, id: "1", message: "Crossed 103", data_source: "original-feed",
+          latest_data_at: original, is_delayed: true },
+        { ...alert, id: "2", message: "Older alert", context: { source: "calendar" } },
+      ],
+    }, "id");
+    const row = (await screen.findByText("Crossed 103")).closest("li")!;
+    expect(row).toHaveTextContent("Data harga terpantau");
+    expect(row).toHaveTextContent("Sumber: original-feed");
+    expect(row.querySelector("time")).toHaveAttribute("datetime", original);
+    expect(row).toHaveTextContent("Tertunda");
+    const legacy = screen.getByText("Older alert").closest("li");
+    expect(legacy).toHaveTextContent("Sumber: Tidak diketahui");
+    expect(legacy).toHaveTextContent("Waktu harga: Tidak diketahui");
+    expect(legacy).toHaveTextContent("Status keterlambatan tidak diketahui");
+  });
+
   it("does not resolve a composite source or silently roll an impossible date into March", async () => {
     open(<Monitoring />, { "/monitoring/quotes": [{
       ticker: "ABCD", price: "  ", source: "composite", quoted_at: "2026-02-30T12:00:00Z",

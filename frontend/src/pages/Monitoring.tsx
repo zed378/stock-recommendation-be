@@ -536,7 +536,7 @@ export function Monitoring() {
                       {alert.message}
                     </p>
                     {(alert.observed_price != null || alert.reference_price != null || Boolean(alert.context?.to)) && (
-                      <Freshness label="freshness.priceData" />
+                      <Freshness data={alert} label="freshness.observedPriceData" />
                     )}
 
                     {/* Where a stance travels: as data, next to a link back to the

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useI18n } from "@/i18n/context";
 
 const WORKSPACES = [
+  { to: "/dashboard", key: "dashboard" },
   { to: "/watchlist", key: "watchlist" },
   { to: "/picks", key: "picks" },
   { to: "/market-overview", key: "marketOverview" },
