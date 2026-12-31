@@ -18,6 +18,31 @@ What is shipped, what is not. Updated in the same commit as the work it reflects
 
 ## What Exists Today
 
+### Cross-thread review and integration (2027-01-01, merged; not deployed)
+
+Workspace integration `c623591` and visual PDF/default/cleanup work through
+`93e7db9` were reviewed together. The combined checkout passed 506 frontend tests,
+45 export/architecture tests, lint, build, 60 public browser cases, 390 workspace
+layout cases plus 54 state/access cases, and 34 synthetic PDF pages. No blocking
+review finding was identified. Workspace WS-06..11 and its visual checkpoint
+remain open. [Record](../MEMORY/records/2027-01-01-thread-review-integration.md).
+
+### Default visual analysis PDF (2027-01-01, merged; not deployed)
+
+The standard analysis PDF export now uses the approved
+`aidss-analysis-visual-synthetic*.pdf` layout. Its visual cards and charts accompany
+the complete original report detail. No summarization or page cap is applied to
+recommendation reasoning, price methods, factors, both position strategies or
+the previously exported agent prose fields. English/Indonesian full-detail
+regressions and pixel comparisons against all twelve reference pages pass.
+An owner-authorized read-only BBCA snapshot also verified the real stored report:
+21 Indonesian / 20 English pages, 231 prose fields/list items per language, no
+missing source words or text-bound/overlap issues. Detailed agent arguments,
+commentary and risk evaluations are included alongside the original summaries.
+Superseded PDF QA artifacts were removed on the owner's follow-up cleanup request;
+regenerable previews are ignored by Git. Final BBCA exports remain available.
+[Record](../MEMORY/records/2027-01-01-analysis-pdf-default.md).
+
 ### Workspace consistency revamp (2027-01-01, initial integration; not deployed)
 
 Scoped tokens and compatible primitives, workspace shell, table/chart/status frames,
@@ -37,6 +62,17 @@ reduced motion and no-JavaScript rendering. Uses existing public design tokens,
 with no animation dependency or market-data connection. Verified with 448 frontend
 tests, 35 architecture guards, lint, production build and 60 offline browser layout
 cases. [Record](../MEMORY/records/2026-12-31-landing-illustrations-motion.md).
+
+### Visual AI Analysis PDF (2026-12-31 implementation; integrated locally 2027-01-01)
+
+The approved visual report is implemented on feat/analysis-pdf-charts: summary
+cards, native vector candlestick/volume and reference levels, recorded calibration
+and agent-direction diagrams, and paginated opposing evidence/risk/scenario panels.
+Charts use the saved analysis timeframe and its recorded price timestamp when
+available. Missing data and mismatched strategies are explicit. Verified with 467
+frontend tests, 45 export/architecture guards, lint, production build and 34 rendered
+synthetic PDF pages. Integrated into the default export as recorded above; not
+deployed. [Original record](../MEMORY/records/2026-12-31-analysis-pdf-charts.md).
 
 ### AI Analysis enterprise PDF and smooth scrolling (2026-12-31, merged, not deployed)
 

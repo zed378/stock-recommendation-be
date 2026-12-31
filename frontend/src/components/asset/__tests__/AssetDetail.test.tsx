@@ -8,6 +8,8 @@ import { AssetDetail } from "@/pages/AssetDetail";
 
 const mockGet = vi.fn();
 const mockPost = vi.fn();
+const { mockBuildPdf, mockDownloadPdf } = vi.hoisted(() => ({ mockBuildPdf: vi.fn(), mockDownloadPdf: vi.fn() }));
+vi.mock("@/export/analysisPdf", () => ({ buildAnalysisPdf: mockBuildPdf, downloadPdf: mockDownloadPdf }));
 
 vi.mock("@/api/client", () => ({
   api: {
@@ -166,6 +168,8 @@ beforeEach(() => {
   localStorage.setItem("aidss.locale", "en");
   mockGet.mockReset();
   mockPost.mockReset();
+  mockBuildPdf.mockReset().mockResolvedValue(new Blob(["synthetic PDF"]));
+  mockDownloadPdf.mockReset();
   mockGet.mockImplementation(async (path: string) => {
     if (path === "/assets/{ticker}/candles") return { data: sampleCandles, response: { status: 200 } };
     if (path === "/assets/{ticker}/indicators") {
@@ -638,6 +642,31 @@ describe("AssetDetail Decisions tab", () => {
 });
 
 describe("AssetDetail AI analysis recommendation composition", () => {
+  it("exports charts for the saved analysis timeframe and excludes a mismatched strategy", async () => {
+    mockGet.mockImplementation(async (path: string) => ({ data:
+      path.endsWith("/analysis")
+        ? { ticker: "BBCA", timeframe: "1w", analysis_result_id: "res-42", latest_data_at: "2026-12-30T00:00:00Z",
+            agents: { technical: { language: "en", summary: "Synthetic analysis." } },
+            recommendation: { label: "buy", confidence: 65 } }
+        : path.endsWith("/strategy")
+          ? { analysis_result_id: "res-older", label: "buy", confidence: 65 }
+          : sampleCandles,
+      response: { status: 200 },
+    }));
+    renderAsset("/assets/BBCA?tab=analysis");
+    await waitFor(() => expect(screen.getByTestId("rec-invalidation-status")).toHaveTextContent("mismatch"));
+    fireEvent.click(screen.getByRole("button", { name: /pdf/i }));
+    await waitFor(() => expect(mockBuildPdf).toHaveBeenCalledOnce());
+    expect(mockGet).toHaveBeenLastCalledWith("/assets/{ticker}/candles", expect.objectContaining({
+      params: { path: { ticker: "BBCA" }, query: { timeframe: "1w", limit: 180 } },
+    }));
+    expect(mockBuildPdf).toHaveBeenCalledWith(expect.objectContaining({ timeframe: "1w", strategy: null,
+      marketData: expect.objectContaining({ asOf: "2026-12-30T00:00:00Z", status: "ready" }),
+    }));
+    expect(mockDownloadPdf).toHaveBeenCalledOnce();
+    expect(mockPost).not.toHaveBeenCalled();
+  });
+
   it.each(["res-older", null])("rejects a strategy with the same score but an unverified analysis ID (%s)", async (id) => {
     const stance = { label: "buy", confidence: 65 };
     mockGet.mockImplementation(async (path: string) => {
