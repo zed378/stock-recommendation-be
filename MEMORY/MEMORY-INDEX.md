@@ -2,6 +2,8 @@
 
 One line per record, newest first. Add new entries at the top.
 
+- [Visual AI Analysis PDF (2026-12-31)](records/2026-12-31-analysis-pdf-charts.md): vector price/volume and reference levels, recorded calibration/signal graphics, summary/evidence panels, saved timeframe and price cutoff; 467 frontend and 45 guard tests, 34 rendered synthetic pages. Local branch; not deployed.
+
 - [AI Analysis enterprise PDF and smooth scroll (2026-12-31)](records/2026-12-31-analysis-pdf-enterprise.md): repeated AIDSS branding, repaired text encoding/wrapping, section continuity, synthetic PDF previews and global reduced-motion-aware smooth scrolling; 444 frontend and 45 guard tests passed locally.
 - [Public revamp and Decision Lens integration (2026-12-31)](records/2026-12-31-public-revamp-and-branding.md): public/auth implementation, dedicated register route, visible home buttons, project-wide selected artwork, 444 frontend tests and 60 offline browser layout cases. Merged into main; not deployed.
 

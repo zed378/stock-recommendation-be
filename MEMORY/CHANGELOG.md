@@ -4,6 +4,8 @@ Chronological summary of user-visible or operationally significant changes. Coar
 
 ## 2026-12-31
 
+- AI Analysis PDF exports add vector price/volume charts, reference levels, recorded calibration/signal diagrams and visual evidence panels. Charts follow the saved analysis timeframe and available price timestamp; missing data stays explicit. [Local verification](records/2026-12-31-analysis-pdf-charts.md). Not deployed.
+
 - AI Analysis PDF exports now use branded corporate headers/footers, numbered sections, safe text wrapping and a separate disclaimer page. Common financial symbols no longer corrupt line encoding. Added global smooth scrolling with the existing reduced-motion override. [Local verification](records/2026-12-31-analysis-pdf-enterprise.md).
 - Completed the public landing and auth revamp, added `/register` and Back to home buttons, and applied Decision Lens to application navigation, icons, social previews, reports and README. Existing auth contracts and workspace colours retained. [Local verification](records/2026-12-31-public-revamp-and-branding.md).
 

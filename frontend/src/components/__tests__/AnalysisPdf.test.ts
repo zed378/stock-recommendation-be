@@ -66,6 +66,76 @@ beforeEach(() => {
 });
 
 describe("AI analysis PDF layout", () => {
+  it.each(["100", "1e-300", "1.79e308"])("renders a single flat observation at %s without a broken price scale", async price => {
+    await buildAnalysisPdf(fixture({ marketData: { status: "ready", timeframe: "1d", bars: [
+      { timestamp: "2026-12-29T09:00:00Z", open: price, high: price, low: price, close: price, volume: null },
+    ] } }));
+    const text = runs.map(run => run.text).join(" ");
+    expect(text).toContain("Price and volume");
+    expect(text).toContain("Volume unavailable");
+    expect(text).not.toMatch(/NaN|Infinity/);
+  });
+
+  it("renders vector price, volume and recorded calibration visuals with their context", async () => {
+    await buildAnalysisPdf(fixture({
+      marketData: { status: "ready", timeframe: "1d", bars: [
+        { timestamp: "2026-12-29T09:00:00Z", open: "90", high: "96", low: "89", close: "95", volume: "1200", data_source: "synthetic-feed" },
+        { timestamp: "2026-12-30T09:00:00Z", open: "95", high: "97", low: "91", close: "92", volume: "0", data_source: "synthetic-feed" },
+      ] },
+      recommendation: { label: "watchlist", confidence: 64, horizon: "medium", support_level: "90", target_price: "97", target_price_method: "Synthetic resistance",
+        confidence_basis: { components: { coverage: 0.8, agreement: 0, balance: 0.7 }, signals: [
+          { agent: "technical_analyzer", direction: 1, sufficiency: "sufficient" },
+          { agent: "news_analyzer", direction: -1, sufficiency: "partial" },
+          { agent: "fundamental_analyzer", direction: 0, sufficiency: "insufficient" },
+        ] },
+      } as unknown as NonNullable<ExportInput["recommendation"]>,
+    } as Partial<ExportInput>));
+    const text = runs.map(run => run.text).join(" ");
+    expect(text).toContain("Price and volume");
+    expect(text).toContain("Volume");
+    expect(text).toContain("synthetic-feed");
+    expect(text).toContain("Recorded agent signals");
+    expect(text).toContain("Bullish");
+    expect(text).toContain("Bearish");
+    expect(text).toContain("Insufficient");
+    expect(text).toContain("80%");
+    expect(text).not.toContain("NaN");
+    expect(images.length).toBe(documents[0].getNumberOfPages() * 2);
+    expect(documents[0].output()).toContain(" re");
+  });
+
+  it("labels unavailable market data and never turns invalid calibration values into scores", async () => {
+    await buildAnalysisPdf(fixture({
+      marketData: { status: "unavailable", timeframe: "1d", bars: [] },
+      recommendation: { label: "watchlist", confidence: 0, confidence_basis: {
+        components: { coverage: null, agreement: 2, balance: "0.9" },
+        signals: [{ agent: "synthetic", direction: null, sufficiency: "insufficient" }],
+      } } as unknown as NonNullable<ExportInput["recommendation"]>,
+    } as Partial<ExportInput>));
+    const text = runs.map(run => run.text).join(" ");
+    expect(text).toContain("Price chart unavailable");
+    expect(text).toContain("Unavailable");
+    expect(text).not.toContain("200%");
+    expect(text).not.toContain("90%");
+    expect(text).not.toContain("NaN");
+  });
+
+  it("keeps complete opposing factors and strategy evidence in long visual panels", async () => {
+    const factors = Array.from({ length: 34 }, (_, index) => `SYNTHETIC FACTOR ${index}: ` + "Recorded evidence. ".repeat(6));
+    await buildAnalysisPdf(fixture({ recommendation: {
+      label: "watchlist", confidence: 40, supporting_factors: factors,
+      conflicting_factors: factors.map(line => "COUNTER " + line), risk_factors: ["LAST RISK FACTOR"],
+    } as NonNullable<ExportInput["recommendation"]> }));
+    const text = runs.map(run => run.text).join(" ");
+    expect(text).toContain("SYNTHETIC FACTOR 33:");
+    expect(text).toContain("COUNTER SYNTHETIC FACTOR 33:");
+    expect(text).toContain("LAST RISK FACTOR");
+    for (const run of runs.filter(run => run.text.trim())) {
+      expect(run.left, run.text).toBeGreaterThanOrEqual(47);
+      expect(run.right, run.text).toBeLessThanOrEqual(documents[0].internal.pageSize.getWidth() - 47);
+    }
+  });
+
   it("repeats the project logo in the header and footer of every page", async () => {
     await buildAnalysisPdf(fixture({ agents: { synthetic: { summary: "Synthetic long analysis. ".repeat(900) } } }));
     const doc = documents[0];

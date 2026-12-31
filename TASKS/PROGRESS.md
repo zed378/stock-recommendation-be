@@ -18,6 +18,16 @@ What is shipped, what is not. Updated in the same commit as the work it reflects
 
 ## What Exists Today
 
+### Visual AI Analysis PDF (2026-12-31, local branch, not deployed)
+
+The approved visual report is implemented on feat/analysis-pdf-charts: summary
+cards, native vector candlestick/volume and reference levels, recorded calibration
+and agent-direction diagrams, and paginated opposing evidence/risk/scenario panels.
+Charts use the saved analysis timeframe and its recorded price timestamp when
+available. Missing data and mismatched strategies are explicit. Verified with 467
+frontend tests, 45 export/architecture guards, lint, production build and 34 rendered
+synthetic PDF pages. Not merged or deployed. [Record](../MEMORY/records/2026-12-31-analysis-pdf-charts.md).
+
 ### AI Analysis enterprise PDF and smooth scrolling (2026-12-31, merged, not deployed)
 
 Analysis exports have repeated Decision Lens/AIDSS headers and footers, numbered

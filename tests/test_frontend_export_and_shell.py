@@ -105,7 +105,8 @@ def test_a_stance_is_printed_as_words_rather_than_as_its_enum_value() -> None:
 def test_the_export_writes_body_text_and_only_uses_the_brand_image() -> None:
     """A screenshot would be simpler and would produce a file nobody can
     search, copy a figure out of, or read with a screen reader."""
-    source = read(EXPORT)
+    modules = list(EXPORT.parent.glob("*.ts"))
+    source = "\n".join(read(path) for path in modules)
 
     assert "doc.text(" in source
     for image_api in ("html2canvas", "toDataURL"):
@@ -114,7 +115,7 @@ def test_the_export_writes_body_text_and_only_uses_the_brand_image() -> None:
         )
     images = re.findall(r"doc\.addImage\(\s*([^,\n]+)", source)
     assert images and all(image == "reportLogo" for image in images), (
-        "only the project logo may be raster artwork; report content must remain text"
+        "only the project logo may be raster artwork; report content must remain text and vectors"
     )
 
 
