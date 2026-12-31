@@ -156,10 +156,6 @@ export const id = {
   "admin.providers.active": "Aktif",
   "admin.providers.caveat": "Kunci disimpan terenkripsi dan tidak pernah dikembalikan API. Mengganti AIDSS_JWT_SECRET membuat kunci tersimpan tidak terbaca dan harus dimasukkan ulang.",
   "nav.group.research": "Riset",
-  "nav.group.you": "Akun Anda",
-  "nav.group.watching": "Pemantauan",
-  "nav.group.positions": "Posisi",
-  "nav.group.administration": "Administrasi",
   "nav.openMenu": "Buka menu",
   "nav.hideMenu": "Sembunyikan menu",
   "nav.group.intelligence": "Intelijen",
@@ -227,7 +223,6 @@ export const id = {
   "auth.signingUp": "Sedang mendaftar…",
   "auth.failed": "Email atau kata sandi salah.",
   "auth.registerFailed": "Pendaftaran gagal.",
-  "auth.registrationClosed": "Pendaftaran sedang ditutup.",
   "auth.sessionExpired": "Sesi Anda berakhir. Silakan masuk lagi.",
   // States the policy the server actually enforces. Inventing stricter-looking
   // rules would make people pick passwords to satisfy a rule that does not
@@ -343,10 +338,6 @@ export const id = {
   "asset.noCandles": "Belum ada data harga untuk emiten ini.",
   "asset.noCandlesHint": "Ambil data harga dulu, lalu indikator akan dihitung.",
 
-  "tab.chart": "Grafik",
-  "tab.indicators": "Indikator",
-  "tab.fundamentals": "Fundamental",
-  "tab.analysis": "Analisis",
   "tab.news": "Berita",
   "tab.overview": "Ringkasan",
   "tab.technical": "Teknikal",
@@ -1546,7 +1537,6 @@ export const id = {
   "common.required": "Wajib diisi",
 
   // --- trader operator surface (docs/04-UX-UI) ------------------------------
-  "nav.group.trading": "Trading",
   "nav.trader": "Trader",
   "nav.traderApprovals": "Persetujuan",
   "nav.traderStrategies": "Strategi & mode",
@@ -2512,10 +2502,6 @@ export const en: Record<MessageKey, string> = {
   "admin.providers.active": "Active",
   "admin.providers.caveat": "Keys are stored encrypted and never returned by the API. Changing AIDSS_JWT_SECRET makes stored keys unreadable and they must be re-entered.",
   "nav.group.research": "Research",
-  "nav.group.you": "Your account",
-  "nav.group.watching": "Watching",
-  "nav.group.positions": "Positions",
-  "nav.group.administration": "Administration",
   "nav.openMenu": "Open menu",
   "nav.hideMenu": "Hide menu",
   "nav.group.intelligence": "Intelligence",
@@ -2581,7 +2567,6 @@ export const en: Record<MessageKey, string> = {
   "auth.signingUp": "Signing up…",
   "auth.failed": "Wrong email or password.",
   "auth.registerFailed": "Registration failed.",
-  "auth.registrationClosed": "Registration is currently closed.",
   "auth.sessionExpired": "Your session ended. Please sign in again.",
   "auth.passwordHint": "At least 10 characters.",
 
@@ -2688,10 +2673,6 @@ export const en: Record<MessageKey, string> = {
   "asset.noCandles": "No price data for this ticker yet.",
   "asset.noCandlesHint": "Fetch price data first, and indicators will be computed.",
 
-  "tab.chart": "Chart",
-  "tab.indicators": "Indicators",
-  "tab.fundamentals": "Fundamentals",
-  "tab.analysis": "Analysis",
   "tab.news": "News",
   "tab.overview": "Overview",
   "tab.technical": "Technical",
@@ -3860,7 +3841,6 @@ export const en: Record<MessageKey, string> = {
   "common.required": "Required",
 
   // --- trader operator surface ---------------------------------------------
-  "nav.group.trading": "Trading",
   "nav.trader": "Trader",
   "nav.traderApprovals": "Approvals",
   "nav.traderStrategies": "Strategies & modes",
