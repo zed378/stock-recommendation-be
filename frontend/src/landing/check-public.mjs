@@ -11,6 +11,7 @@ const html = readFileSync("dist/index.html", "utf8");
 const initial = new JSDOM(html).window.document;
 const baseline = process.argv.includes("--baseline");
 const screens = process.argv.includes("--screens") || baseline;
+const scenes = process.argv.includes("--scenes");
 const brandAssets = process.argv.includes("--brand-assets");
 const artifacts = resolve("node_modules/.tmp/public-revamp");
 mkdirSync(artifacts, { recursive: true });
@@ -150,17 +151,18 @@ async function resize(width, height = 1000) {
 }
 
 async function click(selector) {
-  const point = await evaluate(`(async () => { const node = document.querySelector(${JSON.stringify(selector)}); if (!node) throw new Error('Missing control: ' + ${JSON.stringify(selector)}); node.scrollIntoView({block:'center',behavior:'instant'}); await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); const box = node.getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`);
+  const point = await evaluate(`(async () => { const node = document.querySelector(${JSON.stringify(selector)}); if (!node) throw new Error('Missing control: ' + ${JSON.stringify(selector)}); node.scrollIntoView({block:'center',behavior:'instant'}); await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); await Promise.all((node.closest('[data-reveal]')?.getAnimations() ?? []).map(animation => animation.finished.catch(() => {}))); const box = node.getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`);
   await send("Input.dispatchMouseEvent", { type: "mousePressed", ...point, button: "left", clickCount: 1 });
   await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...point, button: "left", clickCount: 1 });
 }
 
 async function key(key, windowsVirtualKeyCode) {
-  await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode });
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, windowsVirtualKeyCode, nativeVirtualKeyCode: windowsVirtualKeyCode, text: key === "Enter" ? String.fromCharCode(13) : undefined });
   await send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode });
 }
 
 async function screenshot(name) {
+  await evaluate("Promise.all(document.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})))");
   const { data } = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
   writeFileSync(resolve(artifacts, name + ".png"), Buffer.from(data, "base64"));
 }
@@ -245,6 +247,16 @@ try {
           await layoutCheck(path, width);
           if (screens && locale === "id" && [390, 1440].includes(width)) await screenshot(`${path.slice(1) || "landing"}-${locale}-${width}`);
         }
+        if (scenes && path === "/" && locale === "id") {
+          for (const width of [390, 1440]) {
+            await resize(width);
+            for (const section of ["research", "workflow", "intelligence", "portfolio", "evidence", "limits", "closing"]) {
+              await evaluate(`document.querySelector(${JSON.stringify(section === "closing" ? ".lp-closing" : `#${section}`)}).scrollIntoView({block:'start',behavior:'instant'})`);
+              await evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+              await screenshot(`${section}-${locale}-${width}`);
+            }
+          }
+        }
         if (path !== "/") {
           await click('.auth-back-home');
           await waitFor("location.pathname === '/' && document.querySelector('.lp-hero')");
@@ -268,6 +280,46 @@ try {
       await checkFocus('.pub-demo button', "rgb(114, 170, 160)");
       await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: languageInit.identifier });
     }
+
+    await resize(1440);
+    await navigate("/", '.lp[data-checking="false"]');
+    await waitFor("document.querySelector('.lp-lens-art use')");
+    await waitFor("performance.getEntriesByType('resource').some(entry => entry.name.includes('/illustrations/research-lens.svg'))");
+    assert.ok(await evaluate("document.querySelectorAll('[data-reveal=pending]').length > 0"), "Offscreen sections wait for viewport entry");
+    await click('.lp-note-evidence button[aria-describedby=lp-factor-against]');
+    assert.equal(await evaluate("document.querySelector('.lp-hero-note').dataset.evidence"), "against");
+    if (screens) {
+      await evaluate("scrollTo({top:0,behavior:'instant'})");
+      await screenshot("lens-against-1440");
+    }
+    await key("Tab", 9);
+    await waitFor("document.activeElement?.getAttribute('aria-describedby') === 'lp-factor-coverage'");
+    await key("Enter", 13);
+    await waitFor("document.querySelector('.lp-hero-note').dataset.evidence === 'coverage'");
+    await checkFocus('.lp-note-evidence button[aria-describedby=lp-factor-coverage]', "rgb(36, 96, 90)");
+    await evaluate("document.querySelector('#workflow').scrollIntoView({behavior:'instant'})");
+    await waitFor("[...document.querySelectorAll('.lp-workflow-list li')].every(node => node.dataset.reveal === 'visible')");
+    await evaluate("Promise.all(document.querySelector('.lp-workflow-list').getAnimations({subtree:true}).map(animation => animation.finished.catch(() => {})))");
+    assert.ok(await evaluate("[...document.querySelectorAll('.lp-workflow-list li')].every(node => getComputedStyle(node).opacity === '1')"), "Entered workflow remains readable");
+    if (screens) await screenshot("workflow-revealed-1440");
+    await evaluate("scrollTo({top:0,behavior:'instant'})");
+    await evaluate("document.querySelector('#workflow').scrollIntoView({behavior:'instant'})");
+    assert.ok(await evaluate("[...document.querySelectorAll('.lp-workflow-list li')].every(node => node.dataset.reveal === 'visible')"), "Reveals do not replay");
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    await waitFor("!document.querySelector('[data-reveal=pending]')");
+    await navigate("/", '.lp[data-checking="false"]');
+    assert.equal(await evaluate("document.querySelectorAll('[data-reveal=pending]').length"), 0);
+    assert.equal(await evaluate("document.getAnimations().length"), 0, "Reduced motion disables entrance animations");
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+    await send("Emulation.setScriptExecutionDisabled", { value: true });
+    try {
+      const loaded = new Promise(done => { pageLoaded = done; });
+      await send("Page.navigate", { url: origin + "/" });
+      await loaded;
+      assert.ok(await evaluate("document.querySelector('.lp-hero-note use')"));
+      assert.equal(await evaluate("document.querySelectorAll('[data-reveal=pending]').length"), 0);
+      assert.ok(await evaluate("getComputedStyle(document.querySelector('#workflow')).opacity === '1'"), "Prerender stays readable without JavaScript");
+    } finally { await send("Emulation.setScriptExecutionDisabled", { value: false }); }
 
     await resize(390);
     await navigate("/login?mode=signup&source=fixture#details", "form");

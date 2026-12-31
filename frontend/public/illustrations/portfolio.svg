@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="184" viewBox="0 0 400 184">
+  <title>A portfolio ledger with linked exposure</title>
+  <style>@media(prefers-reduced-motion:no-preference){.detail{transition:opacity .4s cubic-bezier(.22,1,.36,1)}}</style>
+  <g id="scene" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 34H240V166H64Z" opacity=".25"/><path d="M52 22H228V154H52Z" fill="var(--scene-surface,#f1eee6)"/>
+    <path d="M68 42H136M68 54H112M68 74H212M68 98H212M68 122H212M156 66V138" opacity=".35"/>
+    <path d="M76 86H120M76 110H108M76 134H128M172 86H204M172 110H204M172 134H204"/>
+    <path d="M228 88H268M268 44V132M268 44H296M268 88H296M268 132H296" opacity=".4"/>
+    <g fill="var(--scene-surface,#f1eee6)"><rect x="296" y="28" width="68" height="32" rx="4"/><rect x="296" y="72" width="68" height="32" rx="4"/><rect x="296" y="116" width="68" height="32" rx="4"/></g>
+    <g class="detail" style="opacity:var(--scene-detail,.55)"><path d="M308 44H344M308 88H332M308 132H352" stroke-width="4"/><circle cx="268" cy="88" r="4" fill="currentColor"/></g>
+  </g>
+</svg>

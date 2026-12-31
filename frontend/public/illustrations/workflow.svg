@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="184" viewBox="0 0 400 184">
+  <title>A research trail from observation to monitoring</title>
+  <style>@media(prefers-reduced-motion:no-preference){.detail{transition:opacity .4s cubic-bezier(.22,1,.36,1)}}</style>
+  <g id="scene" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 122C80 122 62 62 124 62S166 122 224 122S268 62 328 62H376" opacity=".35"/>
+    <path d="M24 122C80 122 62 62 124 62S166 122 224 122S268 62 328 62H376" stroke-dasharray="1 8" stroke-width="3" style="opacity:var(--scene-detail,.55)"/>
+    <g fill="var(--scene-surface,#202a26)"><circle cx="24" cy="122" r="12"/><circle cx="88" cy="76" r="12"/><circle cx="160" cy="76" r="12"/><circle cx="224" cy="122" r="12"/><circle cx="296" cy="76" r="12"/><circle cx="376" cy="62" r="12"/></g>
+    <circle cx="24" cy="122" r="3"/><path d="M84 76H92M88 72V80M155 80L159 74L165 76M220 120H228M220 124H225M292 76L295 79L301 72M372 62L375 65L381 58"/>
+    <path d="M24 146V166M88 40V52M160 40V52M224 146V166M296 40V52M376 86V106" opacity=".3"/>
+  </g>
+</svg>

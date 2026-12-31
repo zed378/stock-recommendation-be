@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="184" viewBox="0 0 400 184">
+  <title>Open the next page of research</title>
+  <style>@media(prefers-reduced-motion:no-preference){.detail{transition:opacity .4s cubic-bezier(.22,1,.36,1)}}</style>
+  <g id="scene" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 142L200 166L344 142M56 42L200 66L344 42V134L200 158L56 134Z" fill="var(--scene-surface,#202a26)"/><path d="M200 66V158"/>
+    <path d="M76 66L164 80M76 80L172 96M76 94L148 106M76 108L164 122M220 84L280 74M220 98L300 84M220 112L284 102M220 126L312 110" opacity=".45"/>
+    <path d="M282 36L310 12L324 26L296 50L278 54ZM310 12L324 26M282 36L296 50"/>
+    <g class="detail" style="opacity:var(--scene-detail,.55)"><path d="M24 104V64M16 72L24 64L32 72M368 72V112M360 104L368 112L376 104"/><circle cx="200" cy="26" r="4"/></g>
+  </g>
+</svg>

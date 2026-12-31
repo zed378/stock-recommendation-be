@@ -10,7 +10,15 @@ The active specification is `docs/superpowers/briefs/codex-brief.md`, with the o
 
 `DEMO-A` is fictional. Every example carries an illustrative-data label. Opening the research demo lazily downloads its code and CSS; the initial page does not request market data. A local boundary handles a failed demo download. The static confidence weights are methodology, not profit probabilities. Historical and projected sample series remain separately labelled. Both languages live in `i18n/messages.ts`.
 
-## Decision Lens assets
+## Landing illustrations and motion
+
+The nine SVGs in `public/illustrations/` are original artwork authored for AIDSS in this repository, with no third-party raster images or stock assets. Each main section has a contextual diagram. `SectionIllustration` keeps the smaller diagrams decorative and animates their HTML wrapper. The hero's accessible buttons select price, volume or coverage evidence and update the lens through inherited SVG properties. The charts contain no market values; the fictional issuer remains labelled.
+
+`useLandingReveal` progressively enhances offscreen groups with a one-time fade and rise. Content is visible in the prerender and when IntersectionObserver is unavailable. Keyboard focus immediately exposes its group; changing to reduced motion exposes all remaining groups and disconnects the observer. CSS also handles reduced motion and printing. No animation library, continuous animation, market request or scroll interception is added.
+
+Run `node src/landing/check-public.mjs --screens --scenes` after building for section screenshots at 390 and 1440px, the existing 60 layout cases, lens mouse/keyboard interactions, viewport reveal, no-JavaScript and reduced-motion checks.
+
+## Decision Lens branding assets
 
 `design/branding/` is the canonical selected kit. `scripts/sync-branding.mjs` copies its SVGs to `public/branding/` during dev/build and updates the older root logo URLs for compatibility. Docker builds have only the frontend context, so they use the checked-in copies. Use `BrandMark`/`BrandWordmark`, with reverse artwork on dark backgrounds and primary artwork on light backgrounds. Icons have explicit dimensions; their containing link supplies the accessible name.
 

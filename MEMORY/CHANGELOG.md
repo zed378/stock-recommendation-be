@@ -4,6 +4,8 @@ Chronological summary of user-visible or operationally significant changes. Coar
 
 ## 2026-12-31
 
+- Added original SVG illustrations to all nine main landing sections, an interactive evidence lens, one-time viewport entrances, and hover/press/menu feedback with keyboard and reduced-motion support. [Local verification](records/2026-12-31-landing-illustrations-motion.md). Not deployed.
+
 - AI Analysis PDF exports now use branded corporate headers/footers, numbered sections, safe text wrapping and a separate disclaimer page. Common financial symbols no longer corrupt line encoding. Added global smooth scrolling with the existing reduced-motion override. [Local verification](records/2026-12-31-analysis-pdf-enterprise.md).
 - Completed the public landing and auth revamp, added `/register` and Back to home buttons, and applied Decision Lens to application navigation, icons, social previews, reports and README. Existing auth contracts and workspace colours retained. [Local verification](records/2026-12-31-public-revamp-and-branding.md).
 

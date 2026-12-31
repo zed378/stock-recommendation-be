@@ -18,6 +18,15 @@ What is shipped, what is not. Updated in the same commit as the work it reflects
 
 ## What Exists Today
 
+### Landing illustrations and motion (2026-12-31, merged, not deployed)
+
+All nine main landing sections have original SVG artwork. Hero evidence controls
+update the research lens; viewport entrances run once and honour keyboard focus,
+reduced motion and no-JavaScript rendering. Uses existing public design tokens,
+with no animation dependency or market-data connection. Verified with 448 frontend
+tests, 35 architecture guards, lint, production build and 60 offline browser layout
+cases. [Record](../MEMORY/records/2026-12-31-landing-illustrations-motion.md).
+
 ### AI Analysis enterprise PDF and smooth scrolling (2026-12-31, merged, not deployed)
 
 Analysis exports have repeated Decision Lens/AIDSS headers and footers, numbered

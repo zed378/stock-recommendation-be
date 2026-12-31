@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="184" viewBox="0 0 400 184">
+  <title>Compare interpretations against the same evidence</title>
+  <style>@media(prefers-reduced-motion:no-preference){.detail{transition:opacity .4s cubic-bezier(.22,1,.36,1)}}</style>
+  <g id="scene" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 24H152V96H76L56 116V96H32ZM248 24H368V96H344V116L324 96H248Z"/>
+    <path d="M48 44H112M48 56H136M48 68H100M264 44H328M264 56H352M264 68H316" opacity=".4"/>
+    <path d="M156 62H178C200 62 200 122 200 122M244 62H222C200 62 200 122 200 122" stroke-dasharray="3 5"/>
+    <rect x="144" y="126" width="112" height="44" rx="4" fill="var(--scene-surface,#e7e2d7)"/>
+    <path d="M160 140H204M160 152H224"/>
+    <g class="detail" style="opacity:var(--scene-detail,.55)"><circle cx="200" cy="40" r="12"/><path d="M196 40H204M200 36V44M88 132V148H128M312 132V148H272"/></g>
+  </g>
+</svg>

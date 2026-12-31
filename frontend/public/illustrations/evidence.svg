@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="184" viewBox="0 0 400 184">
+  <title>Weigh the evidence, including what is missing</title>
+  <style>@media(prefers-reduced-motion:no-preference){.detail{transition:opacity .4s cubic-bezier(.22,1,.36,1)}}</style>
+  <g id="scene" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M200 38V156M156 164H244M176 156H224M84 54H316"/>
+    <circle cx="200" cy="38" r="8" fill="var(--scene-surface,#202a26)"/>
+    <path d="M116 54L80 116H152ZM284 54L248 116H320Z" opacity=".35"/>
+    <path d="M76 116C80 142 152 142 156 116ZM244 116C248 142 320 142 324 116Z" fill="var(--scene-surface,#202a26)"/>
+    <path d="M100 92V72H128V92M106 80H122M106 86H118"/>
+    <path d="M270 92V72H298V92M276 80H292" stroke-dasharray="3 4"/>
+    <g class="detail" style="opacity:var(--scene-detail,.55)"><path d="M24 154H112M288 154H376" stroke-dasharray="1 7"/><circle cx="48" cy="54" r="4"/><circle cx="352" cy="54" r="4"/></g>
+  </g>
+</svg>

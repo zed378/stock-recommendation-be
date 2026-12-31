@@ -45,6 +45,7 @@ describe("public landing content", () => {
   it.each(["id", "en"] as const)("renders all sections without unresolved text or execution claims (%s)", locale => {
     const { container } = render(<Harness initialLocale={locale} />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    container.querySelectorAll("main > section").forEach(section => expect(section.querySelector("svg use")).toBeInTheDocument());
     for (const id of ["platform", "research", "workflow", "intelligence", "portfolio", "evidence", "limits"]) expect(container.querySelector(`#${id}`)).toBeInTheDocument();
     expect(screen.getByText("INVESTMENT INTELLIGENCE PLATFORM")).toBeVisible();
     expect(container.textContent).not.toMatch(/landing\.|auth\.|\{\w+\}|—/);
@@ -69,6 +70,70 @@ describe("public landing content", () => {
 });
 
 describe("landing access and interactions", () => {
+  it.each(["id", "en"] as const)("updates the original SVG evidence lens with keyboard controls (%s)", async locale => {
+    const user = userEvent.setup();
+    render(<Harness initialLocale={locale} />);
+    const note = document.querySelector<HTMLElement>(".lp-hero-note")!;
+    const buttons = within(note).getAllByRole("button");
+    expect(note.querySelector("use")).toHaveAttribute("href", "/illustrations/research-lens.svg#scene");
+    expect(within(note).getByRole("img")).toHaveAccessibleName(locales[locale]["landing.revamp.hero.illustration"]);
+    expect(buttons[0]).toHaveAttribute("aria-pressed", "true");
+    buttons[1].focus();
+    await user.keyboard("{Enter}");
+    expect(note).toHaveAttribute("data-evidence", "against");
+    expect(buttons[0]).toHaveAttribute("aria-pressed", "false");
+    expect(buttons[1]).toHaveAttribute("aria-pressed", "true");
+    await user.tab();
+    await user.keyboard(" ");
+    expect(note).toHaveAttribute("data-evidence", "coverage");
+    expect(buttons[2]).toHaveFocus();
+    expect(buttons[2]).toHaveAccessibleDescription(locales[locale]["landing.revamp.hero.coverage"]);
+    expect(get.mock.calls.every(([path]) => path === "/auth/registration-status")).toBe(true);
+  });
+
+  it("reveals offscreen sections once and exposes keyboard targets before entry", () => {
+    let intersect!: IntersectionObserverCallback;
+    const unobserve = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: IntersectionObserverCallback) { intersect = callback; }
+      observe = vi.fn();
+      unobserve = unobserve;
+      disconnect = disconnect;
+    });
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: 2000 } as DOMRect);
+    try {
+      const { unmount } = render(<Harness />);
+      const intro = document.querySelector<HTMLElement>("#research .lp-editorial-grid")!;
+      expect(intro).toHaveAttribute("data-reveal", "pending");
+      act(() => intersect([{ isIntersecting: true, target: intro }] as unknown as IntersectionObserverEntry[], {} as IntersectionObserver));
+      expect(intro).toHaveAttribute("data-reveal", "visible");
+      expect(unobserve).toHaveBeenCalledWith(intro);
+      const preview = document.querySelector<HTMLElement>(".lp-preview-reserved")!;
+      expect(preview).toHaveAttribute("data-reveal", "pending");
+      fireEvent.focusIn(within(preview).getByRole("button"));
+      expect(preview).toHaveAttribute("data-reveal", "visible");
+      unmount();
+      expect(disconnect).toHaveBeenCalled();
+    } finally { rect.mockRestore(); }
+  });
+
+  it("shows every section when reduced motion is enabled during the visit", () => {
+    let change!: () => void;
+    const preference = { matches: false, addEventListener: (_: string, callback: () => void) => { change = callback; }, removeEventListener: vi.fn() };
+    vi.stubGlobal("matchMedia", () => preference);
+    vi.stubGlobal("IntersectionObserver", class { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); });
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: 2000 } as DOMRect);
+    try {
+      render(<Harness />);
+      expect(document.querySelector('[data-reveal="pending"]')).not.toBeNull();
+      preference.matches = true;
+      act(() => change());
+      expect(document.querySelector('[data-reveal="pending"]')).toBeNull();
+    } finally { rect.mockRestore(); }
+  });
+
   it("loads the labelled research demo on demand", async () => {
     render(<Harness initialLocale="en" />);
     expect(screen.queryByRole("article", { name: /DEMO-A Sample issuer/ })).not.toBeInTheDocument();
