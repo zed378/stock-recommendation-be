@@ -14,6 +14,7 @@ type Group = { label: MessageKey; items: Item[] };
 const INTELLIGENCE: Group = {
   label: "nav.group.intelligence",
   items: [
+    { to: "/dashboard", label: "nav.dashboard" },
     { to: "/picks", label: "nav.picks" },
     { to: "/market-overview", label: "nav.marketOverview" },
   ],

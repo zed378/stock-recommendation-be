@@ -92,3 +92,19 @@ No new routes were added for these; the frontend now calls or relies on them dir
 - `GET /portfolio/analysis` and `POST /portfolio/simulate` (`src/aidss/api/routes/portfolio.py`): historical risk, correlation matrix, and what-if simulation.
 - `GET /assets/{ticker}/decisions` and `POST /assets/{ticker}/decisions/settle` (`src/aidss/api/routes/analysis.py`): decision history tab on the asset page.
 - `GET /auth/registration-status` (`src/aidss/api/routes/auth.py`): registration-aware public landing actions and sign-in/sign-up page gating.
+
+---
+
+## 5. Custom Dashboard Layout (`GET /me/dashboard`, `PUT /me/dashboard`)
+
+Defined in `src/aidss/api/routes/personal.py`, backed by `DashboardLayout` (`dashboard_layouts` table, additive migration `d4f8a1c6e290`, branching from `b7e4c2a91f03`).
+
+- **Permission:** `Permission.READ_ANALYSIS` (scoped to `user.id`).
+- **Known widget IDs (default order):** `"watchlist"`, `"portfolio"`, `"market_overview"`, `"alerts"`, `"stock_picks"`.
+- **`GET /me/dashboard`:** returns `DashboardLayoutResponse` (`widgets`, `available_widgets`, `is_default`, `updated_at`).
+  - With no stored row, returns all five widgets in the default order with `is_default: true` and `updated_at: null`.
+  - With a stored row, returns `is_default: false` and filters out any stored ID that no longer exists (plus defensive deduplication) so retired widgets do not break the page.
+- **`PUT /me/dashboard`:** accepts `DashboardLayoutUpdate` (`{"widgets": string[]}`), replaces the caller's ordered list of visible widgets, and returns `DashboardLayoutResponse`.
+  - An empty list `[]` is valid (hides all widgets, distinct from `is_default: true`).
+  - Unknown IDs (case-sensitive) and duplicate IDs are rejected with HTTP `422` naming the offending values.
+  - No new runtime dependencies; `/dashboard` renders visible widgets in stored order and makes no data requests for hidden widgets.

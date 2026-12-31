@@ -26,6 +26,7 @@ from aidss.db.models import (
     AlertKind,
     AnalysisResult,
     Asset,
+    DashboardLayout,
     SavedScreen,
     ShareKind,
     User,
@@ -771,3 +772,109 @@ def schedule_screen(
     row.last_error = None
     session.flush()
     return _screen_payload(row)
+
+
+# --- custom dashboard layout ------------------------------------------------
+
+
+DashboardWidgetId = Literal[
+    "watchlist",
+    "portfolio",
+    "market_overview",
+    "alerts",
+    "stock_picks",
+]
+
+DEFAULT_DASHBOARD_WIDGETS: tuple[DashboardWidgetId, ...] = (
+    "watchlist",
+    "portfolio",
+    "market_overview",
+    "alerts",
+    "stock_picks",
+)
+_KNOWN_DASHBOARD_WIDGETS: frozenset[str] = frozenset(DEFAULT_DASHBOARD_WIDGETS)
+
+
+class DashboardLayoutResponse(BaseModel):
+    widgets: list[DashboardWidgetId]
+    available_widgets: list[DashboardWidgetId]
+    is_default: bool
+    updated_at: datetime | None
+
+
+class DashboardLayoutUpdate(BaseModel):
+    # Kept as list[str] so unknown or duplicate ids return an explicit 422
+    # naming the offending values.
+    widgets: list[str]
+
+
+def _dashboard_response(row: DashboardLayout | None) -> DashboardLayoutResponse:
+    if row is None:
+        return DashboardLayoutResponse(
+            widgets=list(DEFAULT_DASHBOARD_WIDGETS),
+            available_widgets=list(DEFAULT_DASHBOARD_WIDGETS),
+            is_default=True,
+            updated_at=None,
+        )
+
+    # Stored JSON may carry ids retired in a later release; drop unknown or
+    # duplicate entries on read instead of failing the page.
+    raw = row.widgets if isinstance(row.widgets, list) else []
+    seen: set[str] = set()
+    filtered: list[DashboardWidgetId] = []
+    for item in raw:
+        if isinstance(item, str) and item in _KNOWN_DASHBOARD_WIDGETS and item not in seen:
+            seen.add(item)
+            filtered.append(item)  # type: ignore[arg-type]
+
+    return DashboardLayoutResponse(
+        widgets=filtered,
+        available_widgets=list(DEFAULT_DASHBOARD_WIDGETS),
+        is_default=False,
+        updated_at=row.updated_at,
+    )
+
+
+@router.get("/me/dashboard", response_model=DashboardLayoutResponse)
+def read_dashboard_layout(
+    session: Session = Depends(get_db),
+    user: User = Depends(require_permission(Permission.READ_ANALYSIS)),
+) -> DashboardLayoutResponse:
+    """Return this account's visible dashboard widgets in display order."""
+    return _dashboard_response(session.get(DashboardLayout, user.id))
+
+
+@router.put("/me/dashboard", response_model=DashboardLayoutResponse)
+def save_dashboard_layout(
+    payload: DashboardLayoutUpdate,
+    session: Session = Depends(get_db),
+    user: User = Depends(require_permission(Permission.READ_ANALYSIS)),
+) -> DashboardLayoutResponse:
+    """Replace this account's dashboard widget order and visibility list."""
+    unknown = list(dict.fromkeys(w for w in payload.widgets if w not in _KNOWN_DASHBOARD_WIDGETS))
+    if unknown:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"Unknown widget id(s): {', '.join(unknown)}",
+        )
+
+    seen: set[str] = set()
+    duplicates: list[str] = []
+    for widget in payload.widgets:
+        if widget in seen and widget not in duplicates:
+            duplicates.append(widget)
+        seen.add(widget)
+    if duplicates:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"Duplicate widget id(s): {', '.join(duplicates)}",
+        )
+
+    row = session.get(DashboardLayout, user.id)
+    if row is None:
+        row = DashboardLayout(user_id=user.id, widgets=list(payload.widgets))
+        session.add(row)
+    else:
+        row.widgets = list(payload.widgets)
+    session.flush()
+    return _dashboard_response(row)

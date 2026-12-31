@@ -2617,6 +2617,30 @@ export interface paths {
         patch: operations["schedule_screen_screens__screen_id__schedule_patch"];
         trace?: never;
     };
+    "/me/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Dashboard Layout
+         * @description Return this account's visible dashboard widgets in display order.
+         */
+        get: operations["read_dashboard_layout_me_dashboard_get"];
+        /**
+         * Save Dashboard Layout
+         * @description Replace this account's dashboard widget order and visibility list.
+         */
+        put: operations["save_dashboard_layout_me_dashboard_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3245,6 +3269,22 @@ export interface components {
             expression: string;
             /** Suited To */
             suited_to: string;
+        };
+        /** DashboardLayoutResponse */
+        DashboardLayoutResponse: {
+            /** Widgets */
+            widgets: ("watchlist" | "portfolio" | "market_overview" | "alerts" | "stock_picks")[];
+            /** Available Widgets */
+            available_widgets: ("watchlist" | "portfolio" | "market_overview" | "alerts" | "stock_picks")[];
+            /** Is Default */
+            is_default: boolean;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** DashboardLayoutUpdate */
+        DashboardLayoutUpdate: {
+            /** Widgets */
+            widgets: string[];
         };
         /** FundamentalIngestResponse */
         FundamentalIngestResponse: {
@@ -8841,6 +8881,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavedScreenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_dashboard_layout_me_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardLayoutResponse"];
+                };
+            };
+        };
+    };
+    save_dashboard_layout_me_dashboard_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardLayoutUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardLayoutResponse"];
                 };
             };
             /** @description Validation Error */
