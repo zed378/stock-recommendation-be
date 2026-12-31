@@ -100,3 +100,4 @@ One line per record, newest first. Add new entries at the top.
 - [Release b89b200 (2026-12-31)](records/2026-12-31-release-b89b200.md): revamp, landing page and QA fixes deployed; Trader stays HALTED; signed-in screens not checked live
 - [Custom dashboard (2026-12-31)](records/2026-12-31-aidss-custom-dashboard.md): per-account widget layout, migration `d4f8a1c6e290`; not deployed, not yet checked in a browser
 - [Release 8db10cb (2026-12-31)](records/2026-12-31-release-8db10cb.md): dashboard and alert provenance deployed, migration d4f8a1c6e290; full suite not finished at deploy time
+- [Release 045d384 (2026-12-31)](records/2026-12-31-release-045d384.md): frontend QA fixes deployed, incl. the Profile click-to-save bug
