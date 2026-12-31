@@ -1,6 +1,7 @@
 import type { components } from "@/api/schema";
 import reportLogo from "@/assets/brand-report.png?inline";
 import brandTokens from "@/design-system/tokens.css?raw";
+import { PdfVisuals, preparePdfBars, recordedSignals, type PdfMarketData } from "./analysisPdfVisuals";
 
 /**
  * The analysis as a PDF, built in the browser.
@@ -37,6 +38,7 @@ export type ExportInput = {
   language: string;
   timeframe: string;
   generatedAt: string;
+  marketData?: PdfMarketData;
   recommendation?: Recommendation | null;
   strategy?: Strategy | null;
   agents: Record<string, Record<string, unknown>>;
@@ -92,6 +94,38 @@ const PROSE_ORDER = [
   "conflicting_factors",
   "risk_factors",
   "watch_items",
+  "bullish_scenario",
+  "bearish_scenario",
+  "regime",
+  "key_drivers",
+  "sector_note",
+  "level_commentary",
+  "conflicting_signals",
+  "valuation_note",
+  "growth_note",
+  "balance_sheet_note",
+  "concerns",
+  "key_themes",
+  "notable_events",
+  "notable_posts",
+  "mood_label",
+  "key_arguments",
+  "counter_points",
+  "invalidation_conditions",
+  "position_sizing_note",
+  "risk_posture",
+  "evaluation",
+  "risk_arguments",
+  "recommended_adjustments",
+  "investment_plan",
+  "bull_case_summary",
+  "bear_case_summary",
+  "key_catalysts",
+  "key_risks",
+  "decision_summary",
+  "key_conditions",
+  "risk_adjusted_rationale",
+  "lessons_applied",
 ];
 
 /** The stance vocabulary of Section 20, written out.
@@ -181,6 +215,11 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
   const teal = brandColour("teal-ink");
   const rule = brandColour("border-light");
   const reportType = input.language === "id" ? "LAPORAN RISET" : "RESEARCH REPORT";
+  const visuals = new PdfVisuals(doc, {
+    ink, muted, accent: teal, border: rule, paper: brandColour("ivory"),
+    negative: brandColour("negative-ink"), gold: brandColour("champagne-ink"),
+  }, input.language, pdfText, MARGIN, usable);
+  const V = visuals.copy;
   let y = contentTop;
   let sectionNumber = 0;
 
@@ -266,9 +305,39 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
     if (value) write(name + ": " + value, 10);
   };
 
+  // Each column continues independently; a long opposing view is never truncated
+  // to match the shorter one. Backgrounds stay inside each page's content band.
+  const panels = (groups: { title: string; lines: string[]; colour: string }[]) => {
+    const gap = 12;
+    const columnWidth = (usable - gap * (groups.length - 1)) / groups.length;
+    const lineHeight = 14.25;
+    const columns = groups.map(group => ({ ...group, offset: 0,
+      wrapped: (group.lines.length ? group.lines : [V.noFactors])
+        .flatMap(line => visuals.lines(line, columnWidth - 36)),
+    }));
+    while (columns.some(column => column.offset < column.wrapped.length)) {
+      breakIfNeeded(112);
+      const capacity = Math.max(1, Math.floor((contentBottom - y - 62) / lineHeight));
+      const count = Math.min(capacity, Math.max(...columns.map(column => column.wrapped.length - column.offset)));
+      const panelHeight = 46 + count * lineHeight;
+      columns.forEach((column, index) => {
+        const x = MARGIN + index * (columnWidth + gap);
+        visuals.box(x, y, columnWidth, panelHeight);
+        doc.setFillColor(column.colour);
+        doc.rect(x, y + 4, 3, panelHeight - 8, "F");
+        visuals.text(column.title + (column.offset ? " (" + V.continued + ")" : ""), x + 14, y + 22, 9.5, column.colour, true);
+        column.wrapped.slice(column.offset, column.offset + count).forEach((line, lineIndex) => {
+          visuals.text(line, x + 14, y + 42 + lineIndex * lineHeight);
+        });
+        column.offset += count;
+      });
+      y += panelHeight + 14;
+    }
+  };
+
   // The first page introduces the document; repeating identity bands are drawn last.
   write(input.ticker.toUpperCase(), 10, "bold");
-  y += 5;
+  y += 17;
   write(L.title, 24, "bold");
   y += 8;
 
@@ -297,6 +366,13 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
   }
   y = panelY + panelHeight + 14;
 
+  // Visual cards accompany the complete recorded detail below; export never
+  // summarizes the source prose or caps its page count.
+  breakIfNeeded(input.recommendation ? 86 : 0);
+  y = visuals.summary(y, input.recommendation);
+  breakIfNeeded(preparePdfBars(input.marketData, input.timeframe).bars.length ? 384 : 104);
+  y = visuals.market(y, input.marketData, input.timeframe, input.recommendation);
+
   // --- recommendation -------------------------------------------------------
   if (input.recommendation) {
     const r = inLanguage(input.recommendation as Translatable, input.language) as
@@ -306,6 +382,7 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
     field(L.confidence, r.confidence === null || r.confidence === undefined ? "" : `${r.confidence}`);
     field(L.horizon, String(r.horizon ?? ""));
     field(L.entry, r.support_level ? String(r.support_level) : "");
+    field(V.resistance, r.resistance_level ? String(r.resistance_level) : "");
     // The method travels with the price. A target with no stated basis is the
     // kind of number a reader treats as more certain than it is.
     field(
@@ -321,16 +398,36 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
       write(L.rationale, 10, "bold");
       write(String(r.reasoning), 10);
     }
-    for (const [key, values] of [
-      ["supporting_factors", r.supporting_factors],
-      ["conflicting_factors", r.conflicting_factors],
-      ["risk_factors", r.risk_factors],
-    ] as const) {
-      const lines = asLines(values);
-      if (!lines.length) continue;
-      y += 2;
-      write(label(key), 10, "bold");
-      for (const line of lines) write(line, 10);
+    if (asLines(r.supporting_factors).length || asLines(r.conflicting_factors).length) {
+      y += 8;
+      panels([
+        { title: input.language === "id" ? "Faktor pendukung" : "Supporting factors", lines: asLines(r.supporting_factors), colour: teal },
+        { title: input.language === "id" ? "Faktor yang bertentangan" : "Conflicting factors", lines: asLines(r.conflicting_factors), colour: visuals.palette.negative },
+      ]);
+    }
+    if (asLines(r.risk_factors).length) panels([
+      { title: input.language === "id" ? "Risiko" : "Risk factors", lines: asLines(r.risk_factors), colour: visuals.palette.gold },
+    ]);
+    if (r.bullish_scenario || r.bearish_scenario) panels([
+      { title: V.bullishScenario, lines: asLines(r.bullish_scenario), colour: teal },
+      { title: V.bearishScenario, lines: asLines(r.bearish_scenario), colour: visuals.palette.negative },
+    ]);
+    if (r.confidence_basis && Object.keys(r.confidence_basis).length) {
+      heading(V.components, 7);
+      breakIfNeeded(120);
+      y = visuals.components(y, r);
+      write(V.componentNote, 9.5);
+      if (typeof r.confidence_basis.explanation === "string") write(r.confidence_basis.explanation, 9.5);
+      const signals = recordedSignals(r);
+      if (signals.length) {
+        heading(V.signals, 8);
+        for (let offset = 0; offset < signals.length;) {
+          breakIfNeeded(68 + 42 + 16);
+          const count = Math.min(8, Math.floor((contentBottom - y - 84) / 42), signals.length - offset);
+          y = visuals.signals(y, signals.slice(offset, offset + count));
+          offset += count;
+        }
+      }
     }
   }
 
@@ -342,15 +439,17 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
   // that asymmetry. A PDF is also read by people other than whoever exported
   // it, and their positions are not the same.
   if (input.strategy) {
-    heading(L.strategy, 6);
+    heading(L.strategy, 9);
     const strategy = input.strategy as unknown as Translatable;
     for (const [side, guidance] of [
       [L.notHolding, inLanguage(strategy.not_holding as Translatable, input.language)],
       [L.holding, inLanguage(strategy.holding as Translatable, input.language)],
     ] as [string, Record<string, unknown>][]) {
       if (!guidance) continue;
-      breakIfNeeded(LINE * 4);
-      write(side, 11, "bold", 4);
+      breakIfNeeded(118);
+      visuals.box(MARGIN, y, usable, 34);
+      visuals.text(side, MARGIN + 14, y + 22, 11, teal, true);
+      y += 50;
       // The stance, then what it rests on. Never the other way round: a list
       // of conditions read before the stance they qualify is a list of
       // unattached facts.
@@ -380,15 +479,23 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
       }
       y += 8;
     }
+  } else if (input.recommendation) {
+    heading(L.strategy);
+    write(input.language === "id"
+      ? "Strategi yang cocok dengan analisis ini belum tersedia. Panduan posisi tidak digabungkan dari hasil analisis lain."
+      : "A matching strategy is unavailable. Position guidance from a different analysis is not included.", 10);
   }
 
   // --- what each agent found -------------------------------------------------
   const agentNames = Object.keys(input.agents);
   if (agentNames.length) {
-    heading(L.agents, 6);
+    heading(L.agents, 9);
     for (const name of agentNames) {
       const payload = inLanguage(input.agents[name] as Translatable, input.language);
-      write(label(name), 11, "bold", 4);
+      breakIfNeeded(112);
+      visuals.box(MARGIN, y, usable, 32);
+      visuals.text(label(name), MARGIN + 14, y + 21, 11, teal, true);
+      y += 48;
       let wrote = false;
       for (const key of PROSE_ORDER) {
         const lines = asLines(payload[key]);

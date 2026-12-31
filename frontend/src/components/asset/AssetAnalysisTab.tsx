@@ -238,13 +238,18 @@ export function AssetAnalysisTab({
   const exportPdf = useMutation({
     mutationFn: async (language: string) => {
       const { buildAnalysisPdf, downloadPdf } = await import("@/export/analysisPdf");
+      const { loadPdfMarketData } = await import("@/export/analysisPdfData");
+      const reportTimeframe = result?.timeframe ?? timeframe;
+      const marketData = await loadPdfMarketData(ticker, reportTimeframe,
+        result?.recommendation?.latest_data_at ?? result?.latest_data_at);
       const blob = await buildAnalysisPdf({
         ticker: ticker.toUpperCase(),
         language,
-        timeframe,
+        timeframe: reportTimeframe,
         generatedAt: dateTime(new Date().toISOString()),
+        marketData,
         recommendation: result?.recommendation ?? null,
-        strategy: strategy.data ?? null,
+        strategy: strategyMatchesRec ? strategy.data ?? null : null,
         agents: (result?.agents ?? {}) as Record<string, Record<string, unknown>>,
         labels: {
           title: t("analysis.title"),

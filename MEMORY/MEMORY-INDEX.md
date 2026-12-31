@@ -2,9 +2,13 @@
 
 One line per record, newest first. Add new entries at the top.
 
+- [Default visual analysis PDF with complete detail (2027-01-01)](records/2027-01-01-analysis-pdf-default.md): integrates the approved synthetic-reference layout into the standard export; complete source-word preservation tests in EN/ID and pixel-identical six-page reference comparisons. Local integration; not deployed.
+
 - [Workspace consistency revamp plan (2026-12-31)](records/2026-12-31-workspace-consistency-plan.md): proposed shared foundation, shell and complete route-family migration covering all signed-in pages, Admin and Trader presentation; landing/login/register excluded. Twelve tasks, implementation not started.
 
 - [Landing SVG illustrations and motion (2026-12-31)](records/2026-12-31-landing-illustrations-motion.md): original SVGs for all nine main sections, interactive evidence lens, one-time viewport reveal and keyboard/reduced-motion fallbacks; local frontend and offline browser verification, not deployed.
+
+- [Visual AI Analysis PDF (2026-12-31)](records/2026-12-31-analysis-pdf-charts.md): vector price/volume and reference levels, recorded calibration/signal graphics, summary/evidence panels, saved timeframe and price cutoff; 467 frontend and 45 guard tests, 34 rendered synthetic pages. Local branch; not deployed.
 
 - [AI Analysis enterprise PDF and smooth scroll (2026-12-31)](records/2026-12-31-analysis-pdf-enterprise.md): repeated AIDSS branding, repaired text encoding/wrapping, section continuity, synthetic PDF previews and global reduced-motion-aware smooth scrolling; 444 frontend and 45 guard tests passed locally.
 - [Public revamp and Decision Lens integration (2026-12-31)](records/2026-12-31-public-revamp-and-branding.md): public/auth implementation, dedicated register route, visible home buttons, project-wide selected artwork, 444 frontend tests and 60 offline browser layout cases. Merged into main; not deployed.

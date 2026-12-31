@@ -2,11 +2,17 @@
 
 Chronological summary of user-visible or operationally significant changes. Coarser than the records.
 
+## 2027-01-01
+
+- Made the approved visual analysis PDF the default export, retaining complete recommendation, pricing methods, opposing evidence, both strategy views and every previously exported agent prose field. Long reports continue across pages without summarization. [Verification](records/2027-01-01-analysis-pdf-default.md). Local integration; not deployed.
+
 ## 2026-12-31
 
 - Prepared a proposed consistency revamp plan for all signed-in pages and components, including Admin and Trader presentation, with shared tokens, staged route migrations, SVG/motion guidance and regression gates. Landing, login and register are excluded; implementation has not started. [Planning record](records/2026-12-31-workspace-consistency-plan.md).
 
 - Added original SVG illustrations to all nine main landing sections, an interactive evidence lens, one-time viewport entrances, and hover/press/menu feedback with keyboard and reduced-motion support. [Local verification](records/2026-12-31-landing-illustrations-motion.md). Not deployed.
+
+- AI Analysis PDF exports add vector price/volume charts, reference levels, recorded calibration/signal diagrams and visual evidence panels. Charts follow the saved analysis timeframe and available price timestamp; missing data stays explicit. [Local verification](records/2026-12-31-analysis-pdf-charts.md). Not deployed.
 
 - AI Analysis PDF exports now use branded corporate headers/footers, numbered sections, safe text wrapping and a separate disclaimer page. Common financial symbols no longer corrupt line encoding. Added global smooth scrolling with the existing reduced-motion override. [Local verification](records/2026-12-31-analysis-pdf-enterprise.md).
 - Completed the public landing and auth revamp, added `/register` and Back to home buttons, and applied Decision Lens to application navigation, icons, social previews, reports and README. Existing auth contracts and workspace colours retained. [Local verification](records/2026-12-31-public-revamp-and-branding.md).
