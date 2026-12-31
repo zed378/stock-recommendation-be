@@ -1,9 +1,10 @@
-import { Button, Card, Empty, ErrorNote, Loading } from "@/components/primitives";
+import { Button, Empty, ErrorNote, Loading } from "@/components/primitives";
 import { PriceChart } from "@/components/PriceChart";
 import { Strategy } from "@/components/Strategy";
 import { EvidenceChart } from "@/components/EvidenceChart";
 import type { components } from "@/api/schema";
 import { useI18n } from "@/i18n/context";
+import { ChartFrame } from "@/components/workspace/ChartFrame";
 
 type Candle = components["schemas"]["CandleResponse"];
 
@@ -31,7 +32,10 @@ export function AssetPriceCard({
   const { t } = useI18n();
 
   return (
-    <Card>
+    <ChartFrame
+      title={t("asset.priceChart")}
+      meta={<span className="font-mono">{ticker.toUpperCase()}</span>}
+    >
       {isLoading ? (
         <Loading />
       ) : unregistered ? (
@@ -52,13 +56,13 @@ export function AssetPriceCard({
       ) : (
         <PriceChart candles={candles} />
       )}
-    </Card>
+    </ChartFrame>
   );
 }
 
 export function AssetStrategySection({ ticker }: { ticker: string }) {
   return (
-    <div className="space-y-6">
+    <div className="asset-research__stack">
       <Strategy ticker={ticker} />
       <EvidenceChart ticker={ticker} />
     </div>
@@ -87,7 +91,7 @@ export function AssetOverviewTab({
   onIngest: () => void;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="asset-research__stack">
       <AssetPriceCard
         ticker={ticker}
         candles={candles}

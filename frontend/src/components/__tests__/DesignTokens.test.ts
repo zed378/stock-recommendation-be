@@ -208,6 +208,11 @@ describe("self-hosted typography in index.css", () => {
 describe("primitives.tsx text and focus contrast", () => {
   const colors = readColorTokens(indexCss);
 
+  it("keeps disabled control text readable with a visible boundary on its raised background", () => {
+    expect(contrastRatio(colors.muted, colors.hover)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.faint, colors.hover)).toBeGreaterThanOrEqual(3);
+  });
+
   it("does not dim fall text below WCAG AA in Button or ErrorNote", () => {
     expect(primitivesSource).not.toContain("text-fall/80");
     expect(primitivesSource).not.toContain("text-fall/90");

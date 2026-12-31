@@ -5,6 +5,7 @@ import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
 import { Empty, ErrorNote, Loading } from "@/components/primitives";
 import { isMuted, playChime, setMuted, unlockAudio } from "@/audio/chime";
+import { IconButton } from "@/components/workspace/IconButton";
 
 /**
  * The notification bell and its panel.
@@ -141,13 +142,14 @@ export function NotificationBell() {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
-      <button
+      <IconButton
         ref={bell}
         type="button"
         onClick={() => setOpen((was) => !was)}
-        aria-label={count > 0 ? t("notif.unread", { count }) : t("notif.open")}
+        label={count > 0 ? t("notif.unread", { count }) : t("notif.open")}
+        aria-haspopup="dialog"
         aria-expanded={open}
-        className={`relative rounded-md px-2 py-1.5 transition-colors max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
+        className={`ws-header-icon relative transition-colors max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center ${
           open ? "bg-hover text-ink" : "text-muted hover:bg-hover/60 hover:text-ink"
         }`}
       >
@@ -167,7 +169,7 @@ export function NotificationBell() {
             {count > 99 ? "99+" : count}
           </span>
         )}
-      </button>
+      </IconButton>
 
       {open && <NotificationPanel onClose={() => setOpen(false)} focusBell={() => bell.current?.focus()} />}
     </div>
@@ -222,9 +224,9 @@ function NotificationPanel({ onClose, focusBell }: { onClose: () => void; focusB
     <div
       role="dialog"
       aria-label={t("notif.title")}
-      className="z-30 overflow-hidden rounded-lg border border-line bg-surface shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:mt-0 max-sm:w-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[min(24rem,calc(100vw-2rem))]"
+      className="ws-notification-panel z-30 overflow-hidden rounded-lg border border-line bg-surface shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:mt-0 max-sm:w-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[min(24rem,calc(100vw-2rem))]"
     >
-      <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+      <div className="ws-notification-heading flex items-center gap-2 border-b border-line px-3 py-2">
         <span className="text-sm font-medium text-ink">{t("notif.title")}</span>
         <div className="ml-auto flex items-center gap-3 max-sm:gap-1">
           {unreadRows.length > 0 && (
@@ -236,7 +238,7 @@ function NotificationPanel({ onClose, focusBell }: { onClose: () => void; focusB
                 markAllRead.mutate();
               }}
               disabled={markAllRead.isPending}
-              className="rounded px-1 text-xs text-muted transition-colors hover:text-ink disabled:opacity-50 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+              className="ws-notification-action rounded px-1 text-xs text-muted transition-colors hover:text-ink disabled:opacity-50 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
             >
               {t("notif.markAllRead")}
             </button>
@@ -246,7 +248,7 @@ function NotificationPanel({ onClose, focusBell }: { onClose: () => void; focusB
       </div>
 
       {updateError && <div role="alert"><ErrorNote message={updateError.message} /></div>}
-      <div className="max-h-104 overflow-y-auto">
+      <div className="ws-notification-scroll max-h-104 overflow-y-auto">
         {list.isLoading && <Loading label={t("common.loading")} />}
         {list.error && (
           <ErrorNote

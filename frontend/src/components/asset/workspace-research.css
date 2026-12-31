@@ -1,0 +1,151 @@
+:where(.workspace-shell, .workspace-overlay) :is(.asset-research, .asset-research__stack, .research-report) {
+  display: grid;
+  min-width: 0;
+  gap: var(--ws-space-6);
+}
+
+:where(.workspace-shell, .workspace-overlay) .asset-research .ws-page-header__title {
+  font-family: var(--ws-font-numeric);
+}
+
+:where(.workspace-shell, .workspace-overlay) .asset-research__quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ws-space-1) var(--ws-space-3);
+}
+
+:where(.workspace-shell, .workspace-overlay) .asset-research__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ws-space-3);
+}
+
+:where(.workspace-shell, .workspace-overlay) .asset-research__timeframes {
+  display: flex;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ws-line);
+  border-radius: var(--ws-control-radius);
+}
+
+:where(.workspace-shell, .workspace-overlay) .asset-research__timeframes button {
+  flex-shrink: 0;
+  min-width: var(--ws-control-height);
+  min-height: var(--ws-control-height);
+  padding-inline: var(--ws-space-3);
+  font-size: var(--ws-helper-size);
+}
+
+:where(.workspace-shell, .workspace-overlay) .asset-research [role="tablist"] {
+  min-width: 0;
+  scroll-padding-inline: var(--ws-space-2);
+}
+
+:where(.workspace-shell, .workspace-overlay) .asset-research [role="tab"] {
+  min-height: var(--ws-control-height);
+  padding-inline: var(--ws-space-4);
+  line-height: 1.5;
+}
+
+:where(.workspace-shell, .workspace-overlay) .asset-research [role="tab"][aria-selected="true"] {
+  font-weight: 600;
+}
+
+:where(.workspace-shell, .workspace-overlay) .asset-research__tab-panel {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--ws-control-radius);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-freshness {
+  gap: var(--ws-space-1) var(--ws-space-4);
+  font-size: var(--ws-helper-size);
+  line-height: 1.6;
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-report {
+  width: 100%;
+  max-width: var(--ws-reading-width);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-section {
+  min-width: 0;
+  border-radius: var(--ws-panel-radius);
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-section__header {
+  padding: var(--ws-space-4) var(--ws-panel-padding);
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-section__title {
+  font-size: var(--ws-section-size);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-section__body {
+  min-width: 0;
+  padding: var(--ws-panel-padding);
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-copy {
+  max-width: 76ch;
+  font-size: var(--ws-body-size);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-trace__header {
+  padding: var(--ws-panel-padding);
+  border-radius: var(--ws-panel-radius);
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-trace .ws-card__title h4 {
+  font-size: var(--ws-section-size);
+  line-height: 1.4;
+}
+
+:where(.workspace-shell, .workspace-overlay) :is(.research-news__headline, .research-news__summary, .research-decision__copy) {
+  max-width: 76ch;
+  overflow-wrap: anywhere;
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-news__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ws-space-2) var(--ws-space-6);
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-news__headline {
+  flex: 1 1 24rem;
+  font-size: var(--ws-body-size);
+  line-height: 1.6;
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-news__summary {
+  margin-top: var(--ws-space-2);
+  font-size: var(--ws-body-size);
+  line-height: 1.7;
+}
+
+:where(.workspace-shell, .workspace-overlay) .research-chart {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (width < 40rem) {
+  :where(.workspace-shell, .workspace-overlay) :is(.asset-research__timeframes button, .asset-research [role="tab"]) {
+    min-height: var(--ws-target-min);
+    min-width: var(--ws-target-min);
+  }
+
+  :where(.workspace-shell, .workspace-overlay) .asset-research__toolbar {
+    width: 100%;
+  }
+}

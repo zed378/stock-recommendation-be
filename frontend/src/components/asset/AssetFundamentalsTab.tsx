@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
 import { Button, Card, Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
+import { DataTableFrame } from "@/components/workspace/DataTableFrame";
 
 const isRatio = (metric: string) =>
   /(ratio|margin|return_on|growth|yield|to_book|to_ebitda|to_revenue|to_sales|beta|_pe$|^pe_)/.test(
@@ -91,15 +92,15 @@ export function AssetFundamentalsTab({
           <ErrorNote message={(ingest.error as Error).message} />
         </div>
       )}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+      <DataTableFrame label={t("fundamentals.title")}>
+        <table className="w-full min-w-[36rem] text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs text-faint">
-              <th className="pb-2 pr-4 font-medium">{t("fundamentals.metric")}</th>
-              <th className="pb-2 pr-4 text-right font-medium">{t("fundamentals.value")}</th>
-              <th className="pb-2 pr-4 font-medium">{t("fundamentals.period")}</th>
-              <th className="pb-2 pr-4 font-medium">{t("fundamentals.basis")}</th>
-              <th className="pb-2 font-medium">{t("fundamentals.source")}</th>
+              <th scope="col" className="pb-2 pr-4 font-medium">{t("fundamentals.metric")}</th>
+              <th scope="col" className="pb-2 pr-4 text-right font-medium">{t("fundamentals.value")}</th>
+              <th scope="col" className="pb-2 pr-4 font-medium">{t("fundamentals.period")}</th>
+              <th scope="col" className="pb-2 pr-4 font-medium">{t("fundamentals.basis")}</th>
+              <th scope="col" className="pb-2 font-medium">{t("fundamentals.source")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -124,7 +125,7 @@ export function AssetFundamentalsTab({
             ))}
           </tbody>
         </table>
-      </div>
+      </DataTableFrame>
 
       {/* Shown only when it applies so it does not turn into skipped boilerplate. */}
       {hasYtd && <Caveat>{t("fundamentals.basisNote")}</Caveat>}

@@ -10,6 +10,8 @@ import { useSidebarVisible } from "@/components/useSidebarVisible";
 import { useEvents } from "@/realtime/useEvents";
 import { StateBar } from "@/trader/StateBar";
 import { BrandMark, BrandWordmark } from "@/components/Brand";
+import { IconButton } from "@/components/workspace/IconButton";
+import "@/components/workspace/shell.css";
 
 /**
  * The application shell.
@@ -29,6 +31,25 @@ export function Layout() {
   useEvents(Boolean(user));
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const shell = useRef<HTMLDivElement>(null);
+  const stickyHeader = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = stickyHeader.current;
+    if (!header) return;
+    // Locale and a wrapped Trader reason can both change the sticky obstruction.
+    const measure = () => {
+      const height = header.getBoundingClientRect().height;
+      if (height > 0) shell.current?.style.setProperty("--ws-sticky-header-height", `${height}px`);
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(header);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
   // The desktop column can be put away to give the page the whole width. The drawer on a narrow
   // screen is a separate thing and is unaffected.
   const sidebar = useSidebarVisible();
@@ -45,17 +66,17 @@ export function Layout() {
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   return (
-    <div className="min-h-full lg:flex">
+    <div ref={shell} className="workspace-shell min-h-full lg:flex">
       {/* A column on wide screens, a drawer below. Fixed rather than scrolling
           with the page: navigation that scrolls away is navigation you have to
           scroll back for. */}
       {sidebar.visible && (
         <aside
           id="app-sidebar"
-          className="hidden w-56 shrink-0 border-r border-line lg:block"
+          className="ws-sidebar hidden shrink-0 border-r border-line lg:block"
         >
-          <div className="sticky top-0 flex h-screen flex-col overflow-y-auto px-2">
-            <div className="flex items-center justify-between pr-1">
+          <div className="ws-sidebar-scroll sticky top-0 flex h-screen flex-col overflow-y-auto px-2">
+            <div className="ws-sidebar-brand flex items-center justify-between pr-1">
               <NavLink
                 to="/"
                 aria-label={t("app.shortName")}
@@ -63,14 +84,14 @@ export function Layout() {
               >
                 <BrandWordmark className="h-8 w-28" />
               </NavLink>
-              <button
+              <IconButton
                 ref={desktopToggle}
                 type="button"
                 onClick={sidebar.hide}
-                aria-label={t("nav.hideMenu")}
+                label={t("nav.hideMenu")}
                 aria-expanded
                 aria-controls="app-sidebar"
-                className="mt-3 cursor-pointer rounded-md p-1.5 text-faint transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+                className="ws-header-icon text-muted"
               >
                 {/* Two chevrons pointing at the edge it folds into. */}
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
@@ -83,7 +104,7 @@ export function Layout() {
                     strokeLinejoin="round"
                   />
                 </svg>
-              </button>
+              </IconButton>
             </div>
             <SidebarNav />
           </div>
@@ -92,15 +113,15 @@ export function Layout() {
 
       <SidebarDrawer open={drawerOpen} onClose={closeDrawer} />
 
-      <div className="flex min-h-screen w-full min-w-0 flex-col">
-        <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
-          <div className="relative flex items-center gap-3 px-4 py-3 max-sm:gap-1 max-sm:px-2 max-sm:py-1.5">
-            <button
+      <div className="ws-shell-body flex min-h-screen w-full min-w-0 flex-col">
+        <header ref={stickyHeader} className="ws-shell-header sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
+          <div className="ws-header-controls relative flex items-center gap-3 px-4 py-3 max-sm:gap-1 max-sm:px-2 max-sm:py-1.5">
+            <IconButton
               onClick={() => setDrawerOpen(true)}
-              aria-label={t("nav.openMenu")}
+              label={t("nav.openMenu")}
               aria-haspopup="dialog"
               aria-expanded={drawerOpen}
-              className="rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-ink max-sm:inline-flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center lg:hidden"
+              className="ws-header-icon text-muted max-sm:inline-flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center lg:hidden"
             >
               {/* Drawn rather than imported: one glyph is not worth an icon
                   dependency, and an emoji would inherit the platform's idea of
@@ -113,18 +134,18 @@ export function Layout() {
                   strokeLinecap="round"
                 />
               </svg>
-            </button>
+            </IconButton>
 
             {/* Brings the desktop column back. Only present while it is put away. */}
             {!sidebar.visible && (
-              <button
+              <IconButton
                 ref={desktopToggle}
                 type="button"
                 onClick={sidebar.show}
-                aria-label={t("nav.openMenu")}
+                label={t("nav.openMenu")}
                 aria-expanded={false}
                 aria-controls="app-sidebar"
-                className="hidden cursor-pointer rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise lg:inline-flex"
+                className="ws-header-icon hidden text-muted lg:inline-flex"
               >
                 <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
                   <path
@@ -134,7 +155,7 @@ export function Layout() {
                     strokeLinecap="round"
                   />
                 </svg>
-              </button>
+              </IconButton>
             )}
 
             <NavLink
@@ -148,7 +169,7 @@ export function Layout() {
               <span className="max-sm:hidden">{t("app.shortName")}</span>
             </NavLink>
 
-            <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-3 max-sm:gap-1">
+            <div className="ws-header-actions ml-auto flex min-w-0 flex-1 items-center justify-end gap-3 max-sm:gap-1">
               {user && <TickerSearch />}
               {user && <NotificationBell />}
               <LocaleSwitch
@@ -158,12 +179,12 @@ export function Layout() {
               />
               {user && (
                 <>
-                  <span className="hidden max-w-40 truncate text-xs text-faint md:inline">
+                  <span className="ws-header-email hidden max-w-40 truncate text-xs text-faint md:inline">
                     {user.email}
                   </span>
                   <button
                     onClick={signOut}
-                    className="shrink-0 rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-ink max-sm:min-h-11 max-sm:px-2 max-sm:whitespace-nowrap"
+                    className="ws-sign-out shrink-0 rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-ink max-sm:min-h-11 max-sm:px-2 max-sm:whitespace-nowrap"
                   >
                     {t("nav.signOut")}
                   </button>
@@ -177,14 +198,14 @@ export function Layout() {
         </header>
 
         {/* Reverse tabbing must clear both the sticky header and the wrapped Trader status. */}
-        <main className="w-full flex-1 px-4 py-6 [&_:focus]:scroll-mt-52 lg:[&_:focus]:scroll-mt-32">
-          <div className="mx-auto max-w-6xl">
+        <main className="ws-main w-full flex-1 px-4 py-6">
+          <div className="ws-main-inner mx-auto">
             <Outlet />
           </div>
         </main>
 
-        <footer className="border-t border-line px-4 py-4">
-          <p className="mx-auto max-w-6xl text-xs leading-relaxed text-faint">
+        <footer className="ws-shell-footer border-t border-line px-4 py-4">
+          <p className="ws-footer-copy mx-auto text-xs leading-relaxed text-faint">
             <span className="font-medium text-muted">
               {t("disclaimer.title")}.{" "}
             </span>
@@ -209,7 +230,7 @@ function LocaleSwitch({
     <div
       role="group"
       aria-label={label}
-      className="flex shrink-0 overflow-hidden rounded-md border border-line"
+      className="ws-locale-switch flex shrink-0 overflow-hidden rounded-md border border-line"
     >
       {(["id", "en"] as const).map((option) => (
         <button

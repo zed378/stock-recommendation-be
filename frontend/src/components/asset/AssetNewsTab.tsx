@@ -46,39 +46,39 @@ export function AssetNewsTab({
 
   return (
     <Card>
-      <ul className="divide-y divide-line">
+      <ul className="research-news divide-y divide-line">
         {query.data.map((item, index) => {
           const others = ((item.tickers as string[]) ?? []).filter((code) => code !== ticker);
           const matched = item.matched_on as { method: string; text: string } | null;
           const url = String(item.source_url ?? "");
           return (
-            <li key={index} className="py-3 first:pt-0 last:pb-0">
-              <div className="flex items-baseline justify-between gap-4">
+            <li key={index} className="py-4 first:pt-0 last:pb-0">
+              <div className="research-news__heading">
                 {url ? (
                   <a
                     href={url}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="text-sm text-ink/90 hover:text-rise max-sm:min-h-11 max-sm:min-w-11"
+                    className="research-news__headline text-sm text-ink/90 hover:text-rise max-sm:min-h-11 max-sm:min-w-11"
                   >
                     {String(item.headline ?? "")}
                   </a>
                 ) : (
-                  <p className="text-sm text-ink/90">{String(item.headline ?? "")}</p>
+                  <p className="research-news__headline text-sm text-ink/90">{String(item.headline ?? "")}</p>
                 )}
-                <span className="shrink-0 text-xs text-faint">
+                <time dateTime={String(item.published_at ?? "")} className="text-xs text-muted">
                   {dateTime(String(item.published_at ?? ""))}
-                </span>
+                </time>
               </div>
 
               {item.summary ? (
-                <p className="mt-1 text-xs leading-relaxed text-muted">
+                <p className="research-news__summary mt-1 text-xs leading-relaxed text-muted">
                   {String(item.summary)}
                 </p>
               ) : null}
 
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="font-mono text-xs text-faint">{String(item.source ?? "")}</span>
+                <span className="font-mono text-xs text-muted wrap-anywhere">{String(item.source ?? "")}</span>
 
                 {matched && (
                   <span className="text-xs text-faint" title={matched.text}>

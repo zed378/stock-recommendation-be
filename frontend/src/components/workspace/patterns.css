@@ -1,0 +1,289 @@
+:where(.workspace-shell, .workspace-overlay) .ws-table-frame {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ws-line);
+  border-radius: var(--ws-panel-radius);
+  background: var(--ws-raised);
+}
+
+:where(.workspace-shell, .workspace-overlay) :is(.ws-table-frame__toolbar, .ws-table-frame__footer) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ws-space-3);
+  padding: var(--ws-space-4);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-table-frame__toolbar {
+  border-bottom: 1px solid var(--ws-line);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-table-frame__footer {
+  border-top: 1px solid var(--ws-line);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-table-frame__scroll {
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scroll-padding: var(--ws-space-4);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-table-frame__scroll:focus-visible {
+  outline: 2px solid var(--ws-focus);
+  outline-offset: -2px;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-table-frame__scroll :where(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ws-data-size);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-table-frame__scroll :where(th, td) {
+  padding: var(--ws-space-3) var(--ws-space-4);
+  vertical-align: top;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-table-frame__scroll :where(th) {
+  color: var(--ws-muted);
+  font-weight: 500;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-table-frame__scroll :where(tbody tr + tr) {
+  border-top: 1px solid var(--ws-line);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-chart-frame {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--ws-line);
+  border-radius: var(--ws-panel-radius);
+  background: var(--ws-raised);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-chart-frame__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ws-space-3) var(--ws-space-6);
+  padding: var(--ws-panel-padding);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-chart-frame__context {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-chart-frame__title {
+  margin: 0;
+  color: var(--ws-ink);
+  font-size: var(--ws-section-size);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-chart-frame__description {
+  margin: var(--ws-space-2) 0 0;
+  max-width: 70ch;
+  color: var(--ws-muted);
+  font-size: var(--ws-body-size);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-chart-frame__meta {
+  color: var(--ws-muted);
+  font-size: var(--ws-helper-size);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-chart-frame__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ws-space-2) var(--ws-space-4);
+  padding: 0 var(--ws-panel-padding) var(--ws-space-4);
+  color: var(--ws-muted);
+  font-size: var(--ws-helper-size);
+  line-height: 1.5;
+}
+
+:where(.workspace-shell, .workspace-overlay) :is(.ws-chart-frame__content, .ws-chart-frame__fallback) {
+  min-width: 0;
+  padding: 0 var(--ws-panel-padding) var(--ws-panel-padding);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-chart-frame__fallback {
+  color: var(--ws-muted);
+  font-size: var(--ws-body-size);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-status-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: var(--ws-space-1);
+  padding: var(--ws-space-1) var(--ws-space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--ws-control-radius);
+  color: var(--ws-muted);
+  font-size: var(--ws-helper-size);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-status-badge[data-tone="positive"] { color: var(--ws-positive); }
+:where(.workspace-shell, .workspace-overlay) .ws-status-badge[data-tone="negative"] { color: var(--ws-negative); }
+:where(.workspace-shell, .workspace-overlay) .ws-status-badge[data-tone="warning"] { color: var(--ws-warning); }
+:where(.workspace-shell, .workspace-overlay) .ws-status-badge[data-tone="info"] { color: var(--color-hold); }
+
+:where(.workspace-shell, .workspace-overlay) .ws-pager {
+  width: 100%;
+  gap: var(--ws-space-3);
+  font-size: var(--ws-helper-size);
+  line-height: 1.5;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-pager__count {
+  color: var(--ws-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-pager__size {
+  flex-wrap: wrap;
+  gap: var(--ws-space-2);
+  color: var(--ws-muted);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-pager__actions {
+  flex-wrap: wrap;
+  gap: var(--ws-space-2);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-tab-strip {
+  min-width: 0;
+  max-width: 100%;
+  scroll-padding-inline: var(--ws-space-2);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-tab-strip__tab {
+  min-height: var(--ws-control-height);
+  padding-inline: var(--ws-space-4);
+  font-size: var(--ws-body-size);
+  line-height: 1.5;
+  transition-duration: var(--ws-duration-feedback);
+  scroll-margin-block: var(--ws-space-4);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-tab-strip__tab[aria-current="page"] {
+  font-weight: 600;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-multi-select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-multi-select__trigger {
+  max-width: 100%;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-multi-select__menu {
+  display: flex;
+  flex-direction: column;
+  max-height: min(28rem, 70dvh);
+  border-radius: var(--ws-control-radius);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-multi-select__options {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+:where(.workspace-shell, .workspace-overlay) :is(.ws-multi-select__option, .ws-multi-select__clear) {
+  min-height: var(--ws-control-compact-height);
+  font-size: var(--ws-data-size);
+  line-height: 1.5;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-multi-select__option-text {
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-multi-select__option input {
+  flex: none;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-multi-select__option:focus-within {
+  outline: 2px solid var(--ws-focus);
+  outline-offset: -2px;
+}
+
+.workspace-overlay.ws-toasts {
+  max-height: calc(100dvh - var(--ws-space-8));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-toast {
+  flex-shrink: 0;
+  padding: var(--ws-space-4);
+  border-radius: var(--ws-panel-radius);
+  overflow-wrap: anywhere;
+  animation: ws-pattern-toast-enter var(--ws-duration-feedback) var(--ws-ease) both;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-toast__dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ws-control-compact-height);
+  min-height: var(--ws-control-compact-height);
+  color: var(--ws-muted);
+  transition-duration: var(--ws-duration-feedback);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-toast__dismiss:focus-visible {
+  outline: 2px solid var(--ws-focus);
+  outline-offset: 2px;
+}
+
+@keyframes ws-pattern-toast-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (width < 40rem) {
+  :where(.workspace-shell, .workspace-overlay) :is(.ws-tab-strip__tab, .ws-multi-select__option, .ws-multi-select__clear, .ws-toast__dismiss) {
+    min-height: var(--ws-target-min);
+  }
+
+  :where(.workspace-shell, .workspace-overlay) :is(.ws-tab-strip__tab, .ws-toast__dismiss) {
+    min-width: var(--ws-target-min);
+  }
+
+  :where(.workspace-shell, .workspace-overlay) .ws-pager__actions {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.workspace-shell, .workspace-overlay) :is(.ws-toast, .ws-tab-strip__tab, .ws-toast__dismiss) {
+    animation: none;
+    transition: none;
+  }
+}

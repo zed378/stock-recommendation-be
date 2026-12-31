@@ -1,5 +1,6 @@
 import { useI18n } from "@/i18n/context";
 import { Button, inlineControlClass } from "@/components/primitives";
+import "./workspace/patterns.css";
 
 /**
  * Moving through a list, and saying how much of it you are looking at.
@@ -41,8 +42,8 @@ export function Pager({
   // control that appears only past some threshold makes "is that everything?"
   // unanswerable on exactly the screens where it is cheapest to answer.
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
-      <span className="text-xs text-muted">
+      <div className="ws-pager mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
+        <span className="ws-pager__count text-xs text-muted">
         {total === 0
           ? t("pager.none")
           : t("pager.range", {
@@ -52,7 +53,7 @@ export function Pager({
             })}
       </span>
 
-      <label className="flex items-center gap-1.5 text-xs text-faint">
+        <label className="ws-pager__size flex items-center gap-1.5 text-xs text-faint">
         {t("pager.perPage")}
         <select
           className={`${inlineControlClass} py-0.5 text-xs`}
@@ -72,7 +73,7 @@ export function Pager({
         </select>
       </label>
 
-      <div className="ml-auto flex gap-2">
+        <div className="ws-pager__actions ml-auto flex gap-2">
         <Button
           size="sm"
           variant="ghost"

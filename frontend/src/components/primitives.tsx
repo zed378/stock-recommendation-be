@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { Children, cloneElement, Fragment, isValidElement, useId, useState, type AriaAttributes, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/i18n/context";
 import { useDialogFocus } from "./useDialogFocus";
@@ -132,19 +132,19 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-lg border border-line bg-raised ${className}`}
+      className={`ws-card rounded-lg border border-line bg-raised ${className}`}
     >
       {(title || action) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <header className="ws-card__header flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
           {typeof title === "string" ? (
-            <h2 className="text-sm font-medium text-ink">{title}</h2>
+            <h2 className="ws-card__title text-sm font-medium text-ink">{title}</h2>
           ) : (
             title
           )}
           {action}
         </header>
       )}
-      <div className="p-4">{children}</div>
+      <div className="ws-card__body p-4">{children}</div>
     </section>
   );
 }
@@ -181,9 +181,12 @@ export function Button({
   };
   return (
     <button
-      className={`${base} ${sizes[size]} ${variants[variant]} ${className}`}
-      disabled={disabled || busy}
+      className={`ws-button ${base} ${sizes[size]} ${variants[variant]} ${className}`}
       {...rest}
+      data-size={size}
+      data-variant={variant}
+      disabled={disabled || busy}
+      aria-busy={busy || rest["aria-busy"]}
     >
       {busy && <Spinner />}
       {children}
@@ -203,17 +206,48 @@ export function Spinner({ className = "" }: { className?: string }) {
 export function Field({
   label,
   hint,
+  help,
+  error,
   children,
 }: {
   label: string;
   hint?: string;
+  help?: ReactNode;
+  error?: ReactNode;
   children: ReactNode;
 }) {
+  const id = useId();
+  const labelId = `${id}-label`;
+  const hintId = hint ? `${id}-hint` : undefined;
+  const helpId = help ? `${id}-help` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+
+  type FieldChildProps = AriaAttributes & { children?: ReactNode };
+  function associateControls(nodes: ReactNode): ReactNode {
+    return Children.map(nodes, (child) => {
+      if (!isValidElement<FieldChildProps>(child)) return child;
+      if (child.type !== "input" && child.type !== "select" && child.type !== "textarea") {
+        if (child.type === Fragment || (typeof child.type === "string" && child.props.children)) {
+          return cloneElement(child, { children: associateControls(child.props.children) });
+        }
+        return child;
+      }
+      const describedBy = [child.props["aria-describedby"], hintId, helpId, errorId].filter(Boolean).join(" ");
+      return cloneElement(child, {
+        "aria-labelledby": child.props["aria-labelledby"] ?? (child.props["aria-label"] ? undefined : labelId),
+        "aria-describedby": describedBy || undefined,
+        "aria-invalid": error ? true : child.props["aria-invalid"],
+      });
+    });
+  }
+
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-xs text-faint">{hint}</span>}
+    <label className="ws-field block">
+      <span id={labelId} className="ws-field__label mb-1.5 block text-xs font-medium text-muted">{label}</span>
+      {associateControls(children)}
+      {hint && <span id={hintId} className="ws-field__help mt-1 block text-xs text-faint">{hint}</span>}
+      {help && <span id={helpId} className="ws-field__help mt-1 block text-xs text-faint">{help}</span>}
+      {error && <span id={errorId} className="ws-field__error mt-1 block text-xs text-fall">{error}</span>}
     </label>
   );
 }
@@ -229,7 +263,7 @@ export function Field({
 export const tickerLinkHitArea = "max-sm:-mx-2 max-sm:-my-3 max-sm:px-2 max-sm:py-3";
 
 export const inputClass =
-  "w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink max-sm:min-h-11 " +
+  "ws-input w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink max-sm:min-h-11 " +
   "placeholder:text-faint focus-visible:border-rise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise";
 
 /**
@@ -241,7 +275,7 @@ export const inputClass =
  * is what happened to "Run analysis" next to the export menu.
  */
 export const inlineControlClass =
-  "w-auto shrink-0 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm max-sm:min-h-11 " +
+  "ws-inline-control w-auto shrink-0 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm max-sm:min-h-11 " +
   "text-ink focus-visible:border-rise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise";
 
 /**

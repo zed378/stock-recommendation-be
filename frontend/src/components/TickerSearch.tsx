@@ -6,6 +6,7 @@ import { api, errorMessage } from "@/api/client";
 import { useI18n } from "@/i18n/context";
 import { Button, Spinner } from "@/components/primitives";
 import { useDialogFocus } from "@/components/useDialogFocus";
+import { IconButton } from "@/components/workspace/IconButton";
 
 const SEARCH_LIMIT = 15;
 const DEBOUNCE_MS = 180;
@@ -332,7 +333,7 @@ export function TickerSearch() {
     <>
       <div
         ref={desktopContainerRef}
-        className="relative hidden min-w-0 flex-1 max-w-xs sm:block"
+        className="ws-ticker-search relative hidden min-w-0 flex-1 max-w-xs sm:block"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             shortcutOrigin.current = null;
@@ -397,27 +398,27 @@ export function TickerSearch() {
         </div>
 
         {desktopOpen && (
-          <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg">
+          <div className="ws-search-results absolute left-0 right-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg">
             {renderPanelContent(desktopListId, false)}
           </div>
         )}
       </div>
 
-      <button
+      <IconButton
         ref={mobileTriggerRef}
         type="button"
-        aria-label={t("search.open")}
+        label={t("search.open")}
         aria-expanded={mobileOpen}
         aria-controls={mobileDialogId}
         onClick={() => setMobileOpen(true)}
-        className="inline-flex shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise sm:hidden max-sm:size-11 max-sm:shrink-0"
+        className="ws-header-icon inline-flex shrink-0 items-center justify-center text-muted sm:hidden max-sm:size-11 max-sm:shrink-0"
       >
         <SearchIcon className="h-4 w-4" />
-      </button>
+      </IconButton>
 
       {mobileOpen &&
         createPortal(
-          <div className="fixed inset-0 z-50 sm:hidden">
+          <div className="workspace-overlay ws-search-overlay fixed inset-0 z-50 sm:hidden">
             <button
               type="button"
               aria-hidden="true"

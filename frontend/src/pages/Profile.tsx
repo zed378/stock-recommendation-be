@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
 import { useToast } from "@/components/toastContext";
-import { Card, Caveat, ErrorNote, Loading } from "@/components/primitives";
+import { Button, Card, Caveat, ErrorNote, Loading } from "@/components/primitives";
+import { PageHeader, PageLayout } from "@/components/workspace/Page";
 import { RiskScreening } from "@/components/RiskScreening";
 import type { components } from "@/api/schema";
+import "./pilot.css";
 
 const FIELDS = [
   { key: "investment_horizon", options: ["short", "medium", "long"] },
@@ -31,6 +33,7 @@ type Draft = { [K in FieldKey]: NonNullable<Update[K]> };
  */
 export function Profile() {
   const { t } = useI18n();
+  const groupId = useId();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -73,11 +76,9 @@ export function Profile() {
   const stated = new Set(preferences.data?.stated ?? []);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-semibold text-ink">{t("profile.title")}</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">{t("profile.intro")}</p>
-      </div>
+    <PageLayout width="reading">
+    <div className="workspace-pilot space-y-6">
+      <PageHeader title={t("profile.title")} description={t("profile.intro")} />
 
       {error && <ErrorNote message={error} onRetry={() => setError(null)} />}
 
@@ -92,34 +93,31 @@ export function Profile() {
         <Loading />
       ) : (
         <Card title={t("profile.howYouInvest")}>
-          <div className="space-y-5">
+            <div className="workspace-profile-groups">
             {FIELDS.map(({ key, options }) => (
               // A fieldset, not a label: a label hands a click on its text to the first button, which saves.
               // Buttons rather than a select, so all three options are in view.
-              <fieldset key={key} className="min-w-0">
-                <legend className="mb-1.5 text-xs font-medium text-muted">
+                <fieldset key={key} className="workspace-profile-group min-w-0" aria-describedby={`${groupId}-${key}-hint`}>
+                  <legend className="mb-3 text-sm font-medium text-ink">
                   {t(`profile.${key}` as MessageKey)}
                 </legend>
                 <div className="flex flex-wrap gap-2">
                   {options.map((option) => {
                     const active = draft[key] === option;
                     return (
-                      <button
+                        <Button
                         key={option}
                         type="button"
+                          variant={active ? "primary" : "ghost"}
                         aria-pressed={active}
                         onClick={() => {
                           setDraft({ ...draft, [key]: option } as Draft);
                           save.mutate({ [key]: option } as Update);
                         }}
-                        className={`rounded-md border px-3 py-1.5 text-sm transition-colors aria-pressed:underline max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
-                          active
-                            ? "border-rise/50 bg-rise/10 text-ink"
-                            : "border-line text-muted hover:text-ink"
-                        }`}
+                          className="workspace-profile-choice aria-pressed:underline"
                       >
                         {t(`profile.${key}.${option}` as MessageKey)}
-                      </button>
+                        </Button>
                     );
                   })}
                   {/* Says plainly whether this is an answer or a stand-in. An
@@ -132,7 +130,7 @@ export function Profile() {
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-faint">{t(`profile.${key}.hint` as MessageKey)}</p>
+                  <p id={`${groupId}-${key}-hint`} className="mt-3 text-xs text-muted">{t(`profile.${key}.hint` as MessageKey)}</p>
               </fieldset>
             ))}
           </div>
@@ -141,5 +139,6 @@ export function Profile() {
         </Card>
       )}
     </div>
+    </PageLayout>
   );
 }

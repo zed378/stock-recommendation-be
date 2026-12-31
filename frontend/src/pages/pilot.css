@@ -1,0 +1,108 @@
+:where(.workspace-shell, .workspace-overlay) .workspace-dashboard-grid,
+:where(.workspace-shell, .workspace-overlay) .workspace-watchlist-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-dashboard-widget {
+  min-width: 0;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-pilot-link {
+  min-height: 40px;
+  text-underline-offset: 4px;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-pilot-link:hover {
+  text-decoration: underline;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-dashboard-editor {
+  padding: 24px;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-pilot-illustration {
+  display: block;
+  width: 200px;
+  height: 128px;
+  max-width: 100%;
+  margin: 16px auto 0;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-pilot-breadth {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-pilot-movers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-watchlist-search {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-watchlist-search > .ws-field {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-watchlist-clear {
+  margin-top: 24px;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-watchlist-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 16px;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-watchlist-group-toggle {
+  min-height: 64px;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-profile-groups {
+  display: grid;
+  gap: 32px;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-profile-choice {
+  text-underline-offset: 4px;
+}
+
+:where(.workspace-shell, .workspace-overlay) .workspace-profile-choice[aria-pressed="true"] {
+  text-decoration-thickness: 2px;
+}
+
+@media (min-width: 640px) {
+  :where(.workspace-shell, .workspace-overlay) .workspace-watchlist-add {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  :where(.workspace-shell, .workspace-overlay) .workspace-dashboard-grid,
+  :where(.workspace-shell, .workspace-overlay) .workspace-watchlist-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  :where(.workspace-shell, .workspace-overlay) .workspace-watchlist-add {
+    grid-template-columns: minmax(140px, 1fr) minmax(160px, 1fr) minmax(200px, 2fr) auto;
+  }
+}
+
+@media (max-width: 639px) {
+  :where(.workspace-shell, .workspace-overlay) .workspace-dashboard-editor {
+    padding: 16px;
+  }
+
+  :where(.workspace-shell, .workspace-overlay) .workspace-pilot-link {
+    min-height: 44px;
+  }
+}

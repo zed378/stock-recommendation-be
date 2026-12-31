@@ -3,6 +3,8 @@ import { useMutation } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
 import { Freshness } from "@/components/Freshness";
+import { DataTableFrame } from "@/components/workspace/DataTableFrame";
+import { StatusBadge } from "@/components/workspace/StatusBadge";
 import {
   Button,
   Card,
@@ -76,14 +78,14 @@ export function KronosForecastPanel({
 
   return (
     <Card>
-      <div className="space-y-4">
+      <div className="asset-research__stack">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
           <div className="min-w-0 flex-1 basis-60 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-watch/40 bg-watch/10 px-2 py-0.5 text-xs font-medium text-watch">
+              <StatusBadge tone="warning">
                 {t("kronos.badge")}
-              </span>
-              <h2 className="text-sm font-medium text-ink">{t("kronos.title")}</h2>
+              </StatusBadge>
+              <h2 className="research-section__title text-sm font-medium text-ink">{t("kronos.title")}</h2>
             </div>
             <p className="text-xs leading-relaxed text-faint">{t("kronos.subtitle")}</p>
           </div>
@@ -130,7 +132,7 @@ export function KronosForecastPanel({
         )}
 
         {!runForecast.isPending && forecast && (
-          <div className="space-y-4">
+          <div className="asset-research__stack">
             <Freshness data={forecast} label="freshness.priceData" />
 
             {forecast.provider === "fixture" && (
@@ -261,12 +263,7 @@ export function KronosForecastPanel({
                 {t("kronos.tableEmpty")}
               </p>
             ) : (
-              <div
-                role="region"
-                aria-label={t("kronos.tableCaption")}
-                tabIndex={0}
-                className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-rise"
-              >
+              <DataTableFrame label={t("kronos.tableCaption")}>
                 <table className="w-full min-w-[30rem] text-left text-xs">
                   <caption className="sr-only">{t("kronos.tableCaption")}</caption>
                   <thead>
@@ -316,7 +313,7 @@ export function KronosForecastPanel({
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </DataTableFrame>
             )}
           </div>
         )}

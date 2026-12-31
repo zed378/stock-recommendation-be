@@ -2,6 +2,9 @@
 
 One line per record, newest first. Add new entries at the top.
 
+- [Workspace revamp integration (2027-01-01)](records/2027-01-01-workspace-integration.md): scoped foundation, shell, interaction patterns and representative pages; workspace-only integration; final route-family migration remains open.
+- [Workspace consistency plan (2026-12-31)](records/2026-12-31-workspace-consistency-plan.md): approved initial implementation direction for all signed-in routes; public/auth pages excluded.
+
 - [Landing SVG illustrations and motion (2026-12-31)](records/2026-12-31-landing-illustrations-motion.md): original SVGs for all nine main sections, interactive evidence lens, one-time viewport reveal and keyboard/reduced-motion fallbacks; local frontend and offline browser verification, not deployed.
 
 - [AI Analysis enterprise PDF and smooth scroll (2026-12-31)](records/2026-12-31-analysis-pdf-enterprise.md): repeated AIDSS branding, repaired text encoding/wrapping, section continuity, synthetic PDF previews and global reduced-motion-aware smooth scrolling; 444 frontend and 45 guard tests passed locally.
