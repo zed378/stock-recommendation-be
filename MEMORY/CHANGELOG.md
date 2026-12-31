@@ -2,6 +2,10 @@
 
 Chronological summary of user-visible or operationally significant changes. Coarser than the records.
 
+## 2027-01-01
+
+- Workspace revamp integrated 2027-01-01: scoped controls, shell and shared frames, dashboard/watchlist/profile pilots and asset research presentation. Further route families and final visual acceptance remain open. [Record](records/2027-01-01-workspace-integration.md). Not deployed.
+
 ## 2026-12-31
 
 - Added original SVG illustrations to all nine main landing sections, an interactive evidence lens, one-time viewport entrances, and hover/press/menu feedback with keyboard and reduced-motion support. [Local verification](records/2026-12-31-landing-illustrations-motion.md). Not deployed.

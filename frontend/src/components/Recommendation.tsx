@@ -4,6 +4,7 @@ import { useI18n, type MessageKey } from "@/i18n/context";
 import { Freshness } from "@/components/Freshness";
 import { isMarketValue } from "@/components/market/values";
 import { Caveat, ErrorNote, Loading, Stat } from "@/components/primitives";
+import { DataTableFrame } from "@/components/workspace/DataTableFrame";
 
 type Rec = components["schemas"]["RecommendationResponse"];
 
@@ -142,7 +143,7 @@ export function Recommendation({
   const failedList = failed ?? [];
 
   return (
-    <article aria-label={t("rec.title")} className="space-y-4">
+    <article aria-label={t("rec.title")} className="research-report">
       <EvidenceSection headingId={`${baseId}-stance`} title={t("rec.section.stance")}>
         <div className="flex flex-wrap items-start gap-6">
           <div className="min-w-0">
@@ -221,7 +222,7 @@ export function Recommendation({
         {rec.reasoning && (
           <div className="mb-4 border-b border-line pb-4">
             <p className="mb-1 text-xs text-faint">{t("rec.reasoning")}</p>
-            <p className="text-sm leading-relaxed text-ink/90">{rec.reasoning}</p>
+            <p className="research-copy text-sm leading-relaxed text-ink/90">{rec.reasoning}</p>
           </div>
         )}
 
@@ -410,13 +411,13 @@ function EvidenceSection({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={headingId} className="rounded-lg border border-line bg-raised">
-      <header className="border-b border-line px-4 py-3">
-        <h4 id={headingId} className="text-sm font-medium text-ink">
+    <section aria-labelledby={headingId} className="research-section rounded-lg border border-line bg-raised">
+      <header className="research-section__header border-b border-line px-4 py-3">
+        <h4 id={headingId} className="research-section__title text-sm font-medium text-ink">
           {title}
         </h4>
       </header>
-      <div className="p-4">{children}</div>
+      <div className="research-section__body p-4">{children}</div>
     </section>
   );
 }
@@ -583,32 +584,34 @@ function ConfidenceBasisSection({ basis }: { basis: Basis | null }) {
       )}
 
       {basis?.signals?.length ? (
-        <div className="mt-4 overflow-x-auto border-t border-line pt-3">
+        <div className="mt-4 border-t border-line pt-3">
           <p className="mb-2 text-xs text-faint">{t("rec.signals")}</p>
-          <table className="w-full min-w-[20rem] text-sm">
-            <thead>
-              <tr className="text-left text-xs text-faint">
-                <th className="pb-1.5 pr-4 font-medium">{t("rec.signal.agent")}</th>
-                <th className="pb-1.5 pr-4 font-medium">{t("rec.signal.direction")}</th>
-                <th className="pb-1.5 font-medium">{t("rec.signal.sufficiency")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {basis.signals.map((signal, index) => (
-                <tr key={index}>
-                  <td className="py-1.5 pr-4 font-mono text-xs text-ink">
-                    {(signal.agent ?? t("rec.valueUnknown")).replace(/_/g, " ")}
-                  </td>
-                  <td className={`py-1.5 pr-4 text-xs ${directionTone(signal.direction)}`}>
-                    {directionLabel(signal.direction)}
-                  </td>
-                  <td className="py-1.5 text-xs text-muted">
-                    {sufficiencyLabel(signal.sufficiency)}
-                  </td>
+          <DataTableFrame label={t("rec.signals")}>
+            <table className="w-full min-w-[20rem] text-sm">
+              <thead>
+                <tr className="text-left text-xs text-faint">
+                  <th scope="col" className="pb-1.5 pr-4 font-medium">{t("rec.signal.agent")}</th>
+                  <th scope="col" className="pb-1.5 pr-4 font-medium">{t("rec.signal.direction")}</th>
+                  <th scope="col" className="pb-1.5 font-medium">{t("rec.signal.sufficiency")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {basis.signals.map((signal, index) => (
+                  <tr key={index}>
+                    <td className="py-1.5 pr-4 font-mono text-xs text-ink">
+                      {(signal.agent ?? t("rec.valueUnknown")).replace(/_/g, " ")}
+                    </td>
+                    <td className={`py-1.5 pr-4 text-xs ${directionTone(signal.direction)}`}>
+                      {directionLabel(signal.direction)}
+                    </td>
+                    <td className="py-1.5 text-xs text-muted">
+                      {sufficiencyLabel(signal.sufficiency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </DataTableFrame>
         </div>
       ) : null}
 

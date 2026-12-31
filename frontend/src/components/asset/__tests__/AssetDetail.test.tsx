@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -78,7 +78,7 @@ function LocationEcho() {
   return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
 }
 
-function renderAsset(initialEntry: string) {
+function renderAsset(initialEntry: string, nextEntry?: string) {
   const qc = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -86,6 +86,7 @@ function renderAsset(initialEntry: string) {
     <QueryClientProvider client={qc}>
       <I18nProvider>
         <MemoryRouter initialEntries={[initialEntry]}>
+          {nextEntry && <Link to={nextEntry}>Next issuer</Link>}
           <Routes>
             <Route
               path="/assets/:ticker"
@@ -193,6 +194,50 @@ afterEach(() => {
 });
 
 describe("AssetDetail workspace tabs", () => {
+  it("updates issuer context and forecast inputs together after changing ticker", async () => {
+    renderAsset("/assets/BBCA?tab=forecast", "/assets/TLKM?from=picks&tab=forecast");
+    expect(await screen.findByTestId("mock-kronos")).toHaveTextContent("BBCA:1d");
+    fireEvent.click(screen.getByRole("button", { name: /^1w$/ }));
+    fireEvent.click(screen.getByRole("link", { name: "Next issuer" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "TLKM" })).toBeVisible();
+    expect(await screen.findByTestId("mock-kronos")).toHaveTextContent("TLKM:1w");
+    await waitFor(() => expect(mockGet).toHaveBeenCalledWith("/assets/{ticker}/candles", {
+      params: { path: { ticker: "TLKM" }, query: { timeframe: "1w", limit: 400 } },
+    }));
+  });
+
+  it.each([
+    ["overview", "Overview"],
+    ["technical", "Technical"],
+    ["fundamental", "Fundamental"],
+    ["analysis", "AI analysis"],
+    ["forecast", "Forecast"],
+    ["news", "News"],
+    ["decisions", "Decisions"],
+  ])("keeps the direct %s link selected after a reload", async (tab, label) => {
+    const first = renderAsset(`/assets/BBCA?from=picks&tab=${tab}`);
+    expect(screen.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("id", `asset-tabpanel-${tab}`);
+    first.unmount();
+
+    renderAsset(`/assets/BBCA?from=picks&tab=${tab}`);
+    expect(screen.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByTestId("location")).toHaveTextContent(`from=picks&tab=${tab}`);
+    await waitFor(() => expect(mockGet).toHaveBeenCalled());
+  });
+
+  it("keeps the selected timeframe when moving from technical research to forecast", async () => {
+    renderAsset("/assets/BBCA?from=picks&tab=technical");
+    expect(await screen.findByText("Source: indicator-feed")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /^1w$/ }));
+    await waitFor(() => expect(mockGet).toHaveBeenCalledWith("/assets/{ticker}/indicators", {
+      params: { path: { ticker: "BBCA" }, query: { timeframe: "1w" } },
+    }));
+    fireEvent.click(screen.getByRole("tab", { name: "Forecast" }));
+    expect(await screen.findByTestId("mock-kronos")).toHaveTextContent("BBCA:1w");
+    expect(screen.getByTestId("location")).toHaveTextContent("from=picks&tab=forecast");
+  });
+
   it.each([
     [{ ticker: "BBCA" }, "Issuer added. Session count unavailable."],
     [{ ticker: "BBCA", seeded_bars: 0 }, "Added, 0 sessions loaded from the exchange records"],
@@ -207,7 +252,7 @@ describe("AssetDetail workspace tabs", () => {
   it("shows the IDX session without treating its midnight bar key as a trade time", async () => {
     mockGet.mockResolvedValueOnce({ data: [{ ...sampleCandles[1], data_source: "idx_trading_summary" }] });
     renderAsset("/assets/BBCA");
-    const header = screen.getByRole("banner");
+    const header = screen.getByRole("banner", { name: "BBCA" });
     expect(await screen.findByText("Source: IDX trading summary")).toBeVisible();
     expect(header).toHaveTextContent("Session: Dec 30, 2026");
     expect(header.querySelector("time")).toHaveAttribute("datetime", "2026-12-30");
@@ -215,7 +260,7 @@ describe("AssetDetail workspace tabs", () => {
 
   it("keeps the latest candle and indicator snapshot tied to their own prices", async () => {
     renderAsset("/assets/BBCA?tab=technical");
-    const header = screen.getByRole("banner");
+    const header = screen.getByRole("banner", { name: "BBCA" });
     expect(await screen.findByText("Source: indicator-feed")).toBeVisible();
     expect(header).toHaveTextContent("Source: candle-feed");
     expect(header.querySelector("time")).toHaveAttribute("datetime", sampleCandles[1].timestamp);
@@ -228,7 +273,7 @@ describe("AssetDetail workspace tabs", () => {
     mockGet.mockResolvedValueOnce({ data: [sampleCandles[0], { ...sampleCandles[1], close: null }] });
     renderAsset("/assets/BBCA");
     expect(await screen.findByText("No closing price recorded")).toBeVisible();
-    expect(screen.getByRole("banner")).not.toHaveTextContent(/Rp 0|-100\.00%/);
+    expect(screen.getByRole("banner", { name: "BBCA" })).not.toHaveTextContent(/Rp 0|-100\.00%/);
   });
 
   it("renders the seven arranged tabs in order and defaults to Overview with strategy reachable", async () => {
@@ -385,6 +430,9 @@ describe("AssetDetail workspace tabs", () => {
     renderAsset("/assets/BBCA?tab=fundamental");
 
     expect(await screen.findByText("Unavailable")).toBeInTheDocument();
+    const region = screen.getByRole("region", { name: "Fundamental data" });
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(within(region).getByRole("columnheader", { name: "Source" })).toBeVisible();
   });
 });
 

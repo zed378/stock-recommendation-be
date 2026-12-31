@@ -185,11 +185,11 @@ export function TradingAgentsPanel({
   );
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-raised p-4">
+    <section className="research-report research-trace">
+      <div className="research-trace__header flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-raised p-4">
         <div className="min-w-0 flex-1 basis-64">
-          <h3 className="text-sm font-medium text-ink">{t("agents.title")}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted">{t("agents.subtitle")}</p>
+          <h3 className="research-section__title text-sm font-medium text-ink">{t("agents.title")}</h3>
+          <p className="research-copy mt-1 text-xs leading-relaxed text-muted">{t("agents.subtitle")}</p>
           <p className="mt-1 text-xs text-faint">{t("agents.decisionsMovedNote")}</p>
           <Freshness data={provenance} label="freshness.priceData" />
         </div>
@@ -254,13 +254,13 @@ export function TradingAgentsPanel({
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="min-w-0 rounded-md border border-line bg-surface p-3">
                 <p className="mb-1 text-xs font-medium text-rise">{t("agents.bullSummary")}</p>
-                <p className="text-xs leading-relaxed text-ink/90">
+                <p className="research-copy text-xs leading-relaxed text-ink/90">
                   {data.research_manager?.bull_case_summary || t("asset.missingValue")}
                 </p>
               </div>
               <div className="min-w-0 rounded-md border border-line bg-surface p-3">
                 <p className="mb-1 text-xs font-medium text-fall">{t("agents.bearSummary")}</p>
-                <p className="text-xs leading-relaxed text-ink/90">
+                <p className="research-copy text-xs leading-relaxed text-ink/90">
                   {data.research_manager?.bear_case_summary || t("asset.missingValue")}
                 </p>
               </div>
@@ -295,12 +295,12 @@ export function TradingAgentsPanel({
                           )}
                         </div>
                         {turn.thesis && (
-                          <p className="leading-relaxed text-ink/90">{turn.thesis}</p>
+                          <p className="research-copy leading-relaxed text-ink/90">{turn.thesis}</p>
                         )}
                         {turn.key_arguments && turn.key_arguments.length > 0 && (
                           <div>
                             <p className="mb-1 text-faint">{t("agents.keyArguments")}</p>
-                            <ul className="list-disc space-y-1 pl-4 text-muted">
+                            <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
                               {turn.key_arguments.map((arg, i) => (
                                 <li key={i}>{arg}</li>
                               ))}
@@ -312,7 +312,7 @@ export function TradingAgentsPanel({
                             <p className="mb-1 font-medium text-watch">
                               {t("agents.counterPoints")}
                             </p>
-                            <ul className="list-disc space-y-1 pl-4 text-muted">
+                            <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
                               {turn.counter_points.map((point, i) => (
                                 <li key={i}>{point}</li>
                               ))}
@@ -354,7 +354,7 @@ export function TradingAgentsPanel({
         >
           <div className="space-y-3 text-xs">
             {data.research_manager.investment_plan && (
-              <p className="text-sm leading-relaxed text-ink/90">
+              <p className="research-copy text-sm leading-relaxed text-ink/90">
                 {data.research_manager.investment_plan}
               </p>
             )}
@@ -365,7 +365,7 @@ export function TradingAgentsPanel({
                     <p className="mb-1 font-medium text-rise">
                       {t("agents.researchManager.catalysts")}
                     </p>
-                    <ul className="list-disc space-y-1 pl-4 text-muted">
+                    <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
                       {data.research_manager.key_catalysts.map((item, idx) => (
                         <li key={idx}>{item}</li>
                       ))}
@@ -378,7 +378,7 @@ export function TradingAgentsPanel({
                     <p className="mb-1 font-medium text-fall">
                       {t("agents.researchManager.risks")}
                     </p>
-                    <ul className="list-disc space-y-1 pl-4 text-muted">
+                    <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
                       {data.research_manager.key_risks.map((item, idx) => (
                         <li key={idx}>{item}</li>
                       ))}
@@ -419,7 +419,7 @@ export function TradingAgentsPanel({
             >
               <div className="space-y-3 text-xs">
                 {data.trader_proposal.thesis && (
-                  <p className="text-sm leading-relaxed text-ink/90">
+                  <p className="research-copy text-sm leading-relaxed text-ink/90">
                     {data.trader_proposal.thesis}
                   </p>
                 )}
@@ -428,7 +428,7 @@ export function TradingAgentsPanel({
                     <p className="mb-0.5 font-medium text-muted">
                       {t("agents.trader.sizing")}
                     </p>
-                    <p className="leading-relaxed text-muted">
+                    <p className="research-copy leading-relaxed text-muted">
                       {data.trader_proposal.position_sizing_note}
                     </p>
                   </div>
@@ -439,7 +439,7 @@ export function TradingAgentsPanel({
                       <p className="mb-1 font-medium text-watch">
                         {t("agents.trader.invalidation")}
                       </p>
-                      <ul className="list-disc space-y-1 pl-4 text-muted">
+                      <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
                         {data.trader_proposal.invalidation_conditions.map((item, idx) => (
                           <li key={idx}>{item}</li>
                         ))}
@@ -496,12 +496,12 @@ export function TradingAgentsPanel({
                       </p>
                     )}
                     {turn.evaluation && (
-                      <p className="leading-relaxed text-ink/90">{turn.evaluation}</p>
+                      <p className="research-copy leading-relaxed text-ink/90">{turn.evaluation}</p>
                     )}
                     {turn.risk_arguments && turn.risk_arguments.length > 0 && (
                       <div>
                         <p className="mb-1 text-faint">{t("agents.risk.arguments")}</p>
-                        <ul className="list-disc space-y-1 pl-4 text-muted">
+                        <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
                           {turn.risk_arguments.map((arg, i) => (
                             <li key={i}>{arg}</li>
                           ))}
@@ -512,7 +512,7 @@ export function TradingAgentsPanel({
                       turn.recommended_adjustments.length > 0 && (
                         <div className="border-t border-line pt-2">
                           <p className="mb-1 text-faint">{t("agents.risk.adjustments")}</p>
-                          <ul className="list-disc space-y-1 pl-4 text-muted">
+                          <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
                             {turn.recommended_adjustments.map((adj, i) => (
                               <li key={i}>{adj}</li>
                             ))}
@@ -547,7 +547,7 @@ export function TradingAgentsPanel({
         >
           <div className="space-y-3 text-xs">
             {data.portfolio_manager.decision_summary && (
-              <p className="text-sm leading-relaxed text-ink/90">
+              <p className="research-copy text-sm leading-relaxed text-ink/90">
                 {data.portfolio_manager.decision_summary}
               </p>
             )}
@@ -556,7 +556,7 @@ export function TradingAgentsPanel({
                 <p className="mb-0.5 font-medium text-muted">
                   {t("agents.final.rationale")}
                 </p>
-                <p className="leading-relaxed text-muted">
+                <p className="research-copy leading-relaxed text-muted">
                   {data.portfolio_manager.risk_adjusted_rationale}
                 </p>
               </div>
@@ -567,7 +567,7 @@ export function TradingAgentsPanel({
                   <p className="mb-1 font-medium text-ink">
                     {t("agents.final.keyConditions")}
                   </p>
-                  <ul className="list-disc space-y-1 pl-4 text-muted">
+                  <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
                     {data.portfolio_manager.key_conditions.map((item, idx) => (
                       <li key={idx}>{item}</li>
                     ))}
@@ -580,7 +580,7 @@ export function TradingAgentsPanel({
                   <p className="mb-1 font-medium text-ink">
                     {t("agents.final.lessonsApplied")}
                   </p>
-                  <ul className="list-disc space-y-1 pl-4 text-muted">
+                  <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
                     {data.portfolio_manager.lessons_applied.map((item, idx) => (
                       <li key={idx}>{item}</li>
                     ))}
@@ -632,7 +632,7 @@ export function TradingAgentsPanel({
                       </span>
                     </div>
                     {lesson.lesson && (
-                      <p className="leading-relaxed text-muted">{lesson.lesson}</p>
+                      <p className="research-copy leading-relaxed text-muted">{lesson.lesson}</p>
                     )}
                   </li>
                 );

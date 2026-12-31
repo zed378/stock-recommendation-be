@@ -10,6 +10,8 @@ import { WatchlistWidget } from "@/components/dashboard/WatchlistWidget";
 import type { DashboardLayoutData, DashboardWidgetId } from "@/components/dashboard/types";
 import { Button, Card, Empty, ErrorNote, Loading } from "@/components/primitives";
 import { useI18n } from "@/i18n/context";
+import { PageHeader, PageLayout } from "@/components/workspace/Page";
+import "./pilot.css";
 
 function renderWidget(widget: DashboardWidgetId) {
   switch (widget) {
@@ -99,17 +101,16 @@ export function Dashboard() {
   const data = layout.data;
 
   return (
-    <div className="space-y-6 wrap-anywhere">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-lg font-semibold text-ink">{t("dashboard.title")}</h1>
-          <p className="mt-1 text-xs text-muted">{t("dashboard.subtitle")}</p>
-        </div>
-
-        {data && (
-          <button
+    <PageLayout width="wide">
+    <div className="workspace-pilot space-y-6 wrap-anywhere">
+      <PageHeader
+        title={t("dashboard.title")}
+        description={t("dashboard.subtitle")}
+        actions={data && (
+          <Button
             ref={customizeButtonRef}
             type="button"
+              variant="ghost"
             aria-expanded={editing}
             aria-controls={editing ? editorId : undefined}
             aria-disabled={saveLayout.isPending}
@@ -117,12 +118,11 @@ export function Dashboard() {
               if (editing && !saveLayout.isPending && event.key === "Escape") closeEditor();
             }}
             onClick={saveLayout.isPending ? undefined : editing ? closeEditor : openEditor}
-            className="inline-flex items-center justify-center rounded-md border border-line bg-transparent px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-hover hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
           >
             {editing ? t("dashboard.closeCustomize") : t("dashboard.customize")}
-          </button>
-        )}
-      </div>
+            </Button>
+          )}
+      />
 
       {savedNotice && (
         <p role="status" className="text-xs font-medium text-rise">
@@ -172,6 +172,7 @@ export function Dashboard() {
                   <ErrorNote message={saveError} />
                 </div>
               )}
+              <img className="workspace-pilot-illustration" src="/illustrations/workspace/dashboard.svg" alt="" width="200" height="128" />
               <Empty
                 message={t("dashboard.emptyTitle")}
                 hint={t("dashboard.emptyHint")}
@@ -201,13 +202,14 @@ export function Dashboard() {
               />
             </Card>
           ) : (
-            // One ordered vertical stack keeps DOM order, Tab order, and up/down order identical.
-            <div className="space-y-4">
+            // Row-major placement keeps saved order, Tab order, and up/down order identical.
+            <div className="workspace-dashboard-grid">
               {data.widgets.map((widget) => renderWidget(widget))}
             </div>
           )}
         </>
       )}
     </div>
+    </PageLayout>
   );
 }

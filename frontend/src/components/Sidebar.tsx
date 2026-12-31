@@ -43,7 +43,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   }, [pathname, groups, expand]);
 
   return (
-    <nav aria-label={t("app.shortName")} className="flex flex-col gap-1 py-4">
+    <nav aria-label={t("app.shortName")} className="ws-navigation flex flex-col gap-1 py-4">
       {groups.map((group) => {
         const open = !(collapsed[group.label] ?? false);
         const here = holdsCurrentPage(group);
@@ -55,7 +55,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               aria-expanded={open}
               aria-controls={listId}
               onClick={() => toggle(group.label)}
-              className={`flex min-h-9 w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-[0.65rem] font-medium uppercase tracking-wider transition-colors hover:bg-hover/60 hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise max-sm:min-h-11 ${
+              className={`ws-nav-group flex min-h-9 w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-[0.65rem] font-medium uppercase tracking-wider transition-colors hover:bg-hover/60 hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise max-sm:min-h-11 ${
                 here ? "text-muted" : "text-faint"
               }`}
             >
@@ -83,7 +83,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             </button>
             {/* `hidden` rather than unmounting: the links leave the tab order and the
                 accessibility tree while folded, and come back without a re-render cost. */}
-            <ul id={listId} hidden={!open} className="mb-3 space-y-0.5">
+            <ul id={listId} hidden={!open} className="ws-nav-list mb-3 space-y-0.5">
               {group.items.map((item) => (
                 <li key={item.to}>
                   <NavLink
@@ -91,9 +91,9 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     end={item.end}
                     onClick={onNavigate}
                     className={({ isActive }) =>
-                      `block rounded-md px-3 py-1.5 text-sm transition-colors max-sm:flex max-sm:min-h-11 max-sm:items-center ${
+                      `ws-nav-link block rounded-md px-3 py-1.5 text-sm transition-colors max-sm:flex max-sm:min-h-11 max-sm:items-center ${
                         isActive
-                          ? "bg-hover font-medium text-ink"
+                          ? "ws-nav-link--active bg-hover font-medium text-ink"
                           : "text-muted hover:bg-hover/60 hover:text-ink"
                       }`
                     }
@@ -151,7 +151,7 @@ export function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () =>
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-30 lg:hidden">
+    <div className="ws-drawer fixed inset-0 z-30 lg:hidden">
       <button
         aria-hidden
         tabIndex={-1}
@@ -163,9 +163,9 @@ export function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () =>
         role="dialog"
         aria-modal="true"
         aria-label={t("landing.nav.menu")}
-        className="absolute inset-y-0 left-0 w-64 overflow-y-auto border-r border-line bg-surface px-2 shadow-xl"
+        className="ws-drawer-panel absolute inset-y-0 left-0 overflow-y-auto border-r border-line bg-surface px-2 shadow-xl"
       >
-        <div role="img" aria-label={t("app.shortName")} className="flex min-h-16 items-center px-3"><BrandWordmark /></div>
+        <div role="img" aria-label={t("app.shortName")} className="ws-drawer-brand flex min-h-16 items-center px-3"><BrandWordmark /></div>
         <SidebarNav onNavigate={onClose} />
       </div>
     </div>

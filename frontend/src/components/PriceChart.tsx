@@ -130,7 +130,7 @@ export function PriceChart({ candles, height = 420 }: { candles: Candle[]; heigh
       {latest && latest !== candles.at(-1) && (
         <Freshness label="freshness.chart" data={{ ...latest, latest_data_at: latest.timestamp }} />
       )}
-      {latest && <div ref={container} role="group" aria-label={t("asset.priceChart")} className="w-full" />}
+      {latest && <div ref={container} role="group" aria-label={t("asset.priceChart")} className="research-chart w-full" />}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { Freshness } from "@/components/Freshness";
+import { StatusBadge, type StatusBadgeProps } from "@/components/workspace/StatusBadge";
 import { isMarketValue } from "@/components/market/values";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,11 +20,11 @@ type TradingDecision = components["schemas"]["TradingDecisionResponse"];
 
 type StatusFilter = "all" | "settled" | "pending";
 
-function outcomeTone(label: string | null | undefined, settled: boolean): string {
-  if (!settled) return "border-watch/30 bg-watch/5 text-watch";
-  if (label === "aligned") return "border-rise/30 bg-rise/5 text-rise";
-  if (label === "diverged") return "border-fall/30 bg-fall/5 text-fall";
-  return "border-line bg-surface text-muted";
+function outcomeTone(label: string | null | undefined, settled: boolean): StatusBadgeProps["tone"] {
+  if (!settled) return "warning";
+  if (label === "aligned") return "positive";
+  if (label === "diverged") return "negative";
+  return "neutral";
 }
 
 export function AssetDecisionsTab({
@@ -248,14 +249,9 @@ export function AssetDecisionsTab({
                     <span className="text-sm font-medium text-ink">
                       {ratingText(row.final_rating)}
                     </span>
-                    <span
-                      className={`rounded border px-2 py-0.5 text-xs ${outcomeTone(
-                        row.outcome_label,
-                        settled,
-                      )}`}
-                    >
+                    <StatusBadge tone={outcomeTone(row.outcome_label, settled)}>
                       {outcomeText(row)}
-                    </span>
+                    </StatusBadge>
                   </div>
                   <span className="text-xs text-faint">
                     {date(row.trade_date)}
@@ -314,7 +310,7 @@ export function AssetDecisionsTab({
                   <p className="text-xs text-watch">{t("decisions.cannotSettleNoEntry")}</p>
                 )}
 
-                <p className="text-sm leading-relaxed text-ink/90">{row.portfolio_decision}</p>
+                <p className="research-decision__copy text-sm leading-relaxed text-ink/90">{row.portfolio_decision}</p>
 
                 {row.reflection_lesson ? (
                   <div className="rounded-md border border-line bg-surface px-3 py-2 text-xs leading-relaxed text-muted">

@@ -26,7 +26,7 @@ export function AssetForecastTab({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="asset-research__stack">
       <Caveat>{t("forecast.disclaimer", { timeframe })}</Caveat>
       <KronosForecastPanel ticker={ticker} timeframe={timeframe} />
     </div>

@@ -18,6 +18,17 @@ What is shipped, what is not. Updated in the same commit as the work it reflects
 
 ## What Exists Today
 
+### Workspace consistency revamp (2027-01-01, initial integration; not deployed)
+
+Scoped tokens and compatible primitives, workspace shell, table/chart/status frames,
+dashboard/watchlist/profile pilots, asset research presentation and an offline
+39-route browser harness are implemented. This is partial delivery of WS-00..05;
+the representative visual checkpoint, remaining route families (WS-06..10) and
+final acceptance (WS-11) remain open. The owner requested workspace-only merge,
+commit and push on 2027-01-01; separate PDF work is excluded.
+[Record](../MEMORY/records/2027-01-01-workspace-integration.md) ·
+[Plan](../docs/superpowers/plans/2026-12-31-workspace-consistency-revamp.md).
+
 ### Landing illustrations and motion (2026-12-31, merged, not deployed)
 
 All nine main landing sections have original SVG artwork. Hero evidence controls
