@@ -221,6 +221,7 @@ const ALERTS_DATA = {
       message: "Price moved above resistance.",
       observed_price: "9200",
       reference_price: "9100",
+      data_source: "yahoo",
       context: null,
       triggered_at: "2026-12-30T08:00:00Z",
       acknowledged_at: null,
@@ -374,10 +375,10 @@ describe("Dashboard page", () => {
     expect(marketCard.getByText("ASII")).toBeVisible();
     expect(marketCard.getByText(/IDX trading summary/)).toBeVisible();
 
-    // Alerts: renders alert kind + explicit unknown Freshness for price data.
+    // Alerts: renders alert kind + the recorded price source.
     const alertsCard = within(screen.getByTestId("widget-alerts"));
     expect(await alertsCard.findByText("Price moved above resistance.")).toBeVisible();
-    expect(alertsCard.getByText(/Source: Unknown/)).toBeVisible();
+    expect(alertsCard.getByText(/Source: yahoo/i)).toBeVisible();
 
     // Stock picks: caveat + UNVR missing close shown as text, not zero.
     const picksCard = within(screen.getByTestId("widget-stock_picks"));
