@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./design-system/tokens.css";
 
 /* Self-hosted so no request leaves the origin for a third-party font host.
    Latin subset only (Indonesian and English need nothing more); both families

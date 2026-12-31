@@ -1,0 +1,30 @@
+/* Public surfaces only (landing, login, register). The signed-in app keeps the
+   tokens in index.css; these names are separate so neither can change the other. */
+@theme {
+  --color-obsidian: #0b1010;
+  --color-forest: #14211e;
+  --color-graphite: #202a26;
+  --color-ivory: #f1eee6;
+  --color-paper: #e7e2d7;
+  --color-champagne: #c4a574;
+  --color-teal: #72aaa0;
+  --color-positive: #83a58a;
+  --color-negative: #c77f79;
+  --color-text-primary: #e6ede8;
+  --color-text-muted: #9aa7a0;
+  --color-border-dark: #35413b;
+  --color-border-light: #d6d0c4;
+
+  /* The brief's accents are too light to read on ivory and paper, so light
+     surfaces get darker ink versions. Contrast is checked in the tests. */
+  --color-ink-light: #14211e;
+  --color-muted-light: #4d5a53;
+  --color-teal-ink: #24605a;
+  --color-champagne-ink: #6f5526;
+  --color-negative-ink: #8a3f3a;
+
+  --radius-pub-sm: 4px;
+  --radius-pub-md: 8px;
+  --radius-pub-lg: 12px;
+  --radius-pub-xl: 18px;
+}
