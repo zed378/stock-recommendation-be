@@ -85,7 +85,7 @@ export function StrategyWorkspace() {
           return (
             <div className="space-y-4">
               <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 max-sm:basis-full">
                   <TabStrip
                     label={t("trader.strat.tabs")}
                     active={active}
@@ -220,7 +220,12 @@ function CompareTab({
       {list.length === 0 ? (
         <Empty message={t("trader.strategies.empty")} />
       ) : (
-        <div className="-mx-4 overflow-x-auto px-4">
+        <div
+          role="region"
+          aria-label={t("trader.strat.compare.title")}
+          tabIndex={0}
+          className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-rise"
+        >
           <table className="w-full min-w-[54rem] text-left text-sm">
             <thead className="text-xs text-muted">
               <tr>

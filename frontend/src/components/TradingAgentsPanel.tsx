@@ -238,7 +238,7 @@ export function TradingAgentsPanel({
                       {turn.speaker ?? t("asset.missingValue")}
                     </span>
                     {typeof turn.round === "number" && (
-                      <span className="text-faint">
+                      <span className="text-muted">
                         {" "}
                         ({t("agents.round", { round: turn.round })})
                       </span>

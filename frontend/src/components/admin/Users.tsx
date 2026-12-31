@@ -284,32 +284,35 @@ export function UsersPanel() {
       ) : !rows.length ? (
         <Empty message={t("admin.users.empty")} />
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <div
+          role="region"
+          aria-label={t("admin.users.title")}
+          tabIndex={0}
+          className="mt-4 overflow-x-auto focus-visible:outline-2 focus-visible:outline-rise"
+        >
           <table className="w-full min-w-208 text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs text-faint">
                 <th className="w-8 py-2 pr-2">
-                  <input
-                    type="checkbox"
-                    checked={allChosen}
-                    // Some are ticked but not all: a plain unchecked box would
-                    // claim nothing is selected while the bar above says four.
-                    ref={(node) => {
-                      if (node) {
-                        node.indeterminate = chosen.length > 0 && !allChosen;
-                      }
-                    }}
-                    onChange={toggleAll}
-                    disabled={!selectable.length}
-                    aria-label={t("admin.users.selectAll")}
-                    className="h-3.5 w-3.5 rounded border-line"
-                  />
+                  <label className="inline-flex items-center justify-center max-sm:size-11">
+                    <input
+                      type="checkbox"
+                      checked={allChosen}
+                      ref={(node) => {
+                        if (node) node.indeterminate = chosen.length > 0 && !allChosen;
+                      }}
+                      onChange={toggleAll}
+                      disabled={!selectable.length}
+                      aria-label={t("admin.users.selectAll")}
+                      className="h-3.5 w-3.5 rounded border-line"
+                    />
+                  </label>
                 </th>
                 <th className="py-2 pr-3 font-medium">{t("admin.users.account")}</th>
                 <th className="py-2 pr-3 font-medium">{t("admin.users.role")}</th>
                 <th className="py-2 pr-3 font-medium">{t("admin.users.status")}</th>
                 <th className="py-2 pr-3 font-medium">{t("admin.users.since")}</th>
-                <th className="py-2 font-medium" />
+                <th scope="col" className="relative py-2 font-medium"><span className="sr-only">{t("admin.users.actions")}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -323,14 +326,16 @@ export function UsersPanel() {
                     }`}
                   >
                     <td className="py-2.5 pr-2 align-top">
-                      <input
-                        type="checkbox"
-                        checked={selected.has(row.id)}
-                        onChange={() => toggleOne(row.id)}
-                        disabled={isSelf || progress !== null}
-                        aria-label={t("admin.users.select", { email: row.email })}
-                        className="mt-1 h-3.5 w-3.5 rounded border-line disabled:opacity-40"
-                      />
+                      <label className="inline-flex items-center justify-center max-sm:size-11">
+                        <input
+                          type="checkbox"
+                          checked={selected.has(row.id)}
+                          onChange={() => toggleOne(row.id)}
+                          disabled={isSelf || progress !== null}
+                          aria-label={t("admin.users.select", { email: row.email })}
+                          className="mt-1 h-3.5 w-3.5 rounded border-line disabled:opacity-40"
+                        />
+                      </label>
                     </td>
                     <td className="py-2.5 pr-3">
                       <div className="text-ink">{row.email}</div>
@@ -350,8 +355,15 @@ export function UsersPanel() {
                     <td className="py-2.5 pr-3 text-xs text-faint">
                       {dateTime(row.created_at)}
                     </td>
-                    <td className="py-2.5">
-                      <div className="flex flex-wrap justify-end gap-1.5">
+                    <td className="py-2.5 pr-1">
+                      <div
+                        className="flex flex-wrap justify-end gap-1.5 [&_button]:scroll-mx-1"
+                        onFocus={(event) => {
+                          if (event.target.matches(":focus-visible")) {
+                            event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
+                          }
+                        }}
+                      >
                         <Button
                           size="sm"
                           variant="ghost"
@@ -753,26 +765,27 @@ function SuspendDialog({
     >
       <TargetList targets={targets} />
 
-      <Field label={t("admin.users.duration")}>
+      <fieldset className="min-w-0">
+        <legend className="mb-1.5 text-xs font-medium text-muted">{t("admin.users.duration")}</legend>
         <div className="flex flex-wrap gap-1.5">
           {SUSPEND_PRESETS.map((preset) => (
             <button
               key={preset}
               onClick={() => setDays(preset)}
               aria-pressed={days === preset}
-              className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
+              className={`rounded-md border px-2.5 py-1 text-xs transition-colors aria-pressed:underline max-sm:min-h-11 ${
                 days === preset
                   ? "border-rise/40 bg-rise/10 text-rise"
                   : "border-line text-muted hover:text-ink"
               }`}
             >
-              {t("admin.users.days", { count: preset })}
+              {preset === 1 ? t("admin.oneDay") : t("admin.users.days", { count: preset })}
             </button>
           ))}
           <button
             onClick={() => setDays(null)}
             aria-pressed={days === null}
-            className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
+            className={`rounded-md border px-2.5 py-1 text-xs transition-colors aria-pressed:underline max-sm:min-h-11 ${
               days === null
                 ? "border-watch/40 bg-watch/10 text-watch"
                 : "border-line text-muted hover:text-ink"
@@ -781,7 +794,7 @@ function SuspendDialog({
             {t("admin.users.indefinite")}
           </button>
         </div>
-      </Field>
+      </fieldset>
 
       <div className="mt-3">
         <Field label={t("admin.users.reason")}>

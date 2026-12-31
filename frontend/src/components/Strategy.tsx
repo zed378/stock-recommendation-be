@@ -93,7 +93,7 @@ export function Strategy({ ticker }: { ticker: string }) {
                   type="button"
                   onClick={() => setLanguage(option)}
                   aria-pressed={shown === option}
-                  className={`px-2.5 py-1 text-xs uppercase transition-colors max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
+                  className={`px-2.5 py-1 text-xs uppercase transition-colors aria-pressed:underline max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
                     shown === option ? "bg-hover text-ink" : "text-faint hover:text-muted"
                   }`}
                 >

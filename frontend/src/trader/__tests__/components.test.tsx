@@ -277,7 +277,7 @@ describe("Trader UI key components and safety invariants", () => {
     expect(screen.getByText("PAPER, not real trades")).toBeTruthy();
     expect(screen.getByText("Reference: ref-1234")).toBeTruthy();
     expect(screen.getByText("Stale data")).toBeTruthy();
-    expect(screen.getByText("panel-ok")).toBeTruthy();
+    expect(screen.getByText("panel-ok").closest(".opacity-60")).toBeNull();
   });
 
   it("OriginPortfolioBlock labels every figure and position with its origin badge", () => {

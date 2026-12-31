@@ -345,6 +345,7 @@ describe("Dashboard page", () => {
     expect(screen.getByRole("link", { name: /open market overview/i })).toHaveAttribute("href", "/market-overview");
     expect(screen.getByRole("link", { name: /open monitoring/i })).toHaveAttribute("href", "/monitoring");
     expect(screen.getByRole("link", { name: /open stock picks/i })).toHaveAttribute("href", "/picks");
+    expect(screen.getByTestId("widget-portfolio").querySelector("dl > div > p")).toBeNull();
   });
 
   it("shows missing figures with reasons instead of zero and renders Freshness", async () => {
@@ -442,6 +443,42 @@ describe("Dashboard page", () => {
     );
   });
 
+  it("announces a failed restore even when the editor is closed", async () => {
+    api.GET.mockResolvedValue(makeLayoutResponse([], false));
+    api.PUT.mockResolvedValue({ error: { detail: "Restore failed" } });
+    renderDashboard();
+    fireEvent.click(await screen.findByRole("button", { name: "Restore default layout" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Restore failed");
+    expect(screen.getByRole("button", { name: "Restore default layout" })).toHaveFocus();
+  });
+
+  it("keeps keyboard focus on the same widget across hide and show", async () => {
+    const user = userEvent.setup();
+    setupDefaultMocks();
+    renderDashboard();
+    await user.click(await screen.findByRole("button", { name: "Customize layout" }));
+    screen.getByRole("button", { name: "Hide Alerts" }).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: "Show Alerts" })).toHaveFocus();
+    await user.keyboard(" ");
+    expect(screen.getByRole("button", { name: "Hide Alerts" })).toHaveFocus();
+  });
+
+  it("returns to the empty layout opener when Escape discards a draft", async () => {
+    const user = userEvent.setup();
+    api.GET.mockResolvedValue(makeLayoutResponse([], false));
+    renderDashboard();
+    const [, opener] = await screen.findAllByRole("button", { name: "Customize layout" });
+    await user.click(opener);
+    const region = screen.getByRole("region", { name: "Customize dashboard layout" });
+    await user.tab();
+    expect(within(region).getByRole("button", { name: "Show Watchlist" })).toHaveFocus();
+    await user.keyboard("{Enter}{Escape}");
+    expect(region).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+    expect(api.PUT).not.toHaveBeenCalled();
+  });
+
   it("isolates widget errors and empty states without breaking sibling widgets", async () => {
     api.GET.mockImplementation(async (path: string) => {
       switch (path) {
@@ -531,7 +568,10 @@ describe("Dashboard page", () => {
   it("keeps the draft open when saving fails and discards edits on cancel", async () => {
     const user = userEvent.setup();
     setupDefaultMocks();
-    api.PUT.mockResolvedValue({ error: { detail: "Save failed" } });
+    let failSave!: () => void;
+    api.PUT.mockReturnValue(new Promise((resolve) => {
+      failSave = () => resolve({ error: { detail: "Save failed" } });
+    }));
 
     renderDashboard();
     await screen.findByText("BMRI");
@@ -539,9 +579,14 @@ describe("Dashboard page", () => {
     await user.click(screen.getByRole("button", { name: "Customize layout" }));
     const editor = within(screen.getByRole("region", { name: "Customize dashboard layout" }));
     await user.click(editor.getByRole("button", { name: "Hide Alerts" }));
-    await user.click(editor.getByRole("button", { name: "Save layout" }));
-
+    const save = editor.getByRole("button", { name: "Save layout" });
+    await user.click(save);
+    await waitFor(() => expect(save).toBeDisabled());
+    // Chrome blurs a focused button when it becomes disabled; jsdom does not.
+    save.blur();
+    failSave();
     expect(await editor.findByText("Save failed")).toBeVisible();
+    expect(save).toHaveFocus();
     expect(editor.getByRole("button", { name: "Show Alerts" })).toBeVisible();
 
     await user.click(editor.getByRole("button", { name: "Cancel" }));

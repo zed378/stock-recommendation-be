@@ -101,6 +101,7 @@ describe("Portfolio risk", () => {
       analysis.holdings[1],
     ] });
     expect(await screen.findByText("Source: holding-feed")).toBeVisible();
+    expect(screen.getByRole("columnheader", { name: "Remove" })).toBeInTheDocument();
     const first = screen.getByRole("link", { name: "BBCA" }).closest("tr")!;
     expect(within(first).getByRole("button", { name: /BBCA/ })).toHaveClass("whitespace-nowrap");
     expect(first).toHaveTextContent("Source: Manual entry");

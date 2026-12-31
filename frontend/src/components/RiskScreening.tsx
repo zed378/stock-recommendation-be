@@ -116,7 +116,11 @@ export function RiskScreening() {
         </div>
       )}
 
-      {!open ? (
+      {stored.isError ? (
+        <ErrorNote message={stored.error.message} onRetry={() => stored.refetch()} />
+      ) : instrument.isError ? (
+        <ErrorNote message={instrument.error.message} onRetry={() => instrument.refetch()} />
+      ) : !open ? (
         <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
           {result ? t("risk.retake") : t("risk.take")}
         </Button>
@@ -143,7 +147,7 @@ export function RiskScreening() {
                       onClick={() =>
                         setAnswers((current) => ({ ...current, [question.key]: option }))
                       }
-                      className={`rounded-md border px-3 py-2 text-left text-sm transition-colors max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
+                      className={`rounded-md border px-3 py-2 text-left text-sm transition-colors aria-pressed:underline max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
                         active
                           ? "border-rise/50 bg-rise/10 text-ink"
                           : "border-line text-muted hover:text-ink"

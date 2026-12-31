@@ -76,12 +76,37 @@ describe("Backdrop theme tokens", () => {
     } as unknown as CanvasRenderingContext2D;
 
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx);
-    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    vi.stubGlobal("matchMedia", () => Object.assign(new EventTarget(), { matches: true }));
 
     render(<Backdrop />);
 
     expect(fills).toContain(pointToken);
     // With width/height 0 in jsdom every point sits at (0, 0), so links are drawn.
     expect(strokes).toContain(linkToken);
+  });
+
+  it("stops and restarts the backdrop when the motion preference changes", () => {
+    const motion = Object.assign(new EventTarget(), { matches: true });
+    vi.stubGlobal("matchMedia", () => motion);
+    const request = vi.fn().mockReturnValue(12);
+    const cancel = vi.fn();
+    vi.stubGlobal("requestAnimationFrame", request);
+    vi.stubGlobal("cancelAnimationFrame", cancel);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      setTransform: vi.fn(), clearRect: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(),
+      lineTo: vi.fn(), stroke: vi.fn(), arc: vi.fn(), fill: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    const { unmount } = render(<Backdrop />);
+    expect(request).not.toHaveBeenCalled();
+    motion.matches = false;
+    motion.dispatchEvent(new Event("change"));
+    expect(request).toHaveBeenCalledOnce();
+    motion.matches = true;
+    motion.dispatchEvent(new Event("change"));
+    expect(cancel).toHaveBeenCalledWith(12);
+    unmount();
+    motion.matches = false;
+    motion.dispatchEvent(new Event("change"));
+    expect(request).toHaveBeenCalledOnce();
   });
 });

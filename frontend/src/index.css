@@ -156,6 +156,18 @@ input[type="radio"]:focus-visible {
   }
 }
 
+@media (width < 40rem) {
+  /* Keep the library's attribution artwork at its native size inside a larger link. */
+  main a#tv-attr-logo {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    left: 6px;
+    bottom: 0;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

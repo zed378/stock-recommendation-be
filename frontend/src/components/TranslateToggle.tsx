@@ -49,7 +49,7 @@ export function LanguageSwitch({
         type="button"
         onClick={onOriginal}
         aria-pressed={!showing}
-        className={`px-2.5 py-1 text-xs uppercase transition-colors max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
+        className={`px-2.5 py-1 text-xs uppercase transition-colors aria-pressed:underline max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
           !showing ? "bg-hover text-ink" : "text-faint hover:text-muted"
         }`}
       >
@@ -60,7 +60,7 @@ export function LanguageSwitch({
         onClick={onTranslate}
         aria-pressed={showing}
         disabled={isPending}
-        className={`flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs uppercase transition-colors disabled:opacity-60 max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
+        className={`flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs uppercase transition-colors aria-pressed:underline disabled:opacity-60 max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
           showing ? "bg-hover text-ink" : "text-faint hover:text-muted"
         }`}
       >

@@ -103,6 +103,7 @@ export function MultiSelect({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("common.search")}
+            aria-label={t("common.search")}
           />
 
           {selected.length > 0 && (

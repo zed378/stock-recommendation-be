@@ -69,11 +69,11 @@ export function BreadthCard({
               <dd className="mt-1 font-mono text-2xl font-semibold tnum text-ink">
                 {n(adv, 0)}
               </dd>
-              <p className="mt-0.5 text-xs tnum text-faint">
+              <dd className="mt-0.5 text-xs tnum text-faint">
                 {breadth.advancers_pct !== null
                   ? t("market.breadth.shareLabel", { pct: n(breadth.advancers_pct, 2) })
                   : t("market.missing.unavailable")}
-              </p>
+              </dd>
             </div>
 
             <div className="rounded-md border border-line bg-surface px-3 py-2.5">
@@ -83,11 +83,11 @@ export function BreadthCard({
               <dd className="mt-1 font-mono text-2xl font-semibold tnum text-ink">
                 {n(dec, 0)}
               </dd>
-              <p className="mt-0.5 text-xs tnum text-faint">
+              <dd className="mt-0.5 text-xs tnum text-faint">
                 {breadth.decliners_pct !== null
                   ? t("market.breadth.shareLabel", { pct: n(breadth.decliners_pct, 2) })
                   : t("market.missing.unavailable")}
-              </p>
+              </dd>
             </div>
 
             <div className="rounded-md border border-line bg-surface px-3 py-2.5">
@@ -97,11 +97,11 @@ export function BreadthCard({
               <dd className="mt-1 font-mono text-2xl font-semibold tnum text-ink">
                 {n(unc, 0)}
               </dd>
-              <p className="mt-0.5 text-xs tnum text-faint">
+              <dd className="mt-0.5 text-xs tnum text-faint">
                 {breadth.unchanged_pct !== null
                   ? t("market.breadth.shareLabel", { pct: n(breadth.unchanged_pct, 2) })
                   : t("market.missing.unavailable")}
-              </p>
+              </dd>
             </div>
           </dl>
 

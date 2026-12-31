@@ -217,7 +217,7 @@ export function Portfolio() {
                     {t("portfolio.avgPrice")}
                   </th>
                   <th scope="col" className="pb-2 pr-4 text-right font-medium">{t("portfolio.value")}</th>
-                  <th className="pb-2" />
+                  <th scope="col" className="pb-2"><span className="sr-only">{t("portfolio.remove")}</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line max-sm:block">

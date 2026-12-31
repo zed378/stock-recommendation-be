@@ -193,6 +193,17 @@ afterEach(() => {
 });
 
 describe("AssetDetail workspace tabs", () => {
+  it.each([
+    [{ ticker: "BBCA" }, "Issuer added. Session count unavailable."],
+    [{ ticker: "BBCA", seeded_bars: 0 }, "Added, 0 sessions loaded from the exchange records"],
+  ])("reports only a known number of imported sessions for %o", async (data, message) => {
+    mockGet.mockResolvedValueOnce({ error: { detail: "BBCA is listed on IDX but not yet added to your platform." } });
+    mockPost.mockResolvedValueOnce({ data });
+    renderAsset("/assets/BBCA?tab=news");
+    fireEvent.click(await screen.findByRole("button", { name: "Add this issuer" }));
+    expect(await screen.findByText(message)).toBeVisible();
+  });
+
   it("shows the IDX session without treating its midnight bar key as a trade time", async () => {
     mockGet.mockResolvedValueOnce({ data: [{ ...sampleCandles[1], data_source: "idx_trading_summary" }] });
     renderAsset("/assets/BBCA");

@@ -155,9 +155,7 @@ export function PanelBody<T>({
           </p>
         </div>
       )}
-      <div className={query.isError || query.data.meta.stale ? "opacity-60" : undefined}>
-        {children(query.data.data, query.data.meta)}
-      </div>
+      <div>{children(query.data.data, query.data.meta)}</div>
       <Freshness meta={query.data.meta} fetchedAt={query.dataUpdatedAt} failed={query.isError} />
     </div>
   );

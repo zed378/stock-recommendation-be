@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/api/client";
 import { useI18n, type MessageKey } from "@/i18n/context";
 import { useToast } from "@/components/toastContext";
-import { Card, Caveat, ErrorNote, Field, Loading } from "@/components/primitives";
+import { Card, Caveat, ErrorNote, Loading } from "@/components/primitives";
 import { RiskScreening } from "@/components/RiskScreening";
 import type { components } from "@/api/schema";
 
@@ -94,20 +94,13 @@ export function Profile() {
         <Card title={t("profile.howYouInvest")}>
           <div className="space-y-5">
             {FIELDS.map(({ key, options }) => (
-              <Field
-                key={key}
-                label={t(`profile.${key}` as MessageKey)}
-                hint={t(`profile.${key}.hint` as MessageKey)}
-              >
-                {/* Radio buttons rather than a select. There are three options
-                    with real consequences, and a collapsed control hides two of
-                    them behind a click on the screen whose whole purpose is to
-                    make the reader consider all three. */}
-                <div
-                  role="group"
-                  aria-label={t(`profile.${key}` as MessageKey)}
-                  className="flex flex-wrap gap-2"
-                >
+              // A fieldset, not a label: a label hands a click on its text to the first button, which saves.
+              // Buttons rather than a select, so all three options are in view.
+              <fieldset key={key} className="min-w-0">
+                <legend className="mb-1.5 text-xs font-medium text-muted">
+                  {t(`profile.${key}` as MessageKey)}
+                </legend>
+                <div className="flex flex-wrap gap-2">
                   {options.map((option) => {
                     const active = draft[key] === option;
                     return (
@@ -119,7 +112,7 @@ export function Profile() {
                           setDraft({ ...draft, [key]: option } as Draft);
                           save.mutate({ [key]: option } as Update);
                         }}
-                        className={`rounded-md border px-3 py-1.5 text-sm transition-colors max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
+                        className={`rounded-md border px-3 py-1.5 text-sm transition-colors aria-pressed:underline max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
                           active
                             ? "border-rise/50 bg-rise/10 text-ink"
                             : "border-line text-muted hover:text-ink"
@@ -139,7 +132,8 @@ export function Profile() {
                     </span>
                   )}
                 </div>
-              </Field>
+                <p className="mt-1 text-xs text-faint">{t(`profile.${key}.hint` as MessageKey)}</p>
+              </fieldset>
             ))}
           </div>
 

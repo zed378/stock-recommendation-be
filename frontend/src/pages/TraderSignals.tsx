@@ -398,11 +398,16 @@ function GroupTable({ title, groups }: { title: string; groups: Record<string, G
   return (
     <div className="space-y-2">
       <h3 className="text-xs font-medium text-muted">{title}</h3>
-      <div className="-mx-4 overflow-x-auto px-4">
+      <div
+        role="region"
+        aria-label={title}
+        tabIndex={0}
+        className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-rise"
+      >
         <table className="w-full min-w-[28rem] text-left text-sm">
           <thead className="text-xs text-muted">
             <tr>
-              <th className="pb-2 pr-3 font-medium" />
+              <th scope="col" className="pb-2 pr-3 font-medium"><span className="sr-only">{title}</span></th>
               <th className="pb-2 pr-3 text-right font-medium">{t("trader.signals.h4.closed")}</th>
               <th className="pb-2 pr-3 text-right font-medium">{t("trader.signals.h4.winRate")}</th>
               <th className="pb-2 pr-3 text-right font-medium">{t("trader.signals.h4.tp1Rate")}</th>
@@ -413,7 +418,7 @@ function GroupTable({ title, groups }: { title: string; groups: Record<string, G
             {rows.map(([name, g]) => (
               <tr key={name}>
                 <td className="py-2 pr-3 font-mono text-xs">{name}</td>
-                <td className="py-2 pr-3 text-right font-mono tnum">{g.closed}</td>
+                <td className="py-2 pr-3 text-right font-mono tnum">{g.closed ?? "-"}</td>
                 <td className="py-2 pr-3 text-right font-mono tnum">{share(g.win_rate)}</td>
                 <td className="py-2 pr-3 text-right font-mono tnum">{share(g.tp1_rate)}</td>
                 <td className="py-2 text-right font-mono tnum">
@@ -456,7 +461,7 @@ function EpisodeStats({ e }: { e: Episodes }) {
     ["trader.signals.h4.ep.pf", fixed(e.pf)],
     ["trader.signals.h4.ep.expectancy", fixed(e.expectancy_r)],
     ["trader.signals.h4.ep.wrBe", share(e.wr_breakeven)],
-    ["trader.signals.h4.ep.edge", e.edge_wr === null ? "-" : `${(e.edge_wr * 100).toFixed(1)} pp`],
+    ["trader.signals.h4.ep.edge", e.edge_wr == null ? "-" : `${(e.edge_wr * 100).toFixed(1)} pp`],
     ["trader.signals.h4.ep.kelly", share(e.kelly)],
     ["trader.signals.h4.ep.mdd", fixed(e.max_drawdown_r)],
     ["trader.signals.h4.ep.rf", fixed(e.recovery_factor)],
@@ -495,7 +500,7 @@ function H4Summary() {
               <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {(
                   [
-                    ["trader.signals.h4.closed", String(o.closed)],
+                    ["trader.signals.h4.closed", String(o.closed ?? "-")],
                     ["trader.signals.h4.winRate", share(o.win_rate)],
                     ["trader.signals.h4.tp1Rate", share(o.tp1_rate)],
                     [
@@ -577,7 +582,12 @@ function H4Tab() {
               <Empty message={t("trader.signals.h4.none")} />
             ) : (
               <div className="space-y-3">
-                <div className="-mx-4 overflow-x-auto px-4">
+                <div
+                  role="region"
+                  aria-label={t("trader.signals.tab.h4")}
+                  tabIndex={0}
+                  className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-rise"
+                >
                   <table className="w-full min-w-[44rem] text-left text-sm">
                     <thead className="text-xs text-muted">
                       <tr>
@@ -740,7 +750,12 @@ function CandidateList({ meets }: { meets?: boolean }) {
             <Empty message={t(meets ? "trader.signals.empty.qualified" : "trader.signals.empty.history")} />
           ) : (
             <div className="space-y-3">
-              <div className="-mx-4 overflow-x-auto px-4">
+              <div
+                role="region"
+                aria-label={t(meets ? "trader.signals.tab.qualified" : "trader.signals.tab.history")}
+                tabIndex={0}
+                className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-rise"
+              >
                 <table className="w-full min-w-[40rem] text-left text-sm">
                   <thead className="text-xs text-muted">
                     <tr>
@@ -787,7 +802,12 @@ function ReceiverTab() {
           rows.length === 0 ? (
             <Empty message={t("trader.signals.ack.empty")} />
           ) : (
-            <div className="-mx-4 overflow-x-auto px-4">
+            <div
+              role="region"
+              aria-label={t("trader.signals.tab.receiver")}
+              tabIndex={0}
+              className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-rise"
+            >
               <table className="w-full min-w-[36rem] text-left text-sm">
                 <thead className="text-xs text-muted">
                   <tr>

@@ -148,7 +148,7 @@ export function IssuersPanel() {
             setPage((current) => ({ ...current, offset: 0 }));
           }}
         />
-        <label className="flex items-center gap-1.5 text-xs text-muted">
+        <label className="flex items-center gap-1.5 text-xs text-muted max-sm:min-h-11">
           <input
             type="checkbox"
             checked={listedOnly}
@@ -185,7 +185,7 @@ export function IssuersPanel() {
                 <th className="pb-2 pr-4 font-medium">{t("admin.issuers.name")}</th>
                 <th className="pb-2 pr-4 font-medium">{t("admin.issuers.sector")}</th>
                 <th className="pb-2 pr-4 font-medium">{t("admin.issuers.aliases")}</th>
-                <th className="pb-2 font-medium" />
+                <th scope="col" className="pb-2 font-medium"><span className="sr-only">{t("admin.issuers.edit")}</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">

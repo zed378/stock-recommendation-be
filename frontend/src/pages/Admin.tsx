@@ -63,7 +63,7 @@ export function Admin() {
 
   if (user && user.role !== "admin") {
     return (
-      <Card>
+      <Card title={<h1 className="text-lg font-semibold text-ink">{t(`admin.tab.${tab}` as MessageKey)}</h1>}>
         <Empty
           message={t("admin.forbidden")}
           hint={t("admin.forbiddenHint", { email: user.email })}
@@ -161,11 +161,12 @@ function Overview() {
             <button
               key={days}
               onClick={() => setWindowDays(days)}
-              className={`px-2.5 py-1 font-mono text-xs transition-colors ${
+              aria-pressed={windowDays === days}
+              className={`px-2.5 py-1 font-mono text-xs transition-colors aria-pressed:underline max-sm:min-h-11 ${
                 windowDays === days ? "bg-hover text-ink" : "text-faint hover:text-muted"
               }`}
             >
-              {t("admin.windowDays", { days })}
+              {days === 1 ? t("admin.oneDay") : t("admin.windowDays", { days })}
             </button>
           ))}
         </div>
@@ -456,8 +457,9 @@ function Queue() {
         action={
           <select
             value={statusFilter}
+            aria-label={t("admin.job.status")}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="rounded-md border border-line bg-surface px-2 py-1 text-xs text-ink"
+            className="rounded-md border border-line bg-surface px-2 py-1 text-xs text-ink max-sm:min-h-11"
           >
             <option value="">{t("admin.job.filterAll")}</option>
             {statuses.map((status) => (
@@ -475,7 +477,12 @@ function Queue() {
         ) : !jobs.data?.items.length ? (
           <Empty message={t("admin.jobsEmpty")} />
         ) : (
-          <div className="overflow-x-auto">
+          <div
+            role="region"
+            aria-label={t("admin.jobs")}
+            tabIndex={0}
+            className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-rise"
+          >
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs text-faint">
@@ -681,7 +688,8 @@ function AuditLog() {
           value={entity}
           onChange={(event) => setEntity(event.target.value)}
           placeholder={t("admin.audit.filterEntity")}
-          className="rounded-md border border-line bg-surface px-2 py-1 text-xs text-ink placeholder:text-faint"
+          aria-label={t("admin.audit.filterEntity")}
+          className="rounded-md border border-line bg-surface px-2 py-1 text-xs text-ink placeholder:text-faint max-sm:min-h-11"
         />
       }
     >
@@ -692,7 +700,12 @@ function AuditLog() {
       ) : !query.data?.items.length ? (
         <Empty message={t("admin.audit.empty")} />
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          role="region"
+          aria-label={t("admin.tab.audit")}
+          tabIndex={0}
+          className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-rise"
+        >
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs text-faint">

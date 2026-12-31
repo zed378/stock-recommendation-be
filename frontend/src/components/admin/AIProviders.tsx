@@ -42,7 +42,7 @@ export function AIProvidersPanel() {
 
   const [editing, setEditing] = useState<Provider | "new" | null>(null);
   const [deleting, setDeleting] = useState<Provider | null>(null);
-  const [tested, setTested] = useState<{ provider: Provider; result: TestResult } | null>(null);
+  const [tested, setTested] = useState<{ provider: Provider; result: TestResult; opener: HTMLButtonElement } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const providers = useQuery({
@@ -88,6 +88,10 @@ export function AIProvidersPanel() {
     onError: (caught: Error) => setError(caught.message),
   });
 
+  const responseTime = ({ latency_ms }: TestResult) => latency_ms == null
+    ? t("admin.providers.timeUnavailable")
+    : t("admin.providers.testOk", { ms: latency_ms });
+
   const probe = useMutation({
     mutationFn: async (provider: Provider) => {
       const { data, error: failed } = await api.POST("/admin/ai-providers/{provider_id}/test", {
@@ -97,13 +101,9 @@ export function AIProvidersPanel() {
       return { provider, result: data as TestResult };
     },
     onSuccess: (value) => {
-      setTested(value);
       invalidate();
       if (value.result.ok) {
-        toast.show({
-          title: t("admin.providers.testOk", { ms: String(value.result.latency_ms ?? 0) }),
-          tone: "success",
-        });
+        toast.show({ title: responseTime(value.result), tone: "success" });
       }
     },
     onError: (caught: Error) => setError(caught.message),
@@ -178,7 +178,9 @@ export function AIProvidersPanel() {
                     size="sm"
                     variant="ghost"
                     busy={probe.isPending && probe.variables?.id === provider.id}
-                    onClick={() => probe.mutate(provider)}
+                    onClick={({ currentTarget: opener }) => probe.mutate(provider, {
+                      onSuccess: (value) => setTested({ ...value, opener }),
+                    })}
                   >
                     {t("admin.providers.test")}
                   </Button>
@@ -236,12 +238,15 @@ export function AIProvidersPanel() {
       )}
 
       {tested && (
-        <Modal title={tested.provider.name} onClose={() => setTested(null)}>
+        <Modal
+          title={tested.provider.name}
+          returnFocus={tested.opener}
+          onClose={() => setTested(null)}
+          footer={<Button variant="ghost" onClick={() => setTested(null)}>{t("common.close")}</Button>}
+        >
           {tested.result.ok ? (
             <div className="space-y-2 text-sm">
-              <p className="text-rise">
-                {t("admin.providers.testOk", { ms: String(tested.result.latency_ms ?? 0) })}
-              </p>
+              <p className="text-rise">{responseTime(tested.result)}</p>
               <p className="font-mono text-xs text-faint">{tested.result.model}</p>
               <p className="text-xs text-muted">{tested.result.reply}</p>
             </div>
@@ -578,7 +583,7 @@ function ProviderEditor({
           </Field>
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-ink">
+        <label className="flex items-center gap-2 text-sm text-ink max-sm:min-h-11">
           <input
             type="checkbox"
             className="accent-rise"
@@ -589,7 +594,7 @@ function ProviderEditor({
         </label>
 
         <div>
-          <label className="flex items-center gap-2 text-sm text-ink">
+          <label className="flex items-center gap-2 text-sm text-ink max-sm:min-h-11">
             <input
               type="checkbox"
               className="accent-rise"

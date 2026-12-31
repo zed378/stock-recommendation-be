@@ -231,7 +231,7 @@ function GroupChip({
       </label>
       <button
         type="button"
-        className="px-2.5 py-1 text-muted hover:text-fall focus-visible:outline-2 focus-visible:outline-rise max-sm:min-h-11"
+        className="px-2.5 py-1 text-muted hover:text-fall focus-visible:outline-2 focus-visible:outline-rise max-sm:min-h-11 max-sm:min-w-11"
         aria-label={t("trader.groups.delete", { name: group.name })}
         title={group.pairs.join(", ")}
         disabled={disabled}

@@ -36,7 +36,6 @@ export function MarketChat() {
   const { t } = useI18n();
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [error, setError] = useState<string | null>(null);
 
   const ask = useMutation({
     mutationFn: async (asked: string) => {
@@ -44,26 +43,25 @@ export function MarketChat() {
         body: { question: asked, mode: "market" },
       });
       if (failed) throw new Error(errorMessage(failed, t("common.error")));
+      if (!data?.answer.trim()) throw new Error(t("chat.noAnswer"));
       return data;
     },
     onSuccess: (data, asked) => {
-      setError(null);
       setTurns((current) => [
         ...current,
         {
           question: asked,
-          answer: data?.answer ?? "",
-          sufficiency: data?.data_sufficiency ?? undefined,
-          followUps: data?.follow_up_questions ?? [],
+          answer: data.answer,
+          sufficiency: data.data_sufficiency,
+          followUps: data.follow_up_questions,
         },
       ]);
     },
-    onError: (caught: Error) => setError(caught.message),
   });
 
   const send = () => {
     const asked = question.trim();
-    if (!asked) return;
+    if (!asked || ask.isPending) return;
     setQuestion("");
     ask.mutate(asked);
   };
@@ -75,7 +73,11 @@ export function MarketChat() {
         <p className="mt-1 max-w-2xl text-sm text-muted">{t("marketChat.intro")}</p>
       </div>
 
-      {error && <ErrorNote message={error} onRetry={() => setError(null)} />}
+      {ask.isError && (
+        <div role="alert">
+          <ErrorNote message={ask.error.message} onRetry={() => ask.mutate(ask.variables)} />
+        </div>
+      )}
 
       {turns.length === 0 && !ask.isPending && (
         <Card title={t("marketChat.examplesTitle")}>
@@ -88,7 +90,7 @@ export function MarketChat() {
                 <button
                   type="button"
                   onClick={() => setQuestion(t(`marketChat.example.${key}` as never))}
-                  className="text-left text-sm text-muted transition-colors hover:text-ink"
+                  className="text-left text-sm text-muted transition-colors hover:text-ink max-sm:min-h-11 max-sm:min-w-11"
                 >
                   &ldquo;{t(`marketChat.example.${key}` as never)}&rdquo;
                 </button>
@@ -127,7 +129,7 @@ export function MarketChat() {
                       <button
                         type="button"
                         onClick={() => setQuestion(followUp)}
-                        className="text-left text-sm text-muted transition-colors hover:text-ink"
+                        className="text-left text-sm text-muted transition-colors hover:text-ink max-sm:min-h-11 max-sm:min-w-11"
                       >
                         {followUp}
                       </button>

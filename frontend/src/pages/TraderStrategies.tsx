@@ -61,7 +61,12 @@ function BacktestRunsCard() {
           data.backtests.length === 0 ? (
             <Empty message={t("trader.backtests.empty")} />
           ) : (
-            <div className="-mx-4 overflow-x-auto px-4">
+            <div
+              role="region"
+              aria-label={t("trader.backtests.title")}
+              tabIndex={0}
+              className="-mx-4 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:outline-rise"
+            >
               <table className="w-full min-w-[36rem] text-left text-sm">
                 <thead className="text-xs text-muted">
                   <tr>
