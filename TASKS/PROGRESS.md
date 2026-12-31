@@ -18,6 +18,14 @@ What is shipped, what is not. Updated in the same commit as the work it reflects
 
 ## What Exists Today
 
+### Git workspace cleanup (2027-01-01)
+
+The primary checkout is on main. Two retired linked worktrees and the temporary
+review clone were removed after safety checks. Redundant feature history and final
+BBCA reports were preserved; application source remains identical to reviewed
+`bbe74b6`. A newly appearing `wt-release` worktree was retained as potentially
+active. [Record](../MEMORY/records/2027-01-01-branch-worktree-cleanup.md).
+
 ### Cross-thread review and integration (2027-01-01, merged; not deployed)
 
 Workspace integration `c623591` and visual PDF/default/cleanup work through

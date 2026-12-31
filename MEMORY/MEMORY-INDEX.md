@@ -2,6 +2,8 @@
 
 One line per record, newest first. Add new entries at the top.
 
+- [Retired branches and worktrees (2027-01-01)](records/2027-01-01-branch-worktree-cleanup.md): primary checkout returned to main; two old linked worktrees and the review clone removed; redundant feature history preserved with a verified recovery bundle; newly appearing release worktree retained.
+
 - [Cross-thread review and integration (2027-01-01)](records/2027-01-01-thread-review-integration.md): workspace and visual PDF combined; no blocking findings, 506 frontend tests, 45 export/architecture tests, browser and PDF regressions passed; direct merge/push authorised.
 
 - [Default visual analysis PDF with complete detail (2027-01-01)](records/2027-01-01-analysis-pdf-default.md): integrates the approved synthetic-reference layout into the standard export; complete source-word preservation tests in EN/ID and pixel-identical six-page reference comparisons. Superseded PDF QA artifacts removed; final BBCA reports retained. Local integration; not deployed.
