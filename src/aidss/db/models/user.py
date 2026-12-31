@@ -235,6 +235,25 @@ class UserPreference(Base):
     __table_args__ = (UniqueConstraint("user_id", "key", name="uq_preference_user_key"),)
 
 
+class DashboardLayout(Base):
+    """Per-account ordered list of visible widgets on ``/dashboard``.
+
+    Kept in its own table rather than inside ``user_preferences`` so it has a
+    dedicated additive migration and cannot mix with AI framing preferences read
+    by ``MemoryManager``.
+    """
+
+    __tablename__ = "dashboard_layouts"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    #: Ordered list of widget ids. Writes reject unknown or duplicate ids;
+    #: reads ignore ids that no longer exist.
+    widgets: Mapped[list[Any]] = mapped_column(default=list)
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
 class InvestmentJournalEntry(Base):
     """The investor's own decision log - the Reflection Agent's input (Phase 6+)."""
 

@@ -86,6 +86,7 @@ from aidss.db.models.system import (
 )
 from aidss.db.models.trading_decision import TradingDecisionLog
 from aidss.db.models.user import (
+    DashboardLayout,
     HoldingInputMethod,
     InvestmentJournalEntry,
     Portfolio,
@@ -106,6 +107,7 @@ __all__ = [
     "AnalysisResult",
     "Asset",
     "AuditLog",
+    "DashboardLayout",
     "FeatureSnapshot",
     "FundamentalMetric",
     "HistoricalPrice",
