@@ -22,6 +22,7 @@ function page(load: () => Promise<PageModule>, name: string) {
 }
 
 export const loaders = {
+  Dashboard: () => import("@/pages/Dashboard"),
   Watchlist: () => import("@/pages/Watchlist"),
   AssetDetail: () => import("@/pages/AssetDetail"),
   Portfolio: () => import("@/pages/Portfolio"),
@@ -38,6 +39,7 @@ export const loaders = {
   Monitoring: () => import("@/pages/Monitoring"),
 } satisfies Record<string, () => Promise<PageModule>>;
 
+export const Dashboard = page(loaders.Dashboard, "Dashboard");
 export const Watchlist = page(loaders.Watchlist, "Watchlist");
 export const AssetDetail = page(loaders.AssetDetail, "AssetDetail");
 export const Portfolio = page(loaders.Portfolio, "Portfolio");

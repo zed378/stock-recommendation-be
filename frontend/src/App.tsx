@@ -10,6 +10,7 @@ import { ToastProvider } from "@/components/Toasts";
 import { Landing } from "@/pages/Landing";
 import { Login } from "@/pages/Login";
 import {
+  Dashboard,
   Watchlist,
   AssetDetail,
   Portfolio,
@@ -145,6 +146,7 @@ export default function App() {
               <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Public />} />
               <Route element={<Protected />}>
+                <Route path="/dashboard" element={<LazyRoute><Dashboard /></LazyRoute>} />
                 <Route path="/watchlist" element={<LazyRoute><Watchlist /></LazyRoute>} />
                 <Route path="/assets/:ticker" element={<LazyRoute><AssetDetail /></LazyRoute>} />
                 <Route path="/portfolio" element={<LazyRoute><Portfolio /></LazyRoute>} />
