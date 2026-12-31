@@ -18,6 +18,17 @@ What is shipped, what is not. Updated in the same commit as the work it reflects
 
 ## What Exists Today
 
+### Workspace consistency revamp (2026-12-31, plan prepared; implementation not started)
+
+The owner clarified that the revamp covers every signed-in page and component,
+including Admin and Trader presentation; landing, login and register are excluded.
+A proposed design and twelve-task implementation plan cover the shared foundation,
+shell, representative screens, remaining route families and offline regression QA.
+Existing dashboard behaviour and Trader controls remain constraints. The proposal
+is awaiting review; no application code or deployment changed.
+[Plan](../docs/superpowers/plans/2026-12-31-workspace-consistency-revamp.md) ·
+[Record](../MEMORY/records/2026-12-31-workspace-consistency-plan.md).
+
 ### Landing illustrations and motion (2026-12-31, merged, not deployed)
 
 All nine main landing sections have original SVG artwork. Hero evidence controls
