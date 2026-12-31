@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import "./workspace/patterns.css";
 
 export interface TabItem<T extends string> {
   id: T;
@@ -41,7 +42,7 @@ export function TabStrip<T extends string>({
   return (
     <nav
       aria-label={label}
-      className="flex gap-1 overflow-x-auto overscroll-x-contain border-b border-line"
+        className="ws-tab-strip flex gap-1 overflow-x-auto overscroll-x-contain border-b border-line"
     >
       {tabs.map((item) => {
         const selected = active === item.id;
@@ -57,7 +58,7 @@ export function TabStrip<T extends string>({
               }
             }}
             onClick={() => onChange(item.id)}
-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors sm:py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rise ${
+              className={`ws-tab-strip__tab shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors sm:py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rise ${
               selected ? "border-rise text-ink" : "border-transparent text-muted hover:text-ink"
             }`}
           >

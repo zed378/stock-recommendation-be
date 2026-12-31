@@ -85,13 +85,13 @@ export function MarketOverviewWidget() {
   );
 
   return (
-    <div data-testid="widget-market_overview" className="min-w-0">
+    <div data-testid="widget-market_overview" className="workspace-dashboard-widget min-w-0">
       <Card
         title={t(meta.title)}
         action={
           <Link
             to={meta.to}
-            className="inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+            className="workspace-pilot-link inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
           >
             {t(meta.openLabel)}
           </Link>
@@ -152,7 +152,7 @@ export function MarketOverviewWidget() {
               <p className="text-sm text-muted">{t("market.missing.noEligibleRows")}</p>
             ) : (
               <div className="space-y-2">
-                <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <dl className="workspace-pilot-breadth grid gap-2">
                   <div className="rounded-md border border-line bg-surface px-3 py-2">
                     <dt className="text-xs font-medium text-rise">
                       {t("market.breadth.advancers")} (+)
@@ -202,7 +202,7 @@ export function MarketOverviewWidget() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="workspace-pilot-movers grid gap-4">
               {renderMoverList(
                 t("dashboard.widget.market_overview.gainers"),
                 data.top_movers.gainers ?? [],

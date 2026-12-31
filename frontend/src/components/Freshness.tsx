@@ -1,3 +1,4 @@
+import "./asset/workspace-research.css";
 import type { components } from "@/api/schema";
 import { useI18n, type MessageKey } from "@/i18n/context";
 
@@ -34,7 +35,7 @@ export function Freshness({ data, holding, label }: Props) {
   const timeLabel = holding ? "portfolio.holdingUpdated" : valid && session ? "freshness.session" : "freshness.time";
 
   return (
-    <span className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5 font-sans text-xs leading-relaxed text-muted wrap-anywhere">
+      <span className="ws-freshness mt-1 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5 font-sans text-xs leading-relaxed text-muted wrap-anywhere">
       {label && <span className="font-medium text-ink">{t(label)}</span>}
       <span>{t("freshness.source", { source: source || unknown })}</span>
       <span>

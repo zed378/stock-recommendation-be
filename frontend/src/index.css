@@ -4,6 +4,9 @@
 @import "./design-system/theme.css";
 @import "./design-system/motion.css";
 @import "./components/ui/public-ui.css";
+@import "./design-system/workspace/tokens.css";
+@import "./design-system/workspace/layout.css";
+@import "./design-system/workspace/motion.css";
 
 /* Self-hosted so no request leaves the origin for a third-party font host.
    Latin subset only (Indonesian and English need nothing more); both families

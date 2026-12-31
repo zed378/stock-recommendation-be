@@ -12,7 +12,8 @@ import { useI18n, type MessageKey } from "@/i18n/context";
 import { Freshness, type PriceMetadata } from "@/components/Freshness";
 import { syncChartMotion } from "@/components/chartMotion";
 import { isMarketValue } from "@/components/market/values";
-import { Card, Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
+import { Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
+import { ChartFrame } from "@/components/workspace/ChartFrame";
 import { readToken, type TokenName } from "@/components/tokens";
 
 interface Bar {
@@ -195,34 +196,34 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
 
   if (query.isLoading) {
     return (
-      <Card title={t("evidence.title")}>
+      <ChartFrame title={t("evidence.title")}>
         <Loading />
-      </Card>
+      </ChartFrame>
     );
   }
   if (query.isError) {
     return (
-      <Card title={t("evidence.title")}>
+      <ChartFrame title={t("evidence.title")}>
         <ErrorNote message={(query.error as Error).message} onRetry={() => query.refetch()} />
-      </Card>
+      </ChartFrame>
     );
   }
   if (!query.data) {
     return (
-      <Card title={t("evidence.title")}>
+      <ChartFrame title={t("evidence.title")}>
         <Empty message={t("evidence.none")} hint={t("evidence.noneHint")} />
-      </Card>
+      </ChartFrame>
     );
   }
   if (!bars?.length) {
     return (
-      <Card title={t("evidence.title")}>
+      <ChartFrame title={t("evidence.title")}>
         {rawBars?.length ? (
           <Empty message={t("freshness.chartGaps")} />
         ) : (
           <Empty message={t("evidence.noBars")} hint={t("evidence.noBarsHint")} />
         )}
-      </Card>
+      </ChartFrame>
     );
   }
 
@@ -232,21 +233,23 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
   const conflictingMarks = marks.filter((mark) => mark.side === "conflicting");
 
   return (
-    <Card title={t("evidence.title")}>
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm text-muted">{t("evidence.intro")}</p>
-        <p className="text-xs text-faint">
+    <ChartFrame
+      title={t("evidence.title")}
+      description={t("evidence.intro")}
+      meta={
+        <p className="text-xs text-muted">
           <span>{t("evidence.generatedAt")}:</span>{" "}
           <span className="font-mono tnum text-muted">
             {query.data.generated_at ? dateTime(query.data.generated_at) : t("rec.timeUnknown")}
           </span>
         </p>
-      </div>
+      }
+      legend={<Freshness label="freshness.chart" data={{ data_source: latest.data_source, latest_data_at: latest.t }} />}
+    >
 
       {bars.length !== rawBars?.length && <p className="text-xs text-muted">{t("freshness.chartGaps")}</p>}
-      <Freshness label="freshness.chart" data={{ data_source: latest.data_source, latest_data_at: latest.t }} />
       <span role="img" aria-label={t("evidence.altText")} className="sr-only" />
-      <div ref={container} className="w-full" />
+      <div ref={container} className="research-chart w-full" />
 
       <Freshness label="rec.title" data={query.data.recommendation_provenance} />
       <ul className="mt-3 space-y-1.5">
@@ -313,6 +316,6 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
       )}
 
       {query.data.caveat && <Caveat>{query.data.caveat}</Caveat>}
-    </Card>
+    </ChartFrame>
   );
 }

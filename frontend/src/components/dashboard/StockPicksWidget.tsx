@@ -38,13 +38,13 @@ export function StockPicksWidget() {
   const picks = (query.data?.picks ?? []) as unknown as PickRow[];
 
   return (
-    <div data-testid="widget-stock_picks" className="min-w-0">
+    <div data-testid="widget-stock_picks" className="workspace-dashboard-widget min-w-0">
       <Card
         title={t(meta.title)}
         action={
           <Link
             to={meta.to}
-            className="inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+            className="workspace-pilot-link inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
           >
             {t(meta.openLabel)}
           </Link>

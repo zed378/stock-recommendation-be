@@ -1,0 +1,4853 @@
+{
+  "_notice": "Synthetic offline QA data. No market result, credential, or exchange response. Adapted from earlier project schema-based QA fixtures using current frontend contracts.",
+  "responses": {
+    "/api/health": {},
+    "/api/metrics": "QA",
+    "/api/admin/budget": {
+      "spent": "2.5",
+      "ceiling": "10",
+      "state": "ok",
+      "utilisation": 0.25,
+      "window_start": "2026-12-30T09:00:00Z",
+      "message": "Data uji QA / Test data"
+    },
+    "/api/providers": {
+      "registered": {
+        "ai": [
+          "fixture"
+        ]
+      },
+      "active": {
+        "ai": "fixture"
+      }
+    },
+    "/api/auth/registration-status": {
+      "registration_open": true
+    },
+    "/api/auth/me": {
+      "id": "qa-admin",
+      "email": "qa@example.test",
+      "full_name": "QA Test",
+      "role": "admin",
+      "mfa_enabled": false
+    },
+    "/api/assets/search": [
+      {
+        "id": "w0",
+        "ticker": "BBCA",
+        "exchange": "IDX",
+        "name": "Bank Central Asia (QA)",
+        "sector": "Financials",
+        "category": "Riset",
+        "added_at": "2026-12-30T09:00:00Z",
+        "note": "Data uji QA / Test data",
+        "registered": true
+      },
+      {
+        "id": "w1",
+        "ticker": "TLKM",
+        "exchange": "IDX",
+        "name": "Telkom (QA)",
+        "sector": "Telecom",
+        "category": "Riset",
+        "added_at": "2026-12-30T09:00:00Z",
+        "note": "Data uji QA / Test data",
+        "registered": true
+      }
+    ],
+    "/api/assets": [
+      {
+        "id": "qa-1",
+        "ticker": "BBCA",
+        "exchange": "IDX",
+        "name": "Contoh QA",
+        "sector": "Financials",
+        "industry": "QA",
+        "currency": "QA"
+      }
+    ],
+    "/api/assets/{ticker}/fundamentals": [
+      {
+        "metric": "pe_ratio",
+        "period": "2026-09-30",
+        "period_type": "quarterly",
+        "value": "12.5",
+        "source": "fixture"
+      },
+      {
+        "metric": "return_on_equity",
+        "period": "2026-09-30",
+        "period_type": "quarterly",
+        "value": "0.18",
+        "source": "fixture"
+      },
+      {
+        "metric": "revenue",
+        "period": "2026-09-30",
+        "period_type": "quarterly",
+        "value": "1200000000",
+        "source": "fixture"
+      }
+    ],
+    "/api/assets/{ticker}/candles": [
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-08-29T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-08-29T09:00:00.000Z",
+        "open": "8892",
+        "close": "8917",
+        "high": "8942",
+        "low": "8867",
+        "volume": "10000000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-08-30T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-08-30T09:00:00.000Z",
+        "open": "8922",
+        "close": "8947",
+        "high": "8972",
+        "low": "8897",
+        "volume": "10010000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-08-31T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-08-31T09:00:00.000Z",
+        "open": "8948",
+        "close": "8973",
+        "high": "8998",
+        "low": "8923",
+        "volume": "10020000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-01T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-01T09:00:00.000Z",
+        "open": "8968",
+        "close": "8993",
+        "high": "9018",
+        "low": "8943",
+        "volume": "10030000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-02T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-02T09:00:00.000Z",
+        "open": "8983",
+        "close": "9008",
+        "high": "9033",
+        "low": "8958",
+        "volume": "10040000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-03T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-03T09:00:00.000Z",
+        "open": "8990",
+        "close": "9015",
+        "high": "9040",
+        "low": "8965",
+        "volume": "10050000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-04T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-04T09:00:00.000Z",
+        "open": "8991",
+        "close": "9016",
+        "high": "9041",
+        "low": "8966",
+        "volume": "10060000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-05T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-05T09:00:00.000Z",
+        "open": "8985",
+        "close": "9010",
+        "high": "9035",
+        "low": "8960",
+        "volume": "10070000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-06T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-06T09:00:00.000Z",
+        "open": "8973",
+        "close": "8998",
+        "high": "9023",
+        "low": "8948",
+        "volume": "10080000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-07T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-07T09:00:00.000Z",
+        "open": "8955",
+        "close": "8980",
+        "high": "9005",
+        "low": "8930",
+        "volume": "10090000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-08T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-08T09:00:00.000Z",
+        "open": "8933",
+        "close": "8958",
+        "high": "8983",
+        "low": "8908",
+        "volume": "10100000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-09T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-09T09:00:00.000Z",
+        "open": "8906",
+        "close": "8931",
+        "high": "8956",
+        "low": "8881",
+        "volume": "10110000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-10T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-10T09:00:00.000Z",
+        "open": "8877",
+        "close": "8902",
+        "high": "8927",
+        "low": "8852",
+        "volume": "10120000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-11T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-11T09:00:00.000Z",
+        "open": "8846",
+        "close": "8871",
+        "high": "8896",
+        "low": "8821",
+        "volume": "10130000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-12T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-12T09:00:00.000Z",
+        "open": "8815",
+        "close": "8840",
+        "high": "8865",
+        "low": "8790",
+        "volume": "10140000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-13T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-13T09:00:00.000Z",
+        "open": "8786",
+        "close": "8811",
+        "high": "8836",
+        "low": "8761",
+        "volume": "10150000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-14T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-14T09:00:00.000Z",
+        "open": "8759",
+        "close": "8784",
+        "high": "8809",
+        "low": "8734",
+        "volume": "10160000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-15T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-15T09:00:00.000Z",
+        "open": "8736",
+        "close": "8761",
+        "high": "8786",
+        "low": "8711",
+        "volume": "10170000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-16T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-16T09:00:00.000Z",
+        "open": "8717",
+        "close": "8742",
+        "high": "8767",
+        "low": "8692",
+        "volume": "10180000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-17T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-17T09:00:00.000Z",
+        "open": "8705",
+        "close": "8730",
+        "high": "8755",
+        "low": "8680",
+        "volume": "10190000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-18T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-18T09:00:00.000Z",
+        "open": "8698",
+        "close": "8723",
+        "high": "8748",
+        "low": "8673",
+        "volume": "10200000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-19T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-19T09:00:00.000Z",
+        "open": "8699",
+        "close": "8724",
+        "high": "8749",
+        "low": "8674",
+        "volume": "10210000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-20T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-20T09:00:00.000Z",
+        "open": "8706",
+        "close": "8731",
+        "high": "8756",
+        "low": "8681",
+        "volume": "10220000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-21T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-21T09:00:00.000Z",
+        "open": "8719",
+        "close": "8744",
+        "high": "8769",
+        "low": "8694",
+        "volume": "10230000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-22T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-22T09:00:00.000Z",
+        "open": "8739",
+        "close": "8764",
+        "high": "8789",
+        "low": "8714",
+        "volume": "10240000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-23T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-23T09:00:00.000Z",
+        "open": "8765",
+        "close": "8790",
+        "high": "8815",
+        "low": "8740",
+        "volume": "10250000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-24T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-24T09:00:00.000Z",
+        "open": "8795",
+        "close": "8820",
+        "high": "8845",
+        "low": "8770",
+        "volume": "10260000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-25T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-25T09:00:00.000Z",
+        "open": "8828",
+        "close": "8853",
+        "high": "8878",
+        "low": "8803",
+        "volume": "10270000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-26T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-26T09:00:00.000Z",
+        "open": "8864",
+        "close": "8889",
+        "high": "8914",
+        "low": "8839",
+        "volume": "10280000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-27T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-27T09:00:00.000Z",
+        "open": "8901",
+        "close": "8926",
+        "high": "8951",
+        "low": "8876",
+        "volume": "10290000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-28T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-28T09:00:00.000Z",
+        "open": "8937",
+        "close": "8962",
+        "high": "8987",
+        "low": "8912",
+        "volume": "10300000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-29T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-29T09:00:00.000Z",
+        "open": "8972",
+        "close": "8997",
+        "high": "9022",
+        "low": "8947",
+        "volume": "10310000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-09-30T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-09-30T09:00:00.000Z",
+        "open": "9004",
+        "close": "9029",
+        "high": "9054",
+        "low": "8979",
+        "volume": "10320000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-01T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-01T09:00:00.000Z",
+        "open": "9032",
+        "close": "9057",
+        "high": "9082",
+        "low": "9007",
+        "volume": "10330000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-02T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-02T09:00:00.000Z",
+        "open": "9055",
+        "close": "9080",
+        "high": "9105",
+        "low": "9030",
+        "volume": "10340000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-03T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-03T09:00:00.000Z",
+        "open": "9072",
+        "close": "9097",
+        "high": "9122",
+        "low": "9047",
+        "volume": "10350000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-04T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-04T09:00:00.000Z",
+        "open": "9082",
+        "close": "9107",
+        "high": "9132",
+        "low": "9057",
+        "volume": "10360000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-05T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-05T09:00:00.000Z",
+        "open": "9086",
+        "close": "9111",
+        "high": "9136",
+        "low": "9061",
+        "volume": "10370000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-06T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-06T09:00:00.000Z",
+        "open": "9083",
+        "close": "9108",
+        "high": "9133",
+        "low": "9058",
+        "volume": "10380000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-07T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-07T09:00:00.000Z",
+        "open": "9073",
+        "close": "9098",
+        "high": "9123",
+        "low": "9048",
+        "volume": "10390000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-08T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-08T09:00:00.000Z",
+        "open": "9058",
+        "close": "9083",
+        "high": "9108",
+        "low": "9033",
+        "volume": "10400000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-09T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-09T09:00:00.000Z",
+        "open": "9037",
+        "close": "9062",
+        "high": "9087",
+        "low": "9012",
+        "volume": "10410000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-10T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-10T09:00:00.000Z",
+        "open": "9012",
+        "close": "9037",
+        "high": "9062",
+        "low": "8987",
+        "volume": "10420000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-11T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-11T09:00:00.000Z",
+        "open": "8983",
+        "close": "9008",
+        "high": "9033",
+        "low": "8958",
+        "volume": "10430000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-12T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-12T09:00:00.000Z",
+        "open": "8953",
+        "close": "8978",
+        "high": "9003",
+        "low": "8928",
+        "volume": "10440000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-13T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-13T09:00:00.000Z",
+        "open": "8922",
+        "close": "8947",
+        "high": "8972",
+        "low": "8897",
+        "volume": "10450000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-14T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-14T09:00:00.000Z",
+        "open": "8892",
+        "close": "8917",
+        "high": "8942",
+        "low": "8867",
+        "volume": "10460000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-15T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-15T09:00:00.000Z",
+        "open": "8864",
+        "close": "8889",
+        "high": "8914",
+        "low": "8839",
+        "volume": "10470000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-16T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-16T09:00:00.000Z",
+        "open": "8839",
+        "close": "8864",
+        "high": "8889",
+        "low": "8814",
+        "volume": "10480000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-17T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-17T09:00:00.000Z",
+        "open": "8818",
+        "close": "8843",
+        "high": "8868",
+        "low": "8793",
+        "volume": "10490000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-18T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-18T09:00:00.000Z",
+        "open": "8803",
+        "close": "8828",
+        "high": "8853",
+        "low": "8778",
+        "volume": "10500000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-19T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-19T09:00:00.000Z",
+        "open": "8794",
+        "close": "8819",
+        "high": "8844",
+        "low": "8769",
+        "volume": "10510000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-20T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-20T09:00:00.000Z",
+        "open": "8792",
+        "close": "8817",
+        "high": "8842",
+        "low": "8767",
+        "volume": "10520000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-21T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-21T09:00:00.000Z",
+        "open": "8796",
+        "close": "8821",
+        "high": "8846",
+        "low": "8771",
+        "volume": "10530000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-22T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-22T09:00:00.000Z",
+        "open": "8807",
+        "close": "8832",
+        "high": "8857",
+        "low": "8782",
+        "volume": "10540000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-23T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-23T09:00:00.000Z",
+        "open": "8824",
+        "close": "8849",
+        "high": "8874",
+        "low": "8799",
+        "volume": "10550000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-24T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-24T09:00:00.000Z",
+        "open": "8848",
+        "close": "8873",
+        "high": "8898",
+        "low": "8823",
+        "volume": "10560000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-25T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-25T09:00:00.000Z",
+        "open": "8876",
+        "close": "8901",
+        "high": "8926",
+        "low": "8851",
+        "volume": "10570000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-26T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-26T09:00:00.000Z",
+        "open": "8908",
+        "close": "8933",
+        "high": "8958",
+        "low": "8883",
+        "volume": "10580000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-27T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-27T09:00:00.000Z",
+        "open": "8943",
+        "close": "8968",
+        "high": "8993",
+        "low": "8918",
+        "volume": "10590000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-28T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-28T09:00:00.000Z",
+        "open": "8980",
+        "close": "9005",
+        "high": "9030",
+        "low": "8955",
+        "volume": "10600000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-29T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-29T09:00:00.000Z",
+        "open": "9017",
+        "close": "9042",
+        "high": "9067",
+        "low": "8992",
+        "volume": "10610000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-30T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-30T09:00:00.000Z",
+        "open": "9052",
+        "close": "9077",
+        "high": "9102",
+        "low": "9027",
+        "volume": "10620000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-10-31T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-10-31T09:00:00.000Z",
+        "open": "9086",
+        "close": "9111",
+        "high": "9136",
+        "low": "9061",
+        "volume": "10630000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-01T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-01T09:00:00.000Z",
+        "open": "9115",
+        "close": "9140",
+        "high": "9165",
+        "low": "9090",
+        "volume": "10640000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-02T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-02T09:00:00.000Z",
+        "open": "9140",
+        "close": "9165",
+        "high": "9190",
+        "low": "9115",
+        "volume": "10650000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-03T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-03T09:00:00.000Z",
+        "open": "9160",
+        "close": "9185",
+        "high": "9210",
+        "low": "9135",
+        "volume": "10660000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-04T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-04T09:00:00.000Z",
+        "open": "9173",
+        "close": "9198",
+        "high": "9223",
+        "low": "9148",
+        "volume": "10670000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-05T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-05T09:00:00.000Z",
+        "open": "9179",
+        "close": "9204",
+        "high": "9229",
+        "low": "9154",
+        "volume": "10680000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-06T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-06T09:00:00.000Z",
+        "open": "9179",
+        "close": "9204",
+        "high": "9229",
+        "low": "9154",
+        "volume": "10690000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-07T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-07T09:00:00.000Z",
+        "open": "9172",
+        "close": "9197",
+        "high": "9222",
+        "low": "9147",
+        "volume": "10700000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-08T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-08T09:00:00.000Z",
+        "open": "9159",
+        "close": "9184",
+        "high": "9209",
+        "low": "9134",
+        "volume": "10710000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-09T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-09T09:00:00.000Z",
+        "open": "9140",
+        "close": "9165",
+        "high": "9190",
+        "low": "9115",
+        "volume": "10720000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-10T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-10T09:00:00.000Z",
+        "open": "9117",
+        "close": "9142",
+        "high": "9167",
+        "low": "9092",
+        "volume": "10730000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-11T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-11T09:00:00.000Z",
+        "open": "9090",
+        "close": "9115",
+        "high": "9140",
+        "low": "9065",
+        "volume": "10740000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-12T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-12T09:00:00.000Z",
+        "open": "9060",
+        "close": "9085",
+        "high": "9110",
+        "low": "9035",
+        "volume": "10750000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-13T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-13T09:00:00.000Z",
+        "open": "9029",
+        "close": "9054",
+        "high": "9079",
+        "low": "9004",
+        "volume": "10760000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-14T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-14T09:00:00.000Z",
+        "open": "8999",
+        "close": "9024",
+        "high": "9049",
+        "low": "8974",
+        "volume": "10770000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-15T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-15T09:00:00.000Z",
+        "open": "8969",
+        "close": "8994",
+        "high": "9019",
+        "low": "8944",
+        "volume": "10780000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-16T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-16T09:00:00.000Z",
+        "open": "8943",
+        "close": "8968",
+        "high": "8993",
+        "low": "8918",
+        "volume": "10790000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-17T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-17T09:00:00.000Z",
+        "open": "8921",
+        "close": "8946",
+        "high": "8971",
+        "low": "8896",
+        "volume": "10800000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-18T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-18T09:00:00.000Z",
+        "open": "8903",
+        "close": "8928",
+        "high": "8953",
+        "low": "8878",
+        "volume": "10810000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-19T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-19T09:00:00.000Z",
+        "open": "8892",
+        "close": "8917",
+        "high": "8942",
+        "low": "8867",
+        "volume": "10820000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-20T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-20T09:00:00.000Z",
+        "open": "8886",
+        "close": "8911",
+        "high": "8936",
+        "low": "8861",
+        "volume": "10830000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-21T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-21T09:00:00.000Z",
+        "open": "8888",
+        "close": "8913",
+        "high": "8938",
+        "low": "8863",
+        "volume": "10840000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-22T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-22T09:00:00.000Z",
+        "open": "8896",
+        "close": "8921",
+        "high": "8946",
+        "low": "8871",
+        "volume": "10850000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-23T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-23T09:00:00.000Z",
+        "open": "8911",
+        "close": "8936",
+        "high": "8961",
+        "low": "8886",
+        "volume": "10860000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-24T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-24T09:00:00.000Z",
+        "open": "8932",
+        "close": "8957",
+        "high": "8982",
+        "low": "8907",
+        "volume": "10870000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-25T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-25T09:00:00.000Z",
+        "open": "8958",
+        "close": "8983",
+        "high": "9008",
+        "low": "8933",
+        "volume": "10880000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-26T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-26T09:00:00.000Z",
+        "open": "8989",
+        "close": "9014",
+        "high": "9039",
+        "low": "8964",
+        "volume": "10890000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-27T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-27T09:00:00.000Z",
+        "open": "9023",
+        "close": "9048",
+        "high": "9073",
+        "low": "8998",
+        "volume": "10900000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-28T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-28T09:00:00.000Z",
+        "open": "9059",
+        "close": "9084",
+        "high": "9109",
+        "low": "9034",
+        "volume": "10910000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-29T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-29T09:00:00.000Z",
+        "open": "9096",
+        "close": "9121",
+        "high": "9146",
+        "low": "9071",
+        "volume": "10920000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-11-30T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-11-30T09:00:00.000Z",
+        "open": "9132",
+        "close": "9157",
+        "high": "9182",
+        "low": "9107",
+        "volume": "10930000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-01T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-01T09:00:00.000Z",
+        "open": "9166",
+        "close": "9191",
+        "high": "9216",
+        "low": "9141",
+        "volume": "10940000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-02T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-02T09:00:00.000Z",
+        "open": "9198",
+        "close": "9223",
+        "high": "9248",
+        "low": "9173",
+        "volume": "10950000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-03T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-03T09:00:00.000Z",
+        "open": "9225",
+        "close": "9250",
+        "high": "9275",
+        "low": "9200",
+        "volume": "10960000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-04T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-04T09:00:00.000Z",
+        "open": "9247",
+        "close": "9272",
+        "high": "9297",
+        "low": "9222",
+        "volume": "10970000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-05T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-05T09:00:00.000Z",
+        "open": "9263",
+        "close": "9288",
+        "high": "9313",
+        "low": "9238",
+        "volume": "10980000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-06T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-06T09:00:00.000Z",
+        "open": "9272",
+        "close": "9297",
+        "high": "9322",
+        "low": "9247",
+        "volume": "10990000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-07T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-07T09:00:00.000Z",
+        "open": "9274",
+        "close": "9299",
+        "high": "9324",
+        "low": "9249",
+        "volume": "11000000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-08T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-08T09:00:00.000Z",
+        "open": "9270",
+        "close": "9295",
+        "high": "9320",
+        "low": "9245",
+        "volume": "11010000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-09T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-09T09:00:00.000Z",
+        "open": "9260",
+        "close": "9285",
+        "high": "9310",
+        "low": "9235",
+        "volume": "11020000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-10T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-10T09:00:00.000Z",
+        "open": "9243",
+        "close": "9268",
+        "high": "9293",
+        "low": "9218",
+        "volume": "11030000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-11T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-11T09:00:00.000Z",
+        "open": "9222",
+        "close": "9247",
+        "high": "9272",
+        "low": "9197",
+        "volume": "11040000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-12T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-12T09:00:00.000Z",
+        "open": "9196",
+        "close": "9221",
+        "high": "9246",
+        "low": "9171",
+        "volume": "11050000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-13T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-13T09:00:00.000Z",
+        "open": "9167",
+        "close": "9192",
+        "high": "9217",
+        "low": "9142",
+        "volume": "11060000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-14T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-14T09:00:00.000Z",
+        "open": "9136",
+        "close": "9161",
+        "high": "9186",
+        "low": "9111",
+        "volume": "11070000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-15T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-15T09:00:00.000Z",
+        "open": "9106",
+        "close": "9131",
+        "high": "9156",
+        "low": "9081",
+        "volume": "11080000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-16T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-16T09:00:00.000Z",
+        "open": "9076",
+        "close": "9101",
+        "high": "9126",
+        "low": "9051",
+        "volume": "11090000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-17T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-17T09:00:00.000Z",
+        "open": "9048",
+        "close": "9073",
+        "high": "9098",
+        "low": "9023",
+        "volume": "11100000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-18T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-18T09:00:00.000Z",
+        "open": "9024",
+        "close": "9049",
+        "high": "9074",
+        "low": "8999",
+        "volume": "11110000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-19T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-19T09:00:00.000Z",
+        "open": "9004",
+        "close": "9029",
+        "high": "9054",
+        "low": "8979",
+        "volume": "11120000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-20T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-20T09:00:00.000Z",
+        "open": "8990",
+        "close": "9015",
+        "high": "9040",
+        "low": "8965",
+        "volume": "11130000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-21T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-21T09:00:00.000Z",
+        "open": "8982",
+        "close": "9007",
+        "high": "9032",
+        "low": "8957",
+        "volume": "11140000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-22T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-22T09:00:00.000Z",
+        "open": "8981",
+        "close": "9006",
+        "high": "9031",
+        "low": "8956",
+        "volume": "11150000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-23T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-23T09:00:00.000Z",
+        "open": "8986",
+        "close": "9011",
+        "high": "9036",
+        "low": "8961",
+        "volume": "11160000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-24T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-24T09:00:00.000Z",
+        "open": "8998",
+        "close": "9023",
+        "high": "9048",
+        "low": "8973",
+        "volume": "11170000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-25T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-25T09:00:00.000Z",
+        "open": "9016",
+        "close": "9041",
+        "high": "9066",
+        "low": "8991",
+        "volume": "11180000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-26T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-26T09:00:00.000Z",
+        "open": "9041",
+        "close": "9066",
+        "high": "9091",
+        "low": "9016",
+        "volume": "11190000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-27T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-27T09:00:00.000Z",
+        "open": "9070",
+        "close": "9095",
+        "high": "9120",
+        "low": "9045",
+        "volume": "11200000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-28T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-28T09:00:00.000Z",
+        "open": "9102",
+        "close": "9127",
+        "high": "9152",
+        "low": "9077",
+        "volume": "11210000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-29T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-29T09:00:00.000Z",
+        "open": "9138",
+        "close": "9163",
+        "high": "9188",
+        "low": "9113",
+        "volume": "11220000"
+      },
+      {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-30T09:00:00.000Z",
+        "is_delayed": true,
+        "timestamp": "2026-12-30T09:00:00.000Z",
+        "open": "9175",
+        "close": "9200",
+        "high": "9225",
+        "low": "9150",
+        "volume": "11230000"
+      }
+    ],
+    "/api/assets/{ticker}/indicators": {
+      "ticker": "BBCA",
+      "exchange": "IDX",
+      "timeframe": "1d",
+      "analysis_result_id": "analysis-qa",
+      "data_source": "idx_trading_summary",
+      "latest_data_at": "2026-12-30T09:00:00Z",
+      "is_delayed": true,
+      "disclaimer": "Data uji QA / Test data",
+      "snapshot": {
+        "bars": 124,
+        "as_of": "2026-12-30T09:00:00Z",
+        "last_close": 9200,
+        "structure": "uptrend",
+        "indicators": {
+          "rsi(period=14)": {
+            "value": 58
+          },
+          "sma(period=20)": {
+            "value": 9100
+          },
+          "macd(fast=12,signal=9,slow=26)": {
+            "macd": 30,
+            "signal": 26,
+            "histogram": 4
+          }
+        },
+        "levels": {
+          "support": [
+            9000
+          ],
+          "resistance": [
+            9500
+          ]
+        }
+      },
+      "features": {
+        "above_sma_50": true,
+        "trend": "up"
+      }
+    },
+    "/api/assets/{ticker}/analysis": {
+      "ticker": "BBCA",
+      "exchange": "IDX",
+      "timeframe": "1d",
+      "analysis_result_id": "analysis-qa",
+      "data_source": "idx_trading_summary",
+      "latest_data_at": "2026-12-30T09:00:00Z",
+      "is_delayed": true,
+      "disclaimer": "Data uji QA / Test data",
+      "recommendation": {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-30T09:00:00Z",
+        "is_delayed": true,
+        "label": "watchlist",
+        "confidence": 68,
+        "confidence_basis": {
+          "components": {
+            "agreement": 0.6,
+            "coverage": 0.75,
+            "balance": 0.5
+          },
+          "signals": [
+            {
+              "agent": "technical",
+              "direction": 1,
+              "sufficiency": "sufficient"
+            }
+          ]
+        },
+        "reasoning": "Margin belum pulih (QA)",
+        "supporting_factors": [
+          "Volume meningkat"
+        ],
+        "conflicting_factors": [
+          "Margin turun"
+        ],
+        "risk_factors": [
+          "Tekanan biaya"
+        ],
+        "bullish_scenario": "Pendapatan tumbuh",
+        "bearish_scenario": "Biaya naik",
+        "support_level": "9000",
+        "resistance_level": "9500",
+        "target_price": "9600",
+        "suggested_stop": "8850",
+        "target_price_method": "ATR",
+        "suggested_stop_method": "ATR",
+        "horizon": "medium",
+        "model": "QA",
+        "language": "id"
+      },
+      "agents": {
+        "technical": {
+          "summary": "Volume meningkat (QA)",
+          "stance": "bullish"
+        },
+        "fundamental": {
+          "summary": "Biaya naik (QA)",
+          "stance": "bearish"
+        }
+      },
+      "skipped": [
+        {
+          "agent": "social",
+          "reason": "No posts"
+        }
+      ],
+      "failed": [],
+      "usage": {
+        "total_tokens": 380,
+        "estimated_cost": "0.02"
+      },
+      "mode": "trading_agents",
+      "trading_agents": {
+        "decision_log_id": "dec-1",
+        "research_debate": [
+          {
+            "round": 1,
+            "speaker": "Bull Researcher",
+            "stance": "bullish",
+            "thesis": "Loan growth supports earnings resilience.",
+            "key_arguments": [
+              "CASA ratio stayed high."
+            ],
+            "counter_points": [
+              "Credit costs are not rising yet."
+            ]
+          },
+          {
+            "round": 1,
+            "speaker": "Bear Researcher",
+            "stance": "bearish",
+            "thesis": "Valuation leaves thin margin for error.",
+            "key_arguments": [
+              "Trading above historical book multiple."
+            ],
+            "counter_points": [
+              "Net interest margin may compress."
+            ]
+          }
+        ],
+        "research_manager": {
+          "consensus_bias": "neutral",
+          "bull_case_summary": "Strong funding franchise supports margin defense.",
+          "bear_case_summary": "Premium multiple magnifies any slowdown surprise.",
+          "investment_plan": "Wait for clearer margin trend before adding.",
+          "key_catalysts": [
+            "Q1 loan disbursement report"
+          ],
+          "key_risks": [
+            "Funding cost pressure"
+          ]
+        },
+        "trader_proposal": {
+          "proposed_stance": "watchlist",
+          "horizon": "swing",
+          "thesis": "Hold off until breakout confirms volume.",
+          "position_sizing_note": "No sizing recommended while on watchlist.",
+          "invalidation_conditions": [
+            "Weekly close below support level"
+          ]
+        },
+        "risk_debate": [
+          {
+            "round": 1,
+            "speaker": "Aggressive Risk Analyst",
+            "risk_posture": "accept higher drawdown",
+            "evaluation": "Upside skew favors staged participation.",
+            "risk_arguments": [
+              "Pullbacks have attracted buyers."
+            ],
+            "recommended_adjustments": [
+              "Monitor intraday breakout volume."
+            ]
+          },
+          {
+            "round": 1,
+            "speaker": "Conservative Risk Analyst",
+            "risk_posture": "capital preservation",
+            "evaluation": "Drawdown risk is asymmetric at rich multiples.",
+            "risk_arguments": [
+              "Foreign outflows add volatility."
+            ],
+            "recommended_adjustments": [
+              "Require tighter confirmation criteria."
+            ]
+          }
+        ],
+        "portfolio_manager": {
+          "final_rating": "hold",
+          "decision_summary": "Maintain neutral stance while monitoring margin trend.",
+          "risk_adjusted_rationale": "Balanced upside and valuation risks justify waiting.",
+          "key_conditions": [
+            "Reassess after quarterly earnings release"
+          ],
+          "lessons_applied": [
+            "Avoid chasing extended multiples before results."
+          ]
+        },
+        "past_lessons": [
+          {
+            "scope": "same_ticker",
+            "ticker": "BBCA",
+            "trade_date": "2026-11-01",
+            "final_rating": "buy",
+            "realized_return_pct": 2.4,
+            "outcome_label": "aligned",
+            "lesson": "Patience near support improved risk-reward."
+          },
+          {
+            "scope": "cross_ticker",
+            "ticker": "BMRI",
+            "trade_date": "2026-11-10",
+            "final_rating": "watchlist",
+            "realized_return_pct": null,
+            "outcome_label": null,
+            "lesson": "Wait for volume confirmation after macro releases."
+          }
+        ]
+      }
+    },
+    "/api/assets/{ticker}/recommendation": {
+      "label": "strong_buy",
+      "confidence": 1,
+      "confidence_basis": {},
+      "reasoning": "QA",
+      "supporting_factors": [],
+      "conflicting_factors": [],
+      "risk_factors": [],
+      "bullish_scenario": "QA",
+      "bearish_scenario": "QA",
+      "horizon": "short",
+      "language": "QA"
+    },
+    "/api/assets/{ticker}/analysis/history": [
+      "QA"
+    ],
+    "/api/assets/{ticker}/decisions": [
+      {
+        "id": "d1",
+        "ticker": "BBCA",
+        "exchange": "IDX",
+        "trade_date": "2026-11-10",
+        "final_rating": "watchlist",
+        "confidence": 68,
+        "entry_price": "9000",
+        "investment_plan": "Periksa tren margin (QA)",
+        "trader_proposal": "Wait for confirmation",
+        "portfolio_decision": "Watchlist (test)",
+        "settled_at": "2026-12-30T09:00:00Z",
+        "settled_price": "9200",
+        "realized_return_pct": 2.22,
+        "outcome_label": "aligned",
+        "reflection_lesson": "Volume increased after the review.",
+        "data_source": "QA-Entry",
+        "latest_data_at": "2026-11-09T08:30:00Z",
+        "is_delayed": true
+      },
+      {
+        "id": "d2",
+        "ticker": "BBCA",
+        "exchange": "IDX",
+        "trade_date": "2026-12-28",
+        "final_rating": "watchlist",
+        "confidence": 68,
+        "entry_price": "9150",
+        "investment_plan": "Periksa tren margin (QA)",
+        "trader_proposal": "Wait for confirmation",
+        "portfolio_decision": "Watchlist (test)",
+        "settled_at": null,
+        "settled_price": null,
+        "realized_return_pct": null,
+        "outcome_label": null,
+        "reflection_lesson": null,
+        "data_source": null,
+        "latest_data_at": null,
+        "is_delayed": null
+      }
+    ],
+    "/api/assets/{ticker}/social-sentiment": {
+      "ticker": "BBCA",
+      "stocktwits_count": 1,
+      "reddit_count": 1,
+      "posts": []
+    },
+    "/api/watchlist": [
+      {
+        "id": "w0",
+        "ticker": "BBCA",
+        "exchange": "IDX",
+        "name": "Bank Central Asia (QA)",
+        "sector": "Financials",
+        "category": "Riset",
+        "added_at": "2026-12-30T09:00:00Z",
+        "note": "Data uji QA / Test data"
+      },
+      {
+        "id": "w1",
+        "ticker": "TLKM",
+        "exchange": "IDX",
+        "name": "Telkom (QA)",
+        "sector": "Telecom",
+        "category": "Riset",
+        "added_at": "2026-12-30T09:00:00Z",
+        "note": "Data uji QA / Test data"
+      }
+    ],
+    "/api/watchlist/categories": [
+      {
+        "id": "c1",
+        "name": "Riset",
+        "count": 2
+      }
+    ],
+    "/api/watchlist/search": [
+      {
+        "id": "w0",
+        "ticker": "BBCA",
+        "exchange": "IDX",
+        "name": "Bank Central Asia (QA)",
+        "sector": "Financials",
+        "category": "Riset",
+        "added_at": "2026-12-30T09:00:00Z",
+        "note": "Data uji QA / Test data"
+      },
+      {
+        "id": "w1",
+        "ticker": "TLKM",
+        "exchange": "IDX",
+        "name": "Telkom (QA)",
+        "sector": "Telecom",
+        "category": "Riset",
+        "added_at": "2026-12-30T09:00:00Z",
+        "note": "Data uji QA / Test data"
+      }
+    ],
+    "/api/portfolio": {
+      "id": "p1",
+      "name": "Default",
+      "base_currency": "IDR",
+      "holdings": [
+        {
+          "id": "h1",
+          "ticker": "BBCA",
+          "exchange": "IDX",
+          "quantity": "100",
+          "average_price": "8500",
+          "input_method": "manual",
+          "updated_at": "2026-12-30T01:00:00Z"
+        },
+        {
+          "id": "h2",
+          "ticker": "TLKM",
+          "exchange": "IDX",
+          "quantity": "500",
+          "average_price": "1700",
+          "input_method": "manual",
+          "updated_at": "2026-12-30T01:00:00Z"
+        }
+      ]
+    },
+    "/api/portfolio/analysis": {
+      "portfolio": "Default",
+      "metrics": {
+        "total_value": "1840000",
+        "total_cost": "1700000",
+        "position_count": 2,
+        "priced_positions": 2,
+        "concentration_hhi": 0.5,
+        "concentration_reading": "highly concentrated",
+        "sector_concentration_hhi": 0.5,
+        "diversification_score": 23.14,
+        "weights": {
+          "BBCA": 0.5,
+          "TLKM": 0.5
+        },
+        "sector_weights": {
+          "Banks": 0.5,
+          "Telecom": 0.5
+        },
+        "largest_position": {
+          "ticker": "BBCA",
+          "weight": 0.5
+        },
+        "unrealised_pnl": "140000",
+        "unrealised_pnl_pct": 0.08235
+      },
+      "risk": {
+        "observations": 180,
+        "basis": "180 daily returns (test)",
+        "annualised_volatility": 0.18,
+        "max_drawdown": -0.12,
+        "current_drawdown": 0,
+        "var_95": -0.0315,
+        "expected_shortfall_95": -0.042,
+        "unavailable": {}
+      },
+      "correlation": {
+        "available": true,
+        "observations": 180,
+        "average_pairwise": -0.375,
+        "matrix": {
+          "BBCA": {
+            "BBCA": 1,
+            "TLKM": -0.375
+          },
+          "TLKM": {
+            "BBCA": -0.375,
+            "TLKM": 1
+          }
+        }
+      },
+      "holdings": [
+        {
+          "ticker": "BBCA",
+          "quantity": "100",
+          "average_price": "8500",
+          "last_price": "9200",
+          "market_value": "920000",
+          "valued_at_cost": false,
+          "data_source": "idx_trading_summary",
+          "latest_data_at": "2026-12-30T00:00:00Z",
+          "is_delayed": null
+        },
+        {
+          "ticker": "TLKM",
+          "quantity": "500",
+          "average_price": "1700",
+          "last_price": "1840",
+          "market_value": "920000",
+          "valued_at_cost": false,
+          "data_source": "idx_trading_summary",
+          "latest_data_at": "2026-12-30T00:00:00Z",
+          "is_delayed": null
+        }
+      ],
+      "agents": {},
+      "skipped": [],
+      "failed": [],
+      "disclaimer": "Not investment advice."
+    },
+    "/api/knowledge-base": [
+      {
+        "id": "qa-1",
+        "title": "QA",
+        "source": "fixture",
+        "category": "QA",
+        "chunks": 1,
+        "uploaded_at": "2026-12-30T09:00:00Z"
+      }
+    ],
+    "/api/knowledge-base/search": {
+      "query": "QA",
+      "results": []
+    },
+    "/api/assets/{ticker}/news/search": {
+      "query": "QA",
+      "results": []
+    },
+    "/api/news-schedules/presets": [
+      {
+        "key": "QA",
+        "label": "Test QA",
+        "expression": "QA",
+        "suited_to": "QA"
+      }
+    ],
+    "/api/news-schedules": [
+      {
+        "id": "qa-1",
+        "ticker": "BBCA",
+        "cron_expression": "QA",
+        "preset_label": "QA",
+        "is_active": true,
+        "status": "active",
+        "consecutive_failures": 1,
+        "last_fetched_at": "2026-12-30T09:00:00Z",
+        "next_run_at": "2026-12-30T09:00:00Z"
+      }
+    ],
+    "/api/assets/{ticker}/news": [
+      {
+        "headline": "BBCA: laporan kuartal ketiga (QA)",
+        "source": "Fixture",
+        "source_url": "https://example.test/news",
+        "published_at": "2026-12-30T09:00:00Z",
+        "tickers": [
+          "BBCA"
+        ],
+        "summary": "Pertumbuhan pendapatan melambat."
+      }
+    ],
+    "/api/assets/{ticker}/report": "QA",
+    "/api/portfolio/report": "QA",
+    "/api/notifications": [
+      {
+        "id": "qa-1",
+        "channel": "in_app",
+        "subject": "QA",
+        "message": "Data uji QA / Test data",
+        "status": "unread",
+        "created_at": "2026-12-30T09:00:00Z",
+        "event": "alert",
+        "context": {
+          "ticker": "BBCA"
+        }
+      }
+    ],
+    "/api/notifications/unread-count": {
+      "unread": 1
+    },
+    "/api/admin/overview": {
+      "generated_at": "2026-12-30T09:00:00Z",
+      "window_days": 7,
+      "inventory": {
+        "assets": 2,
+        "candles": 124,
+        "users": 1
+      },
+      "ingestion": {
+        "success_rate": 1,
+        "recent_failures": []
+      },
+      "ai_usage": {
+        "total_tokens": 380,
+        "by_agent": {}
+      },
+      "attention": [
+        {
+          "message": "Data uji QA / Test data",
+          "severity": "info"
+        }
+      ],
+      "providers": {
+        "market": "fixture"
+      }
+    },
+    "/api/journal": [
+      {
+        "id": "qa-1",
+        "ticker": "BBCA",
+        "decision": "watchlist",
+        "note": "Data uji QA / Test data",
+        "recommendation_ref": null,
+        "created_at": "2026-12-30T09:00:00Z"
+      }
+    ],
+    "/api/journal/summary": {
+      "entries": 1,
+      "by_decision": {
+        "watchlist": 1
+      },
+      "first_entry_at": "2026-12-30T09:00:00Z",
+      "linked_to_recommendation": 0
+    },
+    "/api/audit-logs": {
+      "items": [
+        {
+          "id": "qa-1",
+          "actor_type": "user",
+          "actor_id": "QA",
+          "action": "update",
+          "entity": "settings",
+          "entity_id": "QA",
+          "before": null,
+          "after": {
+            "registration_open": true
+          },
+          "created_at": "2026-12-30T09:00:00Z"
+        }
+      ],
+      "limit": 20,
+      "total": 1,
+      "offset": 0
+    },
+    "/api/audit-logs/analysis/{analysis_result_id}": {},
+    "/api/jobs/{job_id}": {
+      "id": "qa-1",
+      "job_type": "QA",
+      "status": "pending",
+      "retry_count": 1,
+      "max_retries": 1,
+      "last_error": "QA",
+      "result": {},
+      "available_at": "2026-12-30T09:00:00Z",
+      "started_at": "2026-12-30T09:00:00Z",
+      "finished_at": "2026-12-30T09:00:00Z",
+      "created_at": "2026-12-30T09:00:00Z"
+    },
+    "/api/jobs": {
+      "items": [
+        {
+          "id": "qa-1",
+          "job_type": "market_scan",
+          "status": "succeeded",
+          "retry_count": 0,
+          "max_retries": 1,
+          "last_error": null,
+          "result": {},
+          "available_at": "2026-12-30T09:00:00Z",
+          "started_at": "2026-12-30T09:00:00Z",
+          "finished_at": "2026-12-30T09:00:00Z",
+          "created_at": "2026-12-30T09:00:00Z"
+        }
+      ],
+      "limit": 20,
+      "total": 1,
+      "offset": 0
+    },
+    "/api/admin/queue": {
+      "by_status": {
+        "succeeded": 1
+      },
+      "registered_job_types": [
+        "market_scan"
+      ],
+      "note": "Data uji QA / Test data"
+    },
+    "/api/stock-picks": {
+      "horizon": "7d",
+      "generated_at": "2026-12-30T11:00:00Z",
+      "considered": 650,
+      "insufficient_history": [
+        "NEW1"
+      ],
+      "caveat": "A screen of conditions, not a forecast.",
+      "picks": [
+        {
+          "ticker": "BMRI",
+          "name": "Bank Mandiri",
+          "sector": "Financials",
+          "close": "6100",
+          "score": 3.5,
+          "out_of": 4,
+          "met": [
+            {
+              "key": "trend",
+              "describes": "Above 50-day average",
+              "weight": 1
+            }
+          ],
+          "unmet": [],
+          "unevaluable": [],
+          "limit_proximity": null,
+          "data_source": "idx_trading_summary",
+          "latest_data_at": "2026-12-30",
+          "is_delayed": null
+        },
+        {
+          "ticker": "UNVR",
+          "name": "Unilever Indonesia",
+          "sector": "Consumer",
+          "close": null,
+          "score": 2,
+          "out_of": 4,
+          "met": [],
+          "unmet": [],
+          "unevaluable": [],
+          "limit_proximity": null,
+          "data_source": null,
+          "latest_data_at": null,
+          "is_delayed": null
+        }
+      ]
+    },
+    "/api/assets/{ticker}/strategy": {
+      "ticker": "BBCA",
+      "exchange": "IDX",
+      "timeframe": "1d",
+      "analysis_result_id": "analysis-qa",
+      "data_source": "idx_trading_summary",
+      "latest_data_at": "2026-12-30T09:00:00Z",
+      "is_delayed": true,
+      "disclaimer": "Data uji QA / Test data",
+      "as_of": "2026-12-30T09:00:00Z",
+      "label": "watchlist",
+      "confidence": 68,
+      "holding": {
+        "position": "holding",
+        "stance": "hold",
+        "rationale": "Data uji QA / Test data",
+        "conditions": [
+          "Check margins"
+        ],
+        "invalidated_if": [
+          "Margin falls"
+        ],
+        "reference_levels": {
+          "support": "9000"
+        }
+      },
+      "not_holding": {
+        "position": "not_holding",
+        "stance": "watchlist",
+        "rationale": "Data uji QA / Test data",
+        "conditions": [
+          "Check margins"
+        ],
+        "invalidated_if": [
+          "Margin falls"
+        ],
+        "reference_levels": {
+          "support": "9000"
+        }
+      }
+    },
+    "/api/monitoring/quotes": [
+      {
+        "ticker": "BBCA",
+        "exchange": "IDX",
+        "price": "9200",
+        "previous_close": "9000",
+        "quoted_at": "2026-12-30T09:00:00Z",
+        "observed_at": "2026-12-30T09:05:00Z",
+        "source": "yahoo_finance",
+        "is_delayed": true
+      },
+      {
+        "ticker": "TLKM",
+        "exchange": "IDX",
+        "price": "1840",
+        "previous_close": "1900",
+        "quoted_at": "2026-12-30T09:00:00Z",
+        "observed_at": "2026-12-30T09:05:00Z",
+        "source": "yahoo_finance",
+        "is_delayed": true
+      }
+    ],
+    "/api/alerts": [
+      {
+        "id": "a1",
+        "ticker": "BBCA",
+        "kind": "level_crossed",
+        "direction": "up",
+        "message": "Price moved above resistance.",
+        "observed_price": "9200",
+        "reference_price": "9100",
+        "data_source": "QA-Quote",
+        "context": null,
+        "triggered_at": "2026-12-30T08:00:00Z",
+        "acknowledged_at": null,
+        "latest_data_at": "2026-12-30T07:45:00Z",
+        "is_delayed": true
+      },
+      {
+        "id": "a2",
+        "ticker": "TLKM",
+        "kind": "level_crossed",
+        "direction": "down",
+        "message": "Legacy QA",
+        "observed_price": "1840",
+        "reference_price": "1850",
+        "data_source": null,
+        "context": null,
+        "triggered_at": "2026-12-30T08:00:00Z",
+        "acknowledged_at": null,
+        "latest_data_at": null,
+        "is_delayed": null
+      },
+      {
+        "id": "a3",
+        "ticker": "ASII",
+        "kind": "stance_changed",
+        "direction": "up",
+        "message": "Stance QA",
+        "observed_price": null,
+        "reference_price": null,
+        "data_source": null,
+        "context": {
+          "from": "watchlist",
+          "to": "hold"
+        },
+        "triggered_at": "2026-12-30T08:00:00Z",
+        "acknowledged_at": null,
+        "latest_data_at": null,
+        "is_delayed": null
+      }
+    ],
+    "/api/market-scan": {
+      "items": [
+        {
+          "ticker": "BBCA",
+          "session_date": "2026-12-30",
+          "matched_count": 1,
+          "data_source": "idx_trading_summary",
+          "latest_data_at": "2026-12-30T09:00:00Z",
+          "is_delayed": true,
+          "matched": [
+            "volume_spike"
+          ],
+          "close": "9200"
+        }
+      ],
+      "limit": 20,
+      "total": 1,
+      "offset": 0
+    },
+    "/api/market-scan/criteria": [
+      "volume_spike"
+    ],
+    "/api/market-overview": {
+      "session_date": "2026-12-30",
+      "source": "daily_trading_summaries",
+      "sector_source": "assets.sector_with_issuers_fallback",
+      "caveat": "End-of-session summary.",
+      "completeness": {
+        "row_count": 500,
+        "prior_sessions_available": 20,
+        "prior_window": 20,
+        "threshold_pct": "90",
+        "prior_median_row_count": "800",
+        "threshold_row_count": "720",
+        "is_incomplete": true,
+        "status": "incomplete_session"
+      },
+      "coverage": {
+        "total_rows": 500,
+        "covered": 480,
+        "excluded": 20,
+        "excluded_reasons": {
+          "zero_volume": 20
+        }
+      },
+      "breadth": {
+        "advancers": 210,
+        "decliners": 190,
+        "unchanged": 80,
+        "advancers_pct": "43.75",
+        "decliners_pct": "39.58",
+        "unchanged_pct": "16.67",
+        "coverage": {
+          "total_rows": 500,
+          "covered": 480,
+          "excluded": 20,
+          "excluded_reasons": {
+            "zero_volume": 20
+          }
+        }
+      },
+      "totals": {
+        "total_value": "5000000000000",
+        "value_coverage": {
+          "total_rows": 500,
+          "covered": 480,
+          "excluded": 20,
+          "excluded_reasons": {}
+        },
+        "total_volume": "1000000000",
+        "volume_coverage": {
+          "total_rows": 500,
+          "covered": 480,
+          "excluded": 20,
+          "excluded_reasons": {}
+        }
+      },
+      "top_movers": {
+        "limit": 5,
+        "gainers": [
+          {
+            "ticker": "ACES",
+            "name": "Aspirasi Hidup",
+            "sector": "Consumer",
+            "close": "625",
+            "previous_close": "600",
+            "change": "25",
+            "change_pct": "4.17",
+            "value": "1000000",
+            "volume": "10000"
+          }
+        ],
+        "losers": [
+          {
+            "ticker": "ASII",
+            "name": "Astra International",
+            "sector": "Industrials",
+            "close": "4900",
+            "previous_close": "5000",
+            "change": "-100",
+            "change_pct": "-2.00",
+            "value": "2000000",
+            "volume": "5000"
+          }
+        ],
+        "price_change_coverage": {
+          "total_rows": 500,
+          "covered": 480,
+          "excluded": 20,
+          "excluded_reasons": {}
+        },
+        "by_value": [
+          {
+            "ticker": "ACES",
+            "name": "Aspirasi Hidup",
+            "sector": "Consumer",
+            "close": "625",
+            "previous_close": "600",
+            "change": "25",
+            "change_pct": "4.17",
+            "value": "1000000",
+            "volume": "10000"
+          }
+        ],
+        "value_coverage": {
+          "total_rows": 500,
+          "covered": 480,
+          "excluded": 20,
+          "excluded_reasons": {}
+        },
+        "by_volume": [
+          {
+            "ticker": "ASII",
+            "name": "Astra International",
+            "sector": "Industrials",
+            "close": "4900",
+            "previous_close": "5000",
+            "change": "-100",
+            "change_pct": "-2.00",
+            "value": "2000000",
+            "volume": "5000"
+          }
+        ],
+        "volume_coverage": {
+          "total_rows": 500,
+          "covered": 480,
+          "excluded": 20,
+          "excluded_reasons": {}
+        }
+      },
+      "sector_performance": {
+        "sectors": [
+          {
+            "sector": "Financials",
+            "issuers_covered": 80,
+            "advancers": 45,
+            "decliners": 25,
+            "unchanged": 10,
+            "equal_weight_change_pct": "1.25",
+            "median_change_pct": "0.80",
+            "total_value": "2000000000",
+            "value_covered": 80,
+            "value_excluded": 0,
+            "total_volume": "5000000",
+            "volume_covered": 80
+          }
+        ],
+        "coverage": {
+          "total_rows": 500,
+          "covered": 480,
+          "excluded": 20,
+          "excluded_reasons": {}
+        }
+      }
+    },
+    "/api/admin/users": {
+      "items": [
+        {
+          "id": "qa-admin",
+          "email": "qa@example.test",
+          "full_name": "QA Test",
+          "role": "admin",
+          "status": "active",
+          "effective_status": "active",
+          "suspended_until": null,
+          "status_reason": null,
+          "status_changed_at": "2026-12-30T09:00:00Z",
+          "created_at": "2026-12-30T09:00:00Z",
+          "mfa_enabled": false
+        },
+        {
+          "id": "qa-viewer",
+          "email": "reader@example.test",
+          "full_name": "Reader QA",
+          "role": "investor",
+          "status": "active",
+          "effective_status": "active",
+          "suspended_until": null,
+          "status_reason": null,
+          "status_changed_at": "2026-12-30T09:00:00Z",
+          "created_at": "2026-12-30T09:00:00Z",
+          "mfa_enabled": false
+        }
+      ],
+      "limit": 20,
+      "total": 2,
+      "offset": 0
+    },
+    "/api/admin/news-sources": {
+      "items": [
+        {
+          "id": "qa-1",
+          "name": "Contoh QA",
+          "feed_url": "https://example.test/rss",
+          "ticker": "BBCA",
+          "is_active": true,
+          "is_templated": false,
+          "last_fetched_at": "2026-12-30T09:00:00Z",
+          "last_status": "ok",
+          "last_error": null,
+          "last_entry_count": 1,
+          "consecutive_failures": 0,
+          "created_at": "2026-12-30T09:00:00Z"
+        }
+      ],
+      "limit": 20,
+      "total": 1,
+      "offset": 0
+    },
+    "/api/admin/issuers": {
+      "items": [
+        {
+          "id": "qa-1",
+          "ticker": "BBCA",
+          "name": "Bank Central Asia (QA)",
+          "is_listed": true,
+          "synced_at": "2026-12-30T09:00:00Z",
+          "sector": "Financials",
+          "sub_sector": "Bank",
+          "aliases": [
+            "BCA"
+          ],
+          "effective_aliases": [
+            "BCA"
+          ]
+        }
+      ],
+      "limit": 20,
+      "total": 1,
+      "offset": 0
+    },
+    "/api/admin/issuers/sub-sectors": [
+      "Bank"
+    ],
+    "/api/admin/settings": {
+      "registration_open": true,
+      "news_sweep_cron": "0 8 * * 1-5",
+      "market_scan_cron": "30 16 * * 1-5",
+      "market_scan_jitter_seconds": 10
+    },
+    "/api/admin/ai-providers": [
+      {
+        "id": "qa-1",
+        "name": "Contoh QA",
+        "adapter_name": "fixture",
+        "role": "primary",
+        "priority": 1,
+        "is_active": true,
+        "self_hosted": false,
+        "default_model": "Test",
+        "base_url": "https://example.test",
+        "last_status": "ok"
+      }
+    ],
+    "/api/me/preferences": {
+      "investment_horizon": "short",
+      "risk_appetite": "conservative",
+      "experience_level": "beginner",
+      "explanation_depth": "brief",
+      "privacy_mode": "standard",
+      "stated": [
+        "experience_level",
+        "risk_appetite"
+      ]
+    },
+    "/api/me/preferences/options": {},
+    "/api/me/risk-profile/questions": {
+      "questions": [
+        {
+          "key": "drawdown_reaction",
+          "options": [
+            "sell_all",
+            "sell_some",
+            "hold",
+            "buy_more"
+          ]
+        },
+        {
+          "key": "volatility_preference",
+          "options": [
+            "stable_low",
+            "mild_swings",
+            "meaningful_swings",
+            "large_swings"
+          ]
+        },
+        {
+          "key": "past_loss_experience",
+          "options": [
+            "never_invested",
+            "lost_and_stopped",
+            "lost_and_continued",
+            "lost_and_added"
+          ]
+        },
+        {
+          "key": "share_of_savings",
+          "options": [
+            "most_of_it",
+            "about_half",
+            "a_quarter",
+            "small_share"
+          ]
+        },
+        {
+          "key": "emergency_fund",
+          "options": [
+            "none",
+            "under_three_months",
+            "three_to_six_months",
+            "over_six_months"
+          ]
+        },
+        {
+          "key": "income_stability",
+          "options": [
+            "irregular",
+            "somewhat_variable",
+            "stable",
+            "stable_and_growing"
+          ]
+        },
+        {
+          "key": "time_until_needed",
+          "options": [
+            "under_a_year",
+            "one_to_three_years",
+            "three_to_seven_years",
+            "over_seven_years"
+          ]
+        }
+      ],
+      "caveat": "Data uji QA / Test data"
+    },
+    "/api/me/risk-profile": {
+      "risk_appetite": "conservative",
+      "investment_horizon": "short",
+      "tolerance_score": 5,
+      "capacity_score": 3,
+      "limited_by": "capacity",
+      "answers": {},
+      "caveat": "Data uji QA / Test data"
+    },
+    "/api/agenda": {
+      "items": [
+        {
+          "ticker": "BBCA",
+          "kind": "rups",
+          "scheduled_for": "2027-01-03T02:00:00Z",
+          "title": "Rapat umum pemegang saham (QA)",
+          "detail": "Data uji QA / Test data",
+          "source": "exchange",
+          "source_url": "https://example.test/event"
+        }
+      ],
+      "total": 1,
+      "caveat": "Data uji QA / Test data"
+    },
+    "/api/assets/{ticker}/evidence": {
+      "ticker": "BBCA",
+      "exchange": "IDX",
+      "timeframe": "1d",
+      "analysis_result_id": "analysis-qa",
+      "data_source": "idx_trading_summary",
+      "latest_data_at": "2026-12-30T09:00:00Z",
+      "is_delayed": true,
+      "disclaimer": "Data uji QA / Test data",
+      "generated_at": "2026-12-30T09:00:00Z",
+      "recommendation_provenance": {
+        "data_source": "idx_trading_summary",
+        "latest_data_at": "2026-12-30T09:00:00Z",
+        "is_delayed": true
+      },
+      "bars": [
+        {
+          "t": "2026-08-29T09:00:00.000Z",
+          "o": "8892",
+          "h": "8942",
+          "l": "8867",
+          "c": "8917",
+          "v": "10000000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-08-30T09:00:00.000Z",
+          "o": "8922",
+          "h": "8972",
+          "l": "8897",
+          "c": "8947",
+          "v": "10010000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-08-31T09:00:00.000Z",
+          "o": "8948",
+          "h": "8998",
+          "l": "8923",
+          "c": "8973",
+          "v": "10020000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-01T09:00:00.000Z",
+          "o": "8968",
+          "h": "9018",
+          "l": "8943",
+          "c": "8993",
+          "v": "10030000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-02T09:00:00.000Z",
+          "o": "8983",
+          "h": "9033",
+          "l": "8958",
+          "c": "9008",
+          "v": "10040000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-03T09:00:00.000Z",
+          "o": "8990",
+          "h": "9040",
+          "l": "8965",
+          "c": "9015",
+          "v": "10050000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-04T09:00:00.000Z",
+          "o": "8991",
+          "h": "9041",
+          "l": "8966",
+          "c": "9016",
+          "v": "10060000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-05T09:00:00.000Z",
+          "o": "8985",
+          "h": "9035",
+          "l": "8960",
+          "c": "9010",
+          "v": "10070000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-06T09:00:00.000Z",
+          "o": "8973",
+          "h": "9023",
+          "l": "8948",
+          "c": "8998",
+          "v": "10080000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-07T09:00:00.000Z",
+          "o": "8955",
+          "h": "9005",
+          "l": "8930",
+          "c": "8980",
+          "v": "10090000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-08T09:00:00.000Z",
+          "o": "8933",
+          "h": "8983",
+          "l": "8908",
+          "c": "8958",
+          "v": "10100000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-09T09:00:00.000Z",
+          "o": "8906",
+          "h": "8956",
+          "l": "8881",
+          "c": "8931",
+          "v": "10110000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-10T09:00:00.000Z",
+          "o": "8877",
+          "h": "8927",
+          "l": "8852",
+          "c": "8902",
+          "v": "10120000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-11T09:00:00.000Z",
+          "o": "8846",
+          "h": "8896",
+          "l": "8821",
+          "c": "8871",
+          "v": "10130000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-12T09:00:00.000Z",
+          "o": "8815",
+          "h": "8865",
+          "l": "8790",
+          "c": "8840",
+          "v": "10140000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-13T09:00:00.000Z",
+          "o": "8786",
+          "h": "8836",
+          "l": "8761",
+          "c": "8811",
+          "v": "10150000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-14T09:00:00.000Z",
+          "o": "8759",
+          "h": "8809",
+          "l": "8734",
+          "c": "8784",
+          "v": "10160000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-15T09:00:00.000Z",
+          "o": "8736",
+          "h": "8786",
+          "l": "8711",
+          "c": "8761",
+          "v": "10170000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-16T09:00:00.000Z",
+          "o": "8717",
+          "h": "8767",
+          "l": "8692",
+          "c": "8742",
+          "v": "10180000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-17T09:00:00.000Z",
+          "o": "8705",
+          "h": "8755",
+          "l": "8680",
+          "c": "8730",
+          "v": "10190000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-18T09:00:00.000Z",
+          "o": "8698",
+          "h": "8748",
+          "l": "8673",
+          "c": "8723",
+          "v": "10200000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-19T09:00:00.000Z",
+          "o": "8699",
+          "h": "8749",
+          "l": "8674",
+          "c": "8724",
+          "v": "10210000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-20T09:00:00.000Z",
+          "o": "8706",
+          "h": "8756",
+          "l": "8681",
+          "c": "8731",
+          "v": "10220000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-21T09:00:00.000Z",
+          "o": "8719",
+          "h": "8769",
+          "l": "8694",
+          "c": "8744",
+          "v": "10230000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-22T09:00:00.000Z",
+          "o": "8739",
+          "h": "8789",
+          "l": "8714",
+          "c": "8764",
+          "v": "10240000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-23T09:00:00.000Z",
+          "o": "8765",
+          "h": "8815",
+          "l": "8740",
+          "c": "8790",
+          "v": "10250000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-24T09:00:00.000Z",
+          "o": "8795",
+          "h": "8845",
+          "l": "8770",
+          "c": "8820",
+          "v": "10260000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-25T09:00:00.000Z",
+          "o": "8828",
+          "h": "8878",
+          "l": "8803",
+          "c": "8853",
+          "v": "10270000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-26T09:00:00.000Z",
+          "o": "8864",
+          "h": "8914",
+          "l": "8839",
+          "c": "8889",
+          "v": "10280000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-27T09:00:00.000Z",
+          "o": "8901",
+          "h": "8951",
+          "l": "8876",
+          "c": "8926",
+          "v": "10290000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-28T09:00:00.000Z",
+          "o": "8937",
+          "h": "8987",
+          "l": "8912",
+          "c": "8962",
+          "v": "10300000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-29T09:00:00.000Z",
+          "o": "8972",
+          "h": "9022",
+          "l": "8947",
+          "c": "8997",
+          "v": "10310000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-09-30T09:00:00.000Z",
+          "o": "9004",
+          "h": "9054",
+          "l": "8979",
+          "c": "9029",
+          "v": "10320000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-01T09:00:00.000Z",
+          "o": "9032",
+          "h": "9082",
+          "l": "9007",
+          "c": "9057",
+          "v": "10330000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-02T09:00:00.000Z",
+          "o": "9055",
+          "h": "9105",
+          "l": "9030",
+          "c": "9080",
+          "v": "10340000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-03T09:00:00.000Z",
+          "o": "9072",
+          "h": "9122",
+          "l": "9047",
+          "c": "9097",
+          "v": "10350000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-04T09:00:00.000Z",
+          "o": "9082",
+          "h": "9132",
+          "l": "9057",
+          "c": "9107",
+          "v": "10360000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-05T09:00:00.000Z",
+          "o": "9086",
+          "h": "9136",
+          "l": "9061",
+          "c": "9111",
+          "v": "10370000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-06T09:00:00.000Z",
+          "o": "9083",
+          "h": "9133",
+          "l": "9058",
+          "c": "9108",
+          "v": "10380000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-07T09:00:00.000Z",
+          "o": "9073",
+          "h": "9123",
+          "l": "9048",
+          "c": "9098",
+          "v": "10390000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-08T09:00:00.000Z",
+          "o": "9058",
+          "h": "9108",
+          "l": "9033",
+          "c": "9083",
+          "v": "10400000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-09T09:00:00.000Z",
+          "o": "9037",
+          "h": "9087",
+          "l": "9012",
+          "c": "9062",
+          "v": "10410000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-10T09:00:00.000Z",
+          "o": "9012",
+          "h": "9062",
+          "l": "8987",
+          "c": "9037",
+          "v": "10420000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-11T09:00:00.000Z",
+          "o": "8983",
+          "h": "9033",
+          "l": "8958",
+          "c": "9008",
+          "v": "10430000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-12T09:00:00.000Z",
+          "o": "8953",
+          "h": "9003",
+          "l": "8928",
+          "c": "8978",
+          "v": "10440000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-13T09:00:00.000Z",
+          "o": "8922",
+          "h": "8972",
+          "l": "8897",
+          "c": "8947",
+          "v": "10450000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-14T09:00:00.000Z",
+          "o": "8892",
+          "h": "8942",
+          "l": "8867",
+          "c": "8917",
+          "v": "10460000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-15T09:00:00.000Z",
+          "o": "8864",
+          "h": "8914",
+          "l": "8839",
+          "c": "8889",
+          "v": "10470000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-16T09:00:00.000Z",
+          "o": "8839",
+          "h": "8889",
+          "l": "8814",
+          "c": "8864",
+          "v": "10480000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-17T09:00:00.000Z",
+          "o": "8818",
+          "h": "8868",
+          "l": "8793",
+          "c": "8843",
+          "v": "10490000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-18T09:00:00.000Z",
+          "o": "8803",
+          "h": "8853",
+          "l": "8778",
+          "c": "8828",
+          "v": "10500000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-19T09:00:00.000Z",
+          "o": "8794",
+          "h": "8844",
+          "l": "8769",
+          "c": "8819",
+          "v": "10510000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-20T09:00:00.000Z",
+          "o": "8792",
+          "h": "8842",
+          "l": "8767",
+          "c": "8817",
+          "v": "10520000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-21T09:00:00.000Z",
+          "o": "8796",
+          "h": "8846",
+          "l": "8771",
+          "c": "8821",
+          "v": "10530000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-22T09:00:00.000Z",
+          "o": "8807",
+          "h": "8857",
+          "l": "8782",
+          "c": "8832",
+          "v": "10540000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-23T09:00:00.000Z",
+          "o": "8824",
+          "h": "8874",
+          "l": "8799",
+          "c": "8849",
+          "v": "10550000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-24T09:00:00.000Z",
+          "o": "8848",
+          "h": "8898",
+          "l": "8823",
+          "c": "8873",
+          "v": "10560000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-25T09:00:00.000Z",
+          "o": "8876",
+          "h": "8926",
+          "l": "8851",
+          "c": "8901",
+          "v": "10570000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-26T09:00:00.000Z",
+          "o": "8908",
+          "h": "8958",
+          "l": "8883",
+          "c": "8933",
+          "v": "10580000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-27T09:00:00.000Z",
+          "o": "8943",
+          "h": "8993",
+          "l": "8918",
+          "c": "8968",
+          "v": "10590000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-28T09:00:00.000Z",
+          "o": "8980",
+          "h": "9030",
+          "l": "8955",
+          "c": "9005",
+          "v": "10600000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-29T09:00:00.000Z",
+          "o": "9017",
+          "h": "9067",
+          "l": "8992",
+          "c": "9042",
+          "v": "10610000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-30T09:00:00.000Z",
+          "o": "9052",
+          "h": "9102",
+          "l": "9027",
+          "c": "9077",
+          "v": "10620000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-10-31T09:00:00.000Z",
+          "o": "9086",
+          "h": "9136",
+          "l": "9061",
+          "c": "9111",
+          "v": "10630000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-01T09:00:00.000Z",
+          "o": "9115",
+          "h": "9165",
+          "l": "9090",
+          "c": "9140",
+          "v": "10640000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-02T09:00:00.000Z",
+          "o": "9140",
+          "h": "9190",
+          "l": "9115",
+          "c": "9165",
+          "v": "10650000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-03T09:00:00.000Z",
+          "o": "9160",
+          "h": "9210",
+          "l": "9135",
+          "c": "9185",
+          "v": "10660000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-04T09:00:00.000Z",
+          "o": "9173",
+          "h": "9223",
+          "l": "9148",
+          "c": "9198",
+          "v": "10670000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-05T09:00:00.000Z",
+          "o": "9179",
+          "h": "9229",
+          "l": "9154",
+          "c": "9204",
+          "v": "10680000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-06T09:00:00.000Z",
+          "o": "9179",
+          "h": "9229",
+          "l": "9154",
+          "c": "9204",
+          "v": "10690000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-07T09:00:00.000Z",
+          "o": "9172",
+          "h": "9222",
+          "l": "9147",
+          "c": "9197",
+          "v": "10700000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-08T09:00:00.000Z",
+          "o": "9159",
+          "h": "9209",
+          "l": "9134",
+          "c": "9184",
+          "v": "10710000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-09T09:00:00.000Z",
+          "o": "9140",
+          "h": "9190",
+          "l": "9115",
+          "c": "9165",
+          "v": "10720000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-10T09:00:00.000Z",
+          "o": "9117",
+          "h": "9167",
+          "l": "9092",
+          "c": "9142",
+          "v": "10730000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-11T09:00:00.000Z",
+          "o": "9090",
+          "h": "9140",
+          "l": "9065",
+          "c": "9115",
+          "v": "10740000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-12T09:00:00.000Z",
+          "o": "9060",
+          "h": "9110",
+          "l": "9035",
+          "c": "9085",
+          "v": "10750000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-13T09:00:00.000Z",
+          "o": "9029",
+          "h": "9079",
+          "l": "9004",
+          "c": "9054",
+          "v": "10760000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-14T09:00:00.000Z",
+          "o": "8999",
+          "h": "9049",
+          "l": "8974",
+          "c": "9024",
+          "v": "10770000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-15T09:00:00.000Z",
+          "o": "8969",
+          "h": "9019",
+          "l": "8944",
+          "c": "8994",
+          "v": "10780000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-16T09:00:00.000Z",
+          "o": "8943",
+          "h": "8993",
+          "l": "8918",
+          "c": "8968",
+          "v": "10790000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-17T09:00:00.000Z",
+          "o": "8921",
+          "h": "8971",
+          "l": "8896",
+          "c": "8946",
+          "v": "10800000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-18T09:00:00.000Z",
+          "o": "8903",
+          "h": "8953",
+          "l": "8878",
+          "c": "8928",
+          "v": "10810000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-19T09:00:00.000Z",
+          "o": "8892",
+          "h": "8942",
+          "l": "8867",
+          "c": "8917",
+          "v": "10820000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-20T09:00:00.000Z",
+          "o": "8886",
+          "h": "8936",
+          "l": "8861",
+          "c": "8911",
+          "v": "10830000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-21T09:00:00.000Z",
+          "o": "8888",
+          "h": "8938",
+          "l": "8863",
+          "c": "8913",
+          "v": "10840000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-22T09:00:00.000Z",
+          "o": "8896",
+          "h": "8946",
+          "l": "8871",
+          "c": "8921",
+          "v": "10850000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-23T09:00:00.000Z",
+          "o": "8911",
+          "h": "8961",
+          "l": "8886",
+          "c": "8936",
+          "v": "10860000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-24T09:00:00.000Z",
+          "o": "8932",
+          "h": "8982",
+          "l": "8907",
+          "c": "8957",
+          "v": "10870000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-25T09:00:00.000Z",
+          "o": "8958",
+          "h": "9008",
+          "l": "8933",
+          "c": "8983",
+          "v": "10880000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-26T09:00:00.000Z",
+          "o": "8989",
+          "h": "9039",
+          "l": "8964",
+          "c": "9014",
+          "v": "10890000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-27T09:00:00.000Z",
+          "o": "9023",
+          "h": "9073",
+          "l": "8998",
+          "c": "9048",
+          "v": "10900000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-28T09:00:00.000Z",
+          "o": "9059",
+          "h": "9109",
+          "l": "9034",
+          "c": "9084",
+          "v": "10910000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-29T09:00:00.000Z",
+          "o": "9096",
+          "h": "9146",
+          "l": "9071",
+          "c": "9121",
+          "v": "10920000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-11-30T09:00:00.000Z",
+          "o": "9132",
+          "h": "9182",
+          "l": "9107",
+          "c": "9157",
+          "v": "10930000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-01T09:00:00.000Z",
+          "o": "9166",
+          "h": "9216",
+          "l": "9141",
+          "c": "9191",
+          "v": "10940000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-02T09:00:00.000Z",
+          "o": "9198",
+          "h": "9248",
+          "l": "9173",
+          "c": "9223",
+          "v": "10950000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-03T09:00:00.000Z",
+          "o": "9225",
+          "h": "9275",
+          "l": "9200",
+          "c": "9250",
+          "v": "10960000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-04T09:00:00.000Z",
+          "o": "9247",
+          "h": "9297",
+          "l": "9222",
+          "c": "9272",
+          "v": "10970000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-05T09:00:00.000Z",
+          "o": "9263",
+          "h": "9313",
+          "l": "9238",
+          "c": "9288",
+          "v": "10980000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-06T09:00:00.000Z",
+          "o": "9272",
+          "h": "9322",
+          "l": "9247",
+          "c": "9297",
+          "v": "10990000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-07T09:00:00.000Z",
+          "o": "9274",
+          "h": "9324",
+          "l": "9249",
+          "c": "9299",
+          "v": "11000000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-08T09:00:00.000Z",
+          "o": "9270",
+          "h": "9320",
+          "l": "9245",
+          "c": "9295",
+          "v": "11010000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-09T09:00:00.000Z",
+          "o": "9260",
+          "h": "9310",
+          "l": "9235",
+          "c": "9285",
+          "v": "11020000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-10T09:00:00.000Z",
+          "o": "9243",
+          "h": "9293",
+          "l": "9218",
+          "c": "9268",
+          "v": "11030000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-11T09:00:00.000Z",
+          "o": "9222",
+          "h": "9272",
+          "l": "9197",
+          "c": "9247",
+          "v": "11040000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-12T09:00:00.000Z",
+          "o": "9196",
+          "h": "9246",
+          "l": "9171",
+          "c": "9221",
+          "v": "11050000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-13T09:00:00.000Z",
+          "o": "9167",
+          "h": "9217",
+          "l": "9142",
+          "c": "9192",
+          "v": "11060000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-14T09:00:00.000Z",
+          "o": "9136",
+          "h": "9186",
+          "l": "9111",
+          "c": "9161",
+          "v": "11070000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-15T09:00:00.000Z",
+          "o": "9106",
+          "h": "9156",
+          "l": "9081",
+          "c": "9131",
+          "v": "11080000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-16T09:00:00.000Z",
+          "o": "9076",
+          "h": "9126",
+          "l": "9051",
+          "c": "9101",
+          "v": "11090000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-17T09:00:00.000Z",
+          "o": "9048",
+          "h": "9098",
+          "l": "9023",
+          "c": "9073",
+          "v": "11100000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-18T09:00:00.000Z",
+          "o": "9024",
+          "h": "9074",
+          "l": "8999",
+          "c": "9049",
+          "v": "11110000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-19T09:00:00.000Z",
+          "o": "9004",
+          "h": "9054",
+          "l": "8979",
+          "c": "9029",
+          "v": "11120000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-20T09:00:00.000Z",
+          "o": "8990",
+          "h": "9040",
+          "l": "8965",
+          "c": "9015",
+          "v": "11130000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-21T09:00:00.000Z",
+          "o": "8982",
+          "h": "9032",
+          "l": "8957",
+          "c": "9007",
+          "v": "11140000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-22T09:00:00.000Z",
+          "o": "8981",
+          "h": "9031",
+          "l": "8956",
+          "c": "9006",
+          "v": "11150000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-23T09:00:00.000Z",
+          "o": "8986",
+          "h": "9036",
+          "l": "8961",
+          "c": "9011",
+          "v": "11160000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-24T09:00:00.000Z",
+          "o": "8998",
+          "h": "9048",
+          "l": "8973",
+          "c": "9023",
+          "v": "11170000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-25T09:00:00.000Z",
+          "o": "9016",
+          "h": "9066",
+          "l": "8991",
+          "c": "9041",
+          "v": "11180000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-26T09:00:00.000Z",
+          "o": "9041",
+          "h": "9091",
+          "l": "9016",
+          "c": "9066",
+          "v": "11190000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-27T09:00:00.000Z",
+          "o": "9070",
+          "h": "9120",
+          "l": "9045",
+          "c": "9095",
+          "v": "11200000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-28T09:00:00.000Z",
+          "o": "9102",
+          "h": "9152",
+          "l": "9077",
+          "c": "9127",
+          "v": "11210000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-29T09:00:00.000Z",
+          "o": "9138",
+          "h": "9188",
+          "l": "9113",
+          "c": "9163",
+          "v": "11220000",
+          "data_source": "idx_trading_summary"
+        },
+        {
+          "t": "2026-12-30T09:00:00.000Z",
+          "o": "9175",
+          "h": "9225",
+          "l": "9150",
+          "c": "9200",
+          "v": "11230000",
+          "data_source": "idx_trading_summary"
+        }
+      ],
+      "levels": [
+        {
+          "key": "support_level",
+          "price": "9000",
+          "basis": "QA"
+        },
+        {
+          "key": "resistance_level",
+          "price": "9500",
+          "basis": "QA"
+        }
+      ],
+      "marks": [
+        {
+          "side": "supporting",
+          "text": "Volume (QA)"
+        }
+      ],
+      "caveat": "Data uji QA / Test data"
+    },
+    "/api/shares/outgoing": [
+      {
+        "id": "share-2",
+        "kind": "watchlist",
+        "subject_id": "QA",
+        "note": "Data uji QA / Test data",
+        "counterpart_email": "test@example.test",
+        "label": "Test QA",
+        "created_at": "2026-12-30T09:00:00Z",
+        "revoked_at": null
+      }
+    ],
+    "/api/shares/incoming": [
+      {
+        "id": "qa-1",
+        "kind": "watchlist",
+        "subject_id": "QA",
+        "note": "Data uji QA / Test data",
+        "counterpart_email": "test@example.test",
+        "label": "Test QA",
+        "created_at": "2026-12-30T09:00:00Z",
+        "revoked_at": null
+      }
+    ],
+    "/api/shares/analysis/{result_id}": {},
+    "/api/screens/fields": {
+      "fields": [
+        {
+          "key": "close",
+          "type": "number",
+          "operators": [
+            "gt",
+            "lt",
+            "between"
+          ]
+        },
+        {
+          "key": "session_date",
+          "type": "date",
+          "operators": [
+            "gt"
+          ]
+        },
+        {
+          "key": "criteria",
+          "type": "criteria",
+          "operators": [
+            "includes_any"
+          ]
+        },
+        {
+          "key": "eligible",
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ]
+        }
+      ],
+      "criteria": [
+        "volume_spike"
+      ],
+      "caveat": "Data uji QA / Test data"
+    },
+    "/api/screens": [
+      {
+        "id": "qa-1",
+        "name": "Riset QA",
+        "rules": [
+          {
+            "field": "close",
+            "operator": "gt",
+            "value": 9000
+          }
+        ],
+        "cron_expr": "0 8 * * 1-5",
+        "next_run_at": "2026-12-30T09:00:00Z",
+        "last_run_at": "2026-12-30T09:00:00Z",
+        "last_match_count": 1,
+        "last_error": null
+      }
+    ],
+    "/api/me/dashboard": {
+      "widgets": [],
+      "available_widgets": [],
+      "is_default": false,
+      "updated_at": "2026-12-30T09:00:00Z"
+    },
+    "/trader/v1/allowlist": {
+      "data": {
+        "active": true,
+        "all_pairs": false,
+        "max_pairs": 1,
+        "max_spread_pct": "1000",
+        "min_quote_volume_24h_idr": "1000",
+        "pairs": [
+          "btcidr"
+        ]
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/audit": {
+      "data": [
+        {
+          "action": "QA",
+          "actor": "QA",
+          "at": "2026-12-30T09:00:00Z",
+          "seq": 1,
+          "subject_id": "QA",
+          "subject_type": "QA"
+        }
+      ],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/backtest-holdout": {
+      "data": {
+        "history_end": "2026-12-30T09:00:00Z",
+        "history_start": "2026-12-30T09:00:00Z",
+        "holdout_start": "2026-12-30T09:00:00Z",
+        "runs": 1,
+        "strategies_tested": 1,
+        "suggested_start": "2026-12-30T09:00:00Z"
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/backtests/{job_id}": {
+      "data": {
+        "current": "QA",
+        "done_strategies": 1,
+        "error": "QA",
+        "id": "qa-1",
+        "results": [],
+        "state": "RUNNING",
+        "strategy_ids": []
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/credentials": {
+      "data": {
+        "available": true,
+        "items": [
+          {
+            "kind": "indodax",
+            "configured": false
+          },
+          {
+            "kind": "telegram",
+            "configured": false
+          }
+        ]
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/dashboard": {
+      "data": {
+        "trading_state": "HALTED",
+        "open_orders": [
+          {
+            "client_order_id": "QA",
+            "pair": "btcidr",
+            "side": "BUY",
+            "state": "OPEN",
+            "type": "LIMIT"
+          }
+        ],
+        "approvals_pending": [
+          {
+            "expires_at": "2027-01-01T05:00:00Z",
+            "intent_identity": "test-1"
+          }
+        ]
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/events": {
+      "data": [
+        {
+          "acked_at": null,
+          "created_at": "2026-12-30T09:00:00Z",
+          "id": "qa-1",
+          "kind": "QA",
+          "message": "Data uji QA / Test data",
+          "mobile": "Data uji QA / Test data",
+          "severity": "INFO"
+        }
+      ],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/export": "QA",
+    "/trader/v1/intents": {
+      "data": [
+        {
+          "approval": {
+            "decided_by": null,
+            "expires_at": "2027-01-01T05:00:00Z",
+            "reason": null,
+            "state": "AWAITING"
+          },
+          "created_at": "2026-12-30T09:00:00Z",
+          "entry_price": "1000",
+          "identity": "test-1",
+          "intent_hash": "QA",
+          "origin": "PAPER",
+          "pair": "btcidr",
+          "quantity": "0.01",
+          "risk_amount_idr": "1000",
+          "side": "BUY",
+          "state": "AWAITING_APPROVAL",
+          "stop_price": "1000"
+        }
+      ],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/ledger": {
+      "data": [
+        {
+          "amount": "1000",
+          "asset": "QA",
+          "at": "2026-12-30T09:00:00Z",
+          "entry_type": "QA",
+          "origin": "PAPER",
+          "reason": "QA"
+        }
+      ],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/limits": {
+      "data": {
+        "limits": {
+          "max_daily_loss_idr": null
+        },
+        "unset": [
+          "max_daily_loss_idr"
+        ]
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/orders": {
+      "data": [],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/pair-groups": {
+      "data": {
+        "groups": [
+          {
+            "name": "QA",
+            "pairs": [
+              "btcidr"
+            ]
+          }
+        ]
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/pairs-catalog": {
+      "data": {
+        "pairs": [
+          {
+            "asset": "BTC",
+            "min_order_idr": "1000",
+            "pair": "btcidr",
+            "quote_volume_24h_idr": "1000",
+            "spread_pct": "1000",
+            "trading": true
+          }
+        ]
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/paper-config": {
+      "data": {
+        "configured": false,
+        "paper_fills": 1
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/portfolio": {
+      "data": {
+        "backtests": [
+          {
+            "candles_used": 1,
+            "data_fingerprint": "QA",
+            "final_equity_idr": "988000",
+            "id": "qa-1",
+            "max_drawdown_pct": "3.4",
+            "origin": "BACKTEST",
+            "pair": "btcidr",
+            "profit_factor": "0.9",
+            "ran_at": "2026-12-30T09:00:00Z",
+            "ran_by": "QA",
+            "start_equity_idr": "1000000",
+            "strategy_id": "swing_v1",
+            "strategy_version": "qa-1",
+            "timeframe": "1d",
+            "total_return_pct": "-1.2",
+            "trades": 2,
+            "win_rate_pct": "50",
+            "wins": 1
+          }
+        ],
+        "live": {
+          "configured": false,
+          "daily_loss_idr": "0",
+          "drawdown_pct": null,
+          "latest_equity_idr": null,
+          "origin": "LIVE",
+          "positions": [],
+          "realised_pnl_idr": "0",
+          "start_equity_idr": null,
+          "trades_closed": 0
+        },
+        "paper": {
+          "configured": true,
+          "daily_loss_idr": "1000",
+          "drawdown_pct": "1.35",
+          "latest_equity_idr": "980000",
+          "origin": "PAPER",
+          "positions": [
+            {
+              "avg_cost": "1000000",
+              "cost_basis_idr": "10000",
+              "origin": "PAPER",
+              "pair": "btcidr",
+              "quantity": "0.01",
+              "stop_price": "950000",
+              "target_price": "1100000"
+            }
+          ],
+          "realised_pnl_idr": "-20000",
+          "start_equity_idr": "1000000",
+          "trades_closed": 1
+        }
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/promotion-thresholds": {
+      "data": {
+        "thresholds": {},
+        "unset": [
+          "min_trades"
+        ]
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/reconciliation": {
+      "data": {
+        "unresolved": [],
+        "runs": [
+          {
+            "differences": 0,
+            "result": "OK",
+            "started_at": "2026-12-30T09:00:00Z"
+          }
+        ]
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/signal-builder/reviews": {
+      "data": [],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/signal-builder/schema": {
+      "data": {},
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/signal-builder/work": {
+      "data": [
+        {}
+      ],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/signals/acks": {
+      "data": [
+        {
+          "environment": "PAPER",
+          "id": "qa-1",
+          "reason": null,
+          "received_at": "2026-12-30T09:00:00Z",
+          "signal_id": "QA",
+          "stage": "QA",
+          "status": "QA"
+        }
+      ],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/signals/candidates": {
+      "data": {
+        "items": [
+          {
+            "ai": null,
+            "day": "2026-12-30",
+            "eligible": true,
+            "id": "qa-1",
+            "levels": {},
+            "max_score": "4",
+            "meets_threshold": true,
+            "met": {
+              "volume": [
+                "volume_spike"
+              ]
+            },
+            "mode": "SHADOW",
+            "not_met": {
+              "price": [
+                "close"
+              ]
+            },
+            "outcome": "AI_SKIP",
+            "reason": "QA",
+            "scan_id": "QA",
+            "score": "2",
+            "score_ratio": "0.5",
+            "scored_at": "2026-12-30T09:00:00Z",
+            "signal_id": "QA",
+            "symbol": "BTCUSDT"
+          }
+        ],
+        "limit": 20,
+        "total": 1,
+        "offset": 0
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/signals/config": {
+      "data": {
+        "configured": true,
+        "default_top_n": 1,
+        "max_top_n": 1,
+        "ready": false,
+        "run_requested_at": "2026-12-30T09:00:00Z",
+        "settings": {
+          "ai_max_calls": 1,
+          "ai_min_score": 1,
+          "atr_stop_multiple": "2",
+          "enabled": false,
+          "h4": {},
+          "horizons": [
+            "1d"
+          ],
+          "min_quote_volume_usdt": "1000",
+          "min_score_ratio": "0.7",
+          "mode": "SHADOW",
+          "symbols": [
+            "BTCUSDT"
+          ],
+          "top_n": 1,
+          "tp_r": []
+        },
+        "unset": [],
+        "updated_at": "2026-12-30T09:00:00Z",
+        "updated_by": "QA",
+        "valid_horizons": [
+          "1d",
+          "4h"
+        ]
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/signals/scans": {
+      "data": [
+        {
+          "ai_calls": 1,
+          "errors": [],
+          "finished_at": "2026-12-30T09:00:00Z",
+          "id": "qa-1",
+          "kind": "swing_v1",
+          "mode": "PAPER",
+          "outcomes": {},
+          "signals": 1,
+          "started_at": "2026-12-30T09:00:00Z",
+          "status": "active",
+          "universe": []
+        }
+      ],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/signals/status": {
+      "data": {
+        "configured": true,
+        "enabled": false,
+        "last_scan": {
+          "ai_calls": 1,
+          "errors": [],
+          "finished_at": "2026-12-30T09:00:00Z",
+          "id": "qa-1",
+          "kind": "SCHEDULED",
+          "mode": "SHADOW",
+          "outcomes": {},
+          "signals": 1,
+          "started_at": "2026-12-30T09:00:00Z",
+          "status": "DONE",
+          "universe": [
+            "BTCUSDT"
+          ]
+        },
+        "mode": "SHADOW",
+        "ready": false,
+        "run_pending": false,
+        "run_requested_at": null,
+        "seconds_since_last_scan": 300,
+        "stale": false
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/signals/trades": {
+      "data": {
+        "items": [
+          {
+            "atr": "1",
+            "bars_held": 1,
+            "btc_bias": "QA",
+            "candle_open": "QA",
+            "closed_at": "2026-12-30T09:00:00Z",
+            "components": {},
+            "entry": "123",
+            "fill_price": "1000",
+            "gross_r": "QA",
+            "id": "qa-1",
+            "issued_at": "2026-12-30T09:00:00Z",
+            "mode": "PAPER",
+            "net_r": "1.1",
+            "outcome": "TP1",
+            "published": false,
+            "score": 1,
+            "side": "LONG",
+            "signal_id": "QA",
+            "state": "CLOSED",
+            "stop": "120",
+            "strategy": "donchian_breakout",
+            "symbol": "BTCUSDT",
+            "tp1": "QA",
+            "tp2": "QA",
+            "tp3": "QA",
+            "tp_hits": 1
+          }
+        ],
+        "limit": 20,
+        "total": 1,
+        "offset": 0,
+        "simulated": true
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/signals/trades/summary": {
+      "data": {
+        "total": 1,
+        "overall": {
+          "closed": 1,
+          "win_rate": 1,
+          "tp1_rate": 1,
+          "mean_net_r": 1.1,
+          "stderr_net_r": null,
+          "sum_net_r": 1.1
+        },
+        "states": {
+          "CLOSED": 1
+        },
+        "by_strategy": {
+          "donchian_breakout": {
+            "closed": 1,
+            "win_rate": 1,
+            "tp1_rate": 1,
+            "mean_net_r": 1.1,
+            "stderr_net_r": null,
+            "sum_net_r": 1.1
+          }
+        },
+        "by_side": {
+          "LONG": {
+            "closed": 1,
+            "win_rate": 1,
+            "tp1_rate": 1,
+            "mean_net_r": 1.1,
+            "stderr_net_r": null,
+            "sum_net_r": 1.1
+          }
+        },
+        "by_score": {
+          "1-3": {
+            "closed": 1,
+            "win_rate": 1,
+            "tp1_rate": 1,
+            "mean_net_r": 1.1,
+            "stderr_net_r": null,
+            "sum_net_r": 1.1
+          }
+        },
+        "episode_stats": {
+          "episodes": 0
+        },
+        "episode_stats_by_strategy": {},
+        "outcomes": {
+          "TP1": 1
+        },
+        "score_correlation": null,
+        "correlation_min_closed": 30,
+        "simulated": true
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/status": {
+      "data": {
+        "modes": {
+          "swing_v1": "PAPER"
+        },
+        "trading_state": "HALTED",
+        "unset_limits": [
+          "max_daily_loss_idr"
+        ]
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/strategies": {
+      "data": [
+        {
+          "mode": "PAPER",
+          "since": "2026-12-30T09:00:00Z",
+          "strategy_id": "swing_v1",
+          "version": "1"
+        }
+      ],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/strategies/{strategy_id}/parameters": {
+      "data": {
+        "configured": true,
+        "max_history_bars": 200,
+        "mode": "PAPER",
+        "params": {
+          "ema_fast": "10",
+          "ema_slow": "32"
+        },
+        "version": "1"
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/strategies/{strategy_id}/promotion": {
+      "data": {
+        "gates": [],
+        "mode": "PAPER",
+        "next": "PAPER"
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/strategy-defs": {
+      "data": [
+        {
+          "backtest_pairs": 1,
+          "backtest_ran_at": "2026-12-30T09:00:00Z",
+          "backtest_return_pct": "-1.2",
+          "backtest_trades": 1,
+          "error": null,
+          "id": "swing_v1",
+          "kind": "ema_adx",
+          "label": "Test QA",
+          "legacy": true,
+          "mode": "PAPER",
+          "paper_enabled": true,
+          "paper_owned_pairs": [
+            "btcidr"
+          ],
+          "params": {},
+          "version": "1"
+        }
+      ],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/strategy-defs/{strategy_id}/backtests": {
+      "data": {
+        "pairs": [],
+        "strategy_id": "swing_v1",
+        "version": "1"
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/strategy-defs/{strategy_id}/paper": {
+      "data": {
+        "claimed_pairs": [],
+        "enabled": false,
+        "max_enabled": 1,
+        "owned_pairs": [],
+        "stats": {
+          "drawdown_pct": "1000",
+          "pnl_idr": "1000",
+          "trades": 1,
+          "wins": 1
+        },
+        "strategy_id": "swing_v1"
+      },
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/trader/v1/strategy-kinds": {
+      "data": [
+        {
+          "kind": "ema_adx",
+          "family": "QA",
+          "fields": []
+        }
+      ],
+      "meta": {
+        "as_of": "2026-12-30T09:00:00Z",
+        "origin": "PAPER",
+        "source": "fixture",
+        "stale": false
+      }
+    },
+    "/api/chat": {
+      "mode": "learn",
+      "agent": "QA",
+      "answer": "Contoh jawaban QA. Data penutupan berasal dari sesi sebelumnya.",
+      "summary": "QA",
+      "data_sufficiency": "partial",
+      "sources_used": [
+        "QA"
+      ],
+      "retrieved": [],
+      "follow_up_questions": [
+        "Apa risikonya?"
+      ],
+      "model": "fixture",
+      "prompt_version": "QA",
+      "disclaimer": "Data uji QA / Test data"
+    },
+    "/api/assets/BBCA/forecast": {
+      "ticker": "BBCA",
+      "exchange": "IDX",
+      "timeframe": "1d",
+      "analysis_result_id": "analysis-qa",
+      "data_source": "idx_trading_summary",
+      "latest_data_at": "2026-12-30T09:00:00Z",
+      "is_delayed": true,
+      "disclaimer": "Data uji QA / Test data",
+      "model_id": "Kronos-QA",
+      "tokenizer_id": "QA",
+      "provider": "fixture",
+      "lookback_bars": 120,
+      "pred_len": 5,
+      "last_close": 9200,
+      "projected_close": 9250,
+      "projected_return_pct": 0.54,
+      "direction_bias": "up",
+      "bars": [
+        {
+          "timestamp": "2026-12-31T09:00:00.000Z",
+          "open": 9200,
+          "high": 9250,
+          "low": 9150,
+          "close": 9210,
+          "volume": 10000000
+        },
+        {
+          "timestamp": "2027-01-01T09:00:00.000Z",
+          "open": 9210,
+          "high": 9260,
+          "low": 9160,
+          "close": 9220,
+          "volume": 10000000
+        },
+        {
+          "timestamp": "2027-01-02T09:00:00.000Z",
+          "open": 9220,
+          "high": 9270,
+          "low": 9170,
+          "close": 9230,
+          "volume": 10000000
+        },
+        {
+          "timestamp": "2027-01-03T09:00:00.000Z",
+          "open": 9230,
+          "high": 9280,
+          "low": 9180,
+          "close": 9240,
+          "volume": 10000000
+        },
+        {
+          "timestamp": "2027-01-04T09:00:00.000Z",
+          "open": 9240,
+          "high": 9290,
+          "low": 9190,
+          "close": 9250,
+          "volume": 10000000
+        }
+      ]
+    },
+    "/api/screens/preview": {
+      "session_date": "2026-12-30",
+      "considered": 2,
+      "matched": 1,
+      "share": 0.5,
+      "results": [
+        {
+          "ticker": "BBCA",
+          "close": "9200",
+          "signals": {
+            "data_source": "idx_trading_summary",
+            "as_of": "2026-12-30T09:00:00Z"
+          },
+          "matched": [
+            "close"
+          ],
+          "matched_count": 1
+        }
+      ],
+      "caveat": "Data uji QA / Test data"
+    },
+    "/api/portfolio/simulate": {
+      "changes": [
+        {
+          "ticker": "BBCA",
+          "action": "resize",
+          "from": "100",
+          "to": "150"
+        }
+      ],
+      "before": {
+        "portfolio": {
+          "total_value": "1840000",
+          "total_cost": "1700000",
+          "position_count": 2,
+          "priced_positions": 2,
+          "concentration_hhi": 0.5,
+          "concentration_reading": "highly concentrated",
+          "sector_concentration_hhi": 0.5,
+          "diversification_score": 23.14,
+          "weights": {
+            "BBCA": 0.5,
+            "TLKM": 0.5
+          },
+          "sector_weights": {
+            "Banks": 0.5,
+            "Telecom": 0.5
+          },
+          "largest_position": {
+            "ticker": "BBCA",
+            "weight": 0.5
+          },
+          "unrealised_pnl": "140000",
+          "unrealised_pnl_pct": 0.08235
+        },
+        "risk": {
+          "observations": 180,
+          "basis": "180 daily returns (test)",
+          "annualised_volatility": 0.18,
+          "max_drawdown": -0.12,
+          "current_drawdown": 0,
+          "var_95": -0.0315,
+          "expected_shortfall_95": -0.042,
+          "unavailable": {}
+        }
+      },
+      "after": {
+        "portfolio": {
+          "total_value": "2300000",
+          "total_cost": "1700000",
+          "position_count": 2,
+          "priced_positions": 2,
+          "concentration_hhi": 0.5,
+          "concentration_reading": "highly concentrated",
+          "sector_concentration_hhi": 0.5,
+          "diversification_score": 23.14,
+          "weights": {
+            "BBCA": 0.5,
+            "TLKM": 0.5
+          },
+          "sector_weights": {
+            "Banks": 0.5,
+            "Telecom": 0.5
+          },
+          "largest_position": {
+            "ticker": "BBCA",
+            "weight": 0.5
+          },
+          "unrealised_pnl": "140000",
+          "unrealised_pnl_pct": 0.08235
+        },
+        "risk": {
+          "observations": 180,
+          "basis": "180 daily returns (test)",
+          "annualised_volatility": 0.18,
+          "max_drawdown": null,
+          "current_drawdown": 0,
+          "var_95": -0.0315,
+          "expected_shortfall_95": -0.042,
+          "unavailable": {
+            "max_drawdown": "QA: short history"
+          }
+        }
+      },
+      "deltas": {
+        "total_value": "460000",
+        "position_count": 0,
+        "concentration_hhi": null,
+        "sector_concentration_hhi": null,
+        "diversification_score": null,
+        "annualised_volatility": null,
+        "max_drawdown": null
+      },
+      "correlation_after": {
+        "available": true,
+        "observations": 180,
+        "average_pairwise": -0.375,
+        "matrix": {
+          "BBCA": {
+            "BBCA": 1,
+            "TLKM": -0.375
+          },
+          "TLKM": {
+            "BBCA": -0.375,
+            "TLKM": 1
+          }
+        }
+      },
+      "note": "Data uji QA / Test data",
+      "disclaimer": "Data uji QA / Test data"
+    }
+  }
+}

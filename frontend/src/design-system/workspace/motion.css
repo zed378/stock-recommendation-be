@@ -1,0 +1,24 @@
+:where(.workspace-shell, .workspace-overlay) :is(.ws-button, .ws-input, .ws-inline-control) {
+  transition-property: color, background-color, border-color, outline-color;
+  transition-duration: var(--ws-duration-feedback);
+  transition-timing-function: var(--ws-ease);
+}
+
+/* Entrances are opt-in. Safety controls and notices have no delayed default. */
+@keyframes workspace-section-enter {
+  from { transform: translateY(var(--ws-entrance-travel)); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.workspace-shell, .workspace-overlay) .ws-section-enter {
+    animation: workspace-section-enter var(--ws-duration-section) var(--ws-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.workspace-shell, .workspace-overlay) :is(.ws-button, .ws-input, .ws-inline-control, .ws-section-enter) {
+    animation: none;
+    transition: none;
+  }
+}

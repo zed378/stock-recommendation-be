@@ -1,0 +1,2300 @@
+diff --git a/frontend/src/components/EvidenceChart.tsx b/frontend/src/components/EvidenceChart.tsx
+index 10c2e86de4bdc024677ca908bd5e5c4fcce6a20c..2f8e8047d9d2b709e860435c7c49749c3e36554a 100644
+--- a/frontend/src/components/EvidenceChart.tsx
++++ b/frontend/src/components/EvidenceChart.tsx
+@@ -12,7 +12,8 @@ import { useI18n, type MessageKey } from "@/i18n/context";
+ import { Freshness, type PriceMetadata } from "@/components/Freshness";
+ import { syncChartMotion } from "@/components/chartMotion";
+ import { isMarketValue } from "@/components/market/values";
+-import { Card, Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
++import { Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
++import { ChartFrame } from "@/components/workspace/ChartFrame";
+ import { readToken, type TokenName } from "@/components/tokens";
+ 
+ interface Bar {
+@@ -195,34 +196,34 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
+ 
+   if (query.isLoading) {
+     return (
+-      <Card title={t("evidence.title")}>
++      <ChartFrame title={t("evidence.title")}>
+         <Loading />
+-      </Card>
++      </ChartFrame>
+     );
+   }
+   if (query.isError) {
+     return (
+-      <Card title={t("evidence.title")}>
++      <ChartFrame title={t("evidence.title")}>
+         <ErrorNote message={(query.error as Error).message} onRetry={() => query.refetch()} />
+-      </Card>
++      </ChartFrame>
+     );
+   }
+   if (!query.data) {
+     return (
+-      <Card title={t("evidence.title")}>
++      <ChartFrame title={t("evidence.title")}>
+         <Empty message={t("evidence.none")} hint={t("evidence.noneHint")} />
+-      </Card>
++      </ChartFrame>
+     );
+   }
+   if (!bars?.length) {
+     return (
+-      <Card title={t("evidence.title")}>
++      <ChartFrame title={t("evidence.title")}>
+         {rawBars?.length ? (
+           <Empty message={t("freshness.chartGaps")} />
+         ) : (
+           <Empty message={t("evidence.noBars")} hint={t("evidence.noBarsHint")} />
+         )}
+-      </Card>
++      </ChartFrame>
+     );
+   }
+ 
+@@ -232,21 +233,23 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
+   const conflictingMarks = marks.filter((mark) => mark.side === "conflicting");
+ 
+   return (
+-    <Card title={t("evidence.title")}>
+-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+-        <p className="text-sm text-muted">{t("evidence.intro")}</p>
+-        <p className="text-xs text-faint">
++    <ChartFrame
++      title={t("evidence.title")}
++      description={t("evidence.intro")}
++      meta={
++        <p className="text-xs text-muted">
+           <span>{t("evidence.generatedAt")}:</span>{" "}
+           <span className="font-mono tnum text-muted">
+             {query.data.generated_at ? dateTime(query.data.generated_at) : t("rec.timeUnknown")}
+           </span>
+         </p>
+-      </div>
++      }
++      legend={<Freshness label="freshness.chart" data={{ data_source: latest.data_source, latest_data_at: latest.t }} />}
++    >
+ 
+       {bars.length !== rawBars?.length && <p className="text-xs text-muted">{t("freshness.chartGaps")}</p>}
+-      <Freshness label="freshness.chart" data={{ data_source: latest.data_source, latest_data_at: latest.t }} />
+       <span role="img" aria-label={t("evidence.altText")} className="sr-only" />
+-      <div ref={container} className="w-full" />
++      <div ref={container} className="research-chart w-full" />
+ 
+       <Freshness label="rec.title" data={query.data.recommendation_provenance} />
+       <ul className="mt-3 space-y-1.5">
+@@ -313,6 +316,6 @@ export function EvidenceChart({ ticker }: { ticker: string }) {
+       )}
+ 
+       {query.data.caveat && <Caveat>{query.data.caveat}</Caveat>}
+-    </Card>
++    </ChartFrame>
+   );
+ }
+diff --git a/frontend/src/components/Freshness.tsx b/frontend/src/components/Freshness.tsx
+index 0e375dc07cc613cd6cda92b2f1a14569797ac85d..b557999e107855f6c71c62c9ee00faa77c4c694a 100644
+--- a/frontend/src/components/Freshness.tsx
++++ b/frontend/src/components/Freshness.tsx
+@@ -1,3 +1,4 @@
++import "./asset/workspace-research.css";
+ import type { components } from "@/api/schema";
+ import { useI18n, type MessageKey } from "@/i18n/context";
+ 
+@@ -34,7 +35,7 @@ export function Freshness({ data, holding, label }: Props) {
+   const timeLabel = holding ? "portfolio.holdingUpdated" : valid && session ? "freshness.session" : "freshness.time";
+ 
+   return (
+-    <span className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5 font-sans text-xs leading-relaxed text-muted wrap-anywhere">
++      <span className="ws-freshness mt-1 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5 font-sans text-xs leading-relaxed text-muted wrap-anywhere">
+       {label && <span className="font-medium text-ink">{t(label)}</span>}
+       <span>{t("freshness.source", { source: source || unknown })}</span>
+       <span>
+diff --git a/frontend/src/components/KronosForecastPanel.tsx b/frontend/src/components/KronosForecastPanel.tsx
+index 8502331fee080ff756a47d1f520ca5955ba31358..214e4e5d24976fa7834697c97aee68fcaebb2bb8 100644
+--- a/frontend/src/components/KronosForecastPanel.tsx
++++ b/frontend/src/components/KronosForecastPanel.tsx
+@@ -3,6 +3,8 @@ import { useMutation } from "@tanstack/react-query";
+ import { api, errorMessage } from "@/api/client";
+ import { useI18n, type MessageKey } from "@/i18n/context";
+ import { Freshness } from "@/components/Freshness";
++import { DataTableFrame } from "@/components/workspace/DataTableFrame";
++import { StatusBadge } from "@/components/workspace/StatusBadge";
+ import {
+   Button,
+   Card,
+@@ -76,14 +78,14 @@ export function KronosForecastPanel({
+ 
+   return (
+     <Card>
+-      <div className="space-y-4">
++      <div className="asset-research__stack">
+         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
+           <div className="min-w-0 flex-1 basis-60 space-y-1">
+             <div className="flex flex-wrap items-center gap-2">
+-              <span className="rounded border border-watch/40 bg-watch/10 px-2 py-0.5 text-xs font-medium text-watch">
++              <StatusBadge tone="warning">
+                 {t("kronos.badge")}
+-              </span>
+-              <h2 className="text-sm font-medium text-ink">{t("kronos.title")}</h2>
++              </StatusBadge>
++              <h2 className="research-section__title text-sm font-medium text-ink">{t("kronos.title")}</h2>
+             </div>
+             <p className="text-xs leading-relaxed text-faint">{t("kronos.subtitle")}</p>
+           </div>
+@@ -130,7 +132,7 @@ export function KronosForecastPanel({
+         )}
+ 
+         {!runForecast.isPending && forecast && (
+-          <div className="space-y-4">
++          <div className="asset-research__stack">
+             <Freshness data={forecast} label="freshness.priceData" />
+ 
+             {forecast.provider === "fixture" && (
+@@ -261,12 +263,7 @@ export function KronosForecastPanel({
+                 {t("kronos.tableEmpty")}
+               </p>
+             ) : (
+-              <div
+-                role="region"
+-                aria-label={t("kronos.tableCaption")}
+-                tabIndex={0}
+-                className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-rise"
+-              >
++              <DataTableFrame label={t("kronos.tableCaption")}>
+                 <table className="w-full min-w-[30rem] text-left text-xs">
+                   <caption className="sr-only">{t("kronos.tableCaption")}</caption>
+                   <thead>
+@@ -316,7 +313,7 @@ export function KronosForecastPanel({
+                     ))}
+                   </tbody>
+                 </table>
+-              </div>
++              </DataTableFrame>
+             )}
+           </div>
+         )}
+diff --git a/frontend/src/components/Layout.tsx b/frontend/src/components/Layout.tsx
+index e498cd6ae3777b70c9f087369f8c47beffbcfec6..2f3c4c7c40e7936c7448dd3e3930b78f0a6e9d8a 100644
+--- a/frontend/src/components/Layout.tsx
++++ b/frontend/src/components/Layout.tsx
+@@ -10,6 +10,8 @@ import { useSidebarVisible } from "@/components/useSidebarVisible";
+ import { useEvents } from "@/realtime/useEvents";
+ import { StateBar } from "@/trader/StateBar";
+ import { BrandMark, BrandWordmark } from "@/components/Brand";
++import { IconButton } from "@/components/workspace/IconButton";
++import "@/components/workspace/shell.css";
+ 
+ /**
+  * The application shell.
+@@ -29,6 +31,25 @@ export function Layout() {
+   useEvents(Boolean(user));
+ 
+   const [drawerOpen, setDrawerOpen] = useState(false);
++  const shell = useRef<HTMLDivElement>(null);
++  const stickyHeader = useRef<HTMLElement>(null);
++  useEffect(() => {
++    const header = stickyHeader.current;
++    if (!header) return;
++    // Locale and a wrapped Trader reason can both change the sticky obstruction.
++    const measure = () => {
++      const height = header.getBoundingClientRect().height;
++      if (height > 0) shell.current?.style.setProperty("--ws-sticky-header-height", `${height}px`);
++    };
++    measure();
++    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
++    observer?.observe(header);
++    window.addEventListener("resize", measure);
++    return () => {
++      observer?.disconnect();
++      window.removeEventListener("resize", measure);
++    };
++  }, []);
+   // The desktop column can be put away to give the page the whole width. The drawer on a narrow
+   // screen is a separate thing and is unaffected.
+   const sidebar = useSidebarVisible();
+@@ -45,17 +66,17 @@ export function Layout() {
+   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+ 
+   return (
+-    <div className="min-h-full lg:flex">
++    <div ref={shell} className="workspace-shell min-h-full lg:flex">
+       {/* A column on wide screens, a drawer below. Fixed rather than scrolling
+           with the page: navigation that scrolls away is navigation you have to
+           scroll back for. */}
+       {sidebar.visible && (
+         <aside
+           id="app-sidebar"
+-          className="hidden w-56 shrink-0 border-r border-line lg:block"
++          className="ws-sidebar hidden shrink-0 border-r border-line lg:block"
+         >
+-          <div className="sticky top-0 flex h-screen flex-col overflow-y-auto px-2">
+-            <div className="flex items-center justify-between pr-1">
++          <div className="ws-sidebar-scroll sticky top-0 flex h-screen flex-col overflow-y-auto px-2">
++            <div className="ws-sidebar-brand flex items-center justify-between pr-1">
+               <NavLink
+                 to="/"
+                 aria-label={t("app.shortName")}
+@@ -63,14 +84,14 @@ export function Layout() {
+               >
+                 <BrandWordmark className="h-8 w-28" />
+               </NavLink>
+-              <button
++              <IconButton
+                 ref={desktopToggle}
+                 type="button"
+                 onClick={sidebar.hide}
+-                aria-label={t("nav.hideMenu")}
++                label={t("nav.hideMenu")}
+                 aria-expanded
+                 aria-controls="app-sidebar"
+-                className="mt-3 cursor-pointer rounded-md p-1.5 text-faint transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
++                className="ws-header-icon text-muted"
+               >
+                 {/* Two chevrons pointing at the edge it folds into. */}
+                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+@@ -83,7 +104,7 @@ export function Layout() {
+                     strokeLinejoin="round"
+                   />
+                 </svg>
+-              </button>
++              </IconButton>
+             </div>
+             <SidebarNav />
+           </div>
+@@ -92,15 +113,15 @@ export function Layout() {
+ 
+       <SidebarDrawer open={drawerOpen} onClose={closeDrawer} />
+ 
+-      <div className="flex min-h-screen w-full min-w-0 flex-col">
+-        <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
+-          <div className="relative flex items-center gap-3 px-4 py-3 max-sm:gap-1 max-sm:px-2 max-sm:py-1.5">
+-            <button
++      <div className="ws-shell-body flex min-h-screen w-full min-w-0 flex-col">
++        <header ref={stickyHeader} className="ws-shell-header sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
++          <div className="ws-header-controls relative flex items-center gap-3 px-4 py-3 max-sm:gap-1 max-sm:px-2 max-sm:py-1.5">
++            <IconButton
+               onClick={() => setDrawerOpen(true)}
+-              aria-label={t("nav.openMenu")}
++              label={t("nav.openMenu")}
+               aria-haspopup="dialog"
+               aria-expanded={drawerOpen}
+-              className="rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-ink max-sm:inline-flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center lg:hidden"
++              className="ws-header-icon text-muted max-sm:inline-flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center lg:hidden"
+             >
+               {/* Drawn rather than imported: one glyph is not worth an icon
+                   dependency, and an emoji would inherit the platform's idea of
+@@ -113,18 +134,18 @@ export function Layout() {
+                   strokeLinecap="round"
+                 />
+               </svg>
+-            </button>
++            </IconButton>
+ 
+             {/* Brings the desktop column back. Only present while it is put away. */}
+             {!sidebar.visible && (
+-              <button
++              <IconButton
+                 ref={desktopToggle}
+                 type="button"
+                 onClick={sidebar.show}
+-                aria-label={t("nav.openMenu")}
++                label={t("nav.openMenu")}
+                 aria-expanded={false}
+                 aria-controls="app-sidebar"
+-                className="hidden cursor-pointer rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise lg:inline-flex"
++                className="ws-header-icon hidden text-muted lg:inline-flex"
+               >
+                 <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+                   <path
+@@ -134,7 +155,7 @@ export function Layout() {
+                     strokeLinecap="round"
+                   />
+                 </svg>
+-              </button>
++              </IconButton>
+             )}
+ 
+             <NavLink
+@@ -148,7 +169,7 @@ export function Layout() {
+               <span className="max-sm:hidden">{t("app.shortName")}</span>
+             </NavLink>
+ 
+-            <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-3 max-sm:gap-1">
++            <div className="ws-header-actions ml-auto flex min-w-0 flex-1 items-center justify-end gap-3 max-sm:gap-1">
+               {user && <TickerSearch />}
+               {user && <NotificationBell />}
+               <LocaleSwitch
+@@ -158,12 +179,12 @@ export function Layout() {
+               />
+               {user && (
+                 <>
+-                  <span className="hidden max-w-40 truncate text-xs text-faint md:inline">
++                  <span className="ws-header-email hidden max-w-40 truncate text-xs text-faint md:inline">
+                     {user.email}
+                   </span>
+                   <button
+                     onClick={signOut}
+-                    className="shrink-0 rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-ink max-sm:min-h-11 max-sm:px-2 max-sm:whitespace-nowrap"
++                    className="ws-sign-out shrink-0 rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-ink max-sm:min-h-11 max-sm:px-2 max-sm:whitespace-nowrap"
+                   >
+                     {t("nav.signOut")}
+                   </button>
+@@ -177,14 +198,14 @@ export function Layout() {
+         </header>
+ 
+         {/* Reverse tabbing must clear both the sticky header and the wrapped Trader status. */}
+-        <main className="w-full flex-1 px-4 py-6 [&_:focus]:scroll-mt-52 lg:[&_:focus]:scroll-mt-32">
+-          <div className="mx-auto max-w-6xl">
++        <main className="ws-main w-full flex-1 px-4 py-6">
++          <div className="ws-main-inner mx-auto">
+             <Outlet />
+           </div>
+         </main>
+ 
+-        <footer className="border-t border-line px-4 py-4">
+-          <p className="mx-auto max-w-6xl text-xs leading-relaxed text-faint">
++        <footer className="ws-shell-footer border-t border-line px-4 py-4">
++          <p className="ws-footer-copy mx-auto text-xs leading-relaxed text-faint">
+             <span className="font-medium text-muted">
+               {t("disclaimer.title")}.{" "}
+             </span>
+@@ -209,7 +230,7 @@ function LocaleSwitch({
+     <div
+       role="group"
+       aria-label={label}
+-      className="flex shrink-0 overflow-hidden rounded-md border border-line"
++      className="ws-locale-switch flex shrink-0 overflow-hidden rounded-md border border-line"
+     >
+       {(["id", "en"] as const).map((option) => (
+         <button
+diff --git a/frontend/src/components/MultiSelect.tsx b/frontend/src/components/MultiSelect.tsx
+index 4f3d55011dad8e3302ee1a83cd2b29c36bdf3a0e..93a0e1c995870c425643ff7bcd60494f9846fa6c 100644
+--- a/frontend/src/components/MultiSelect.tsx
++++ b/frontend/src/components/MultiSelect.tsx
+@@ -1,6 +1,7 @@
+-import { useEffect, useMemo, useRef, useState } from "react";
++import { useEffect, useId, useMemo, useRef, useState } from "react";
+ import { useI18n } from "@/i18n/context";
+ import { inputClass } from "@/components/primitives";
++import "./workspace/patterns.css";
+ 
+ /**
+  * Pick several from a long list, by typing.
+@@ -31,6 +32,7 @@ export function MultiSelect({
+   const [query, setQuery] = useState("");
+   const container = useRef<HTMLDivElement>(null);
+   const triggerRef = useRef<HTMLButtonElement>(null);
++  const menuId = useId();
+ 
+   // Closed by clicking away, which is what people do instead of finding the
+   // control again. Bound on the document rather than on a backdrop element so
+@@ -70,14 +72,15 @@ export function MultiSelect({
+   };
+ 
+   return (
+-    <div ref={container} className="relative">
++      <div ref={container} className="ws-multi-select relative">
+       <button
+         ref={triggerRef}
+         type="button"
+         aria-label={label}
+         aria-expanded={open}
++          aria-controls={open ? menuId : undefined}
+         onClick={() => setOpen((current) => !current)}
+-        className={`${inputClass} flex min-w-48 items-center gap-2 text-left`}
++          className={`${inputClass} ws-multi-select__trigger flex min-w-48 items-center gap-2 text-left`}
+       >
+         <span className="flex-1 truncate text-xs">
+           {selected.length === 0 ? (
+@@ -96,7 +99,7 @@ export function MultiSelect({
+       </button>
+ 
+       {open && (
+-        <div className="absolute z-20 mt-1 w-72 max-w-[80vw] rounded-lg border border-line bg-raised p-2 shadow-lg">
++          <div id={menuId} className="ws-multi-select__menu absolute z-20 mt-1 w-72 max-w-[80vw] rounded-lg border border-line bg-raised p-2 shadow-lg">
+           <input
+             autoFocus
+             className={`${inputClass} mb-2 text-xs`}
+@@ -110,26 +113,26 @@ export function MultiSelect({
+             <button
+               type="button"
+               onClick={() => onChange([])}
+-              className="mb-1 w-full rounded px-2 py-1 text-left text-xs text-faint hover:bg-hover hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise"
++                className="ws-multi-select__clear mb-1 w-full rounded px-2 py-1 text-left text-xs text-faint hover:bg-hover hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise"
+             >
+               {t("multiSelect.clear")}
+             </button>
+           )}
+ 
+-          <ul className="max-h-64 overflow-y-auto">
++            <ul className="ws-multi-select__options max-h-64 overflow-y-auto">
+             {matching.length === 0 ? (
+               <li className="px-2 py-1.5 text-xs text-faint">{t("multiSelect.noMatches")}</li>
+             ) : (
+               matching.map((option) => (
+                 <li key={option}>
+-                  <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs text-ink hover:bg-hover max-sm:min-h-11">
++                    <label className="ws-multi-select__option flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs text-ink hover:bg-hover max-sm:min-h-11">
+                     <input
+                       type="checkbox"
+                       className="accent-rise"
+                       checked={selected.includes(option)}
+                       onChange={() => toggle(option)}
+                     />
+-                    <span className="truncate">{option}</span>
++                      <span className="ws-multi-select__option-text truncate">{option}</span>
+                   </label>
+                 </li>
+               ))
+diff --git a/frontend/src/components/Notifications.tsx b/frontend/src/components/Notifications.tsx
+index 12ecdf5c3161c02a2a610274dd34d694d645042d..984ecc38e5a402988f7ddd6b8f2612dada96203f 100644
+--- a/frontend/src/components/Notifications.tsx
++++ b/frontend/src/components/Notifications.tsx
+@@ -5,6 +5,7 @@ import { api, errorMessage } from "@/api/client";
+ import { useI18n, type MessageKey } from "@/i18n/context";
+ import { Empty, ErrorNote, Loading } from "@/components/primitives";
+ import { isMuted, playChime, setMuted, unlockAudio } from "@/audio/chime";
++import { IconButton } from "@/components/workspace/IconButton";
+ 
+ /**
+  * The notification bell and its panel.
+@@ -141,13 +142,14 @@ export function NotificationBell() {
+         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+       }}
+     >
+-      <button
++      <IconButton
+         ref={bell}
+         type="button"
+         onClick={() => setOpen((was) => !was)}
+-        aria-label={count > 0 ? t("notif.unread", { count }) : t("notif.open")}
++        label={count > 0 ? t("notif.unread", { count }) : t("notif.open")}
++        aria-haspopup="dialog"
+         aria-expanded={open}
+-        className={`relative rounded-md px-2 py-1.5 transition-colors max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
++        className={`ws-header-icon relative transition-colors max-sm:inline-flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center ${
+           open ? "bg-hover text-ink" : "text-muted hover:bg-hover/60 hover:text-ink"
+         }`}
+       >
+@@ -167,7 +169,7 @@ export function NotificationBell() {
+             {count > 99 ? "99+" : count}
+           </span>
+         )}
+-      </button>
++      </IconButton>
+ 
+       {open && <NotificationPanel onClose={() => setOpen(false)} focusBell={() => bell.current?.focus()} />}
+     </div>
+@@ -222,9 +224,9 @@ function NotificationPanel({ onClose, focusBell }: { onClose: () => void; focusB
+     <div
+       role="dialog"
+       aria-label={t("notif.title")}
+-      className="z-30 overflow-hidden rounded-lg border border-line bg-surface shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:mt-0 max-sm:w-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[min(24rem,calc(100vw-2rem))]"
++      className="ws-notification-panel z-30 overflow-hidden rounded-lg border border-line bg-surface shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:mt-0 max-sm:w-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[min(24rem,calc(100vw-2rem))]"
+     >
+-      <div className="flex items-center gap-2 border-b border-line px-3 py-2">
++      <div className="ws-notification-heading flex items-center gap-2 border-b border-line px-3 py-2">
+         <span className="text-sm font-medium text-ink">{t("notif.title")}</span>
+         <div className="ml-auto flex items-center gap-3 max-sm:gap-1">
+           {unreadRows.length > 0 && (
+@@ -236,7 +238,7 @@ function NotificationPanel({ onClose, focusBell }: { onClose: () => void; focusB
+                 markAllRead.mutate();
+               }}
+               disabled={markAllRead.isPending}
+-              className="rounded px-1 text-xs text-muted transition-colors hover:text-ink disabled:opacity-50 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
++              className="ws-notification-action rounded px-1 text-xs text-muted transition-colors hover:text-ink disabled:opacity-50 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+             >
+               {t("notif.markAllRead")}
+             </button>
+@@ -246,7 +248,7 @@ function NotificationPanel({ onClose, focusBell }: { onClose: () => void; focusB
+       </div>
+ 
+       {updateError && <div role="alert"><ErrorNote message={updateError.message} /></div>}
+-      <div className="max-h-104 overflow-y-auto">
++      <div className="ws-notification-scroll max-h-104 overflow-y-auto">
+         {list.isLoading && <Loading label={t("common.loading")} />}
+         {list.error && (
+           <ErrorNote
+diff --git a/frontend/src/components/Pager.tsx b/frontend/src/components/Pager.tsx
+index 4f070f07224780c9c41f6f91db24a19c14c2ba06..b0a0f7139326000aa7b564292a131f0fda1af9f2 100644
+--- a/frontend/src/components/Pager.tsx
++++ b/frontend/src/components/Pager.tsx
+@@ -1,5 +1,6 @@
+ import { useI18n } from "@/i18n/context";
+ import { Button, inlineControlClass } from "@/components/primitives";
++import "./workspace/patterns.css";
+ 
+ /**
+  * Moving through a list, and saying how much of it you are looking at.
+@@ -41,8 +42,8 @@ export function Pager({
+   // control that appears only past some threshold makes "is that everything?"
+   // unanswerable on exactly the screens where it is cheapest to answer.
+   return (
+-    <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
+-      <span className="text-xs text-muted">
++      <div className="ws-pager mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
++        <span className="ws-pager__count text-xs text-muted">
+         {total === 0
+           ? t("pager.none")
+           : t("pager.range", {
+@@ -52,7 +53,7 @@ export function Pager({
+             })}
+       </span>
+ 
+-      <label className="flex items-center gap-1.5 text-xs text-faint">
++        <label className="ws-pager__size flex items-center gap-1.5 text-xs text-faint">
+         {t("pager.perPage")}
+         <select
+           className={`${inlineControlClass} py-0.5 text-xs`}
+@@ -72,7 +73,7 @@ export function Pager({
+         </select>
+       </label>
+ 
+-      <div className="ml-auto flex gap-2">
++        <div className="ws-pager__actions ml-auto flex gap-2">
+         <Button
+           size="sm"
+           variant="ghost"
+diff --git a/frontend/src/components/PriceChart.tsx b/frontend/src/components/PriceChart.tsx
+index f953ee62947c7bcb89a57d47187f7a63499a849e..d6f1002e09256c4a3fa66b33daeeae70b120d554 100644
+--- a/frontend/src/components/PriceChart.tsx
++++ b/frontend/src/components/PriceChart.tsx
+@@ -130,7 +130,7 @@ export function PriceChart({ candles, height = 420 }: { candles: Candle[]; heigh
+       {latest && latest !== candles.at(-1) && (
+         <Freshness label="freshness.chart" data={{ ...latest, latest_data_at: latest.timestamp }} />
+       )}
+-      {latest && <div ref={container} role="group" aria-label={t("asset.priceChart")} className="w-full" />}
++      {latest && <div ref={container} role="group" aria-label={t("asset.priceChart")} className="research-chart w-full" />}
+     </>
+   );
+ }
+diff --git a/frontend/src/components/Recommendation.tsx b/frontend/src/components/Recommendation.tsx
+index c168a87f116b38b32781ec97dcdfd2b41fb85fb8..487e64bc5c5170f1dac0e15effe2a9ad3d47bdc1 100644
+--- a/frontend/src/components/Recommendation.tsx
++++ b/frontend/src/components/Recommendation.tsx
+@@ -4,6 +4,7 @@ import { useI18n, type MessageKey } from "@/i18n/context";
+ import { Freshness } from "@/components/Freshness";
+ import { isMarketValue } from "@/components/market/values";
+ import { Caveat, ErrorNote, Loading, Stat } from "@/components/primitives";
++import { DataTableFrame } from "@/components/workspace/DataTableFrame";
+ 
+ type Rec = components["schemas"]["RecommendationResponse"];
+ 
+@@ -142,7 +143,7 @@ export function Recommendation({
+   const failedList = failed ?? [];
+ 
+   return (
+-    <article aria-label={t("rec.title")} className="space-y-4">
++    <article aria-label={t("rec.title")} className="research-report">
+       <EvidenceSection headingId={`${baseId}-stance`} title={t("rec.section.stance")}>
+         <div className="flex flex-wrap items-start gap-6">
+           <div className="min-w-0">
+@@ -221,7 +222,7 @@ export function Recommendation({
+         {rec.reasoning && (
+           <div className="mb-4 border-b border-line pb-4">
+             <p className="mb-1 text-xs text-faint">{t("rec.reasoning")}</p>
+-            <p className="text-sm leading-relaxed text-ink/90">{rec.reasoning}</p>
++            <p className="research-copy text-sm leading-relaxed text-ink/90">{rec.reasoning}</p>
+           </div>
+         )}
+ 
+@@ -410,13 +411,13 @@ function EvidenceSection({
+   children: ReactNode;
+ }) {
+   return (
+-    <section aria-labelledby={headingId} className="rounded-lg border border-line bg-raised">
+-      <header className="border-b border-line px-4 py-3">
+-        <h4 id={headingId} className="text-sm font-medium text-ink">
++    <section aria-labelledby={headingId} className="research-section rounded-lg border border-line bg-raised">
++      <header className="research-section__header border-b border-line px-4 py-3">
++        <h4 id={headingId} className="research-section__title text-sm font-medium text-ink">
+           {title}
+         </h4>
+       </header>
+-      <div className="p-4">{children}</div>
++      <div className="research-section__body p-4">{children}</div>
+     </section>
+   );
+ }
+@@ -583,32 +584,34 @@ function ConfidenceBasisSection({ basis }: { basis: Basis | null }) {
+       )}
+ 
+       {basis?.signals?.length ? (
+-        <div className="mt-4 overflow-x-auto border-t border-line pt-3">
++        <div className="mt-4 border-t border-line pt-3">
+           <p className="mb-2 text-xs text-faint">{t("rec.signals")}</p>
+-          <table className="w-full min-w-[20rem] text-sm">
+-            <thead>
+-              <tr className="text-left text-xs text-faint">
+-                <th className="pb-1.5 pr-4 font-medium">{t("rec.signal.agent")}</th>
+-                <th className="pb-1.5 pr-4 font-medium">{t("rec.signal.direction")}</th>
+-                <th className="pb-1.5 font-medium">{t("rec.signal.sufficiency")}</th>
+-              </tr>
+-            </thead>
+-            <tbody className="divide-y divide-line">
+-              {basis.signals.map((signal, index) => (
+-                <tr key={index}>
+-                  <td className="py-1.5 pr-4 font-mono text-xs text-ink">
+-                    {(signal.agent ?? t("rec.valueUnknown")).replace(/_/g, " ")}
+-                  </td>
+-                  <td className={`py-1.5 pr-4 text-xs ${directionTone(signal.direction)}`}>
+-                    {directionLabel(signal.direction)}
+-                  </td>
+-                  <td className="py-1.5 text-xs text-muted">
+-                    {sufficiencyLabel(signal.sufficiency)}
+-                  </td>
++          <DataTableFrame label={t("rec.signals")}>
++            <table className="w-full min-w-[20rem] text-sm">
++              <thead>
++                <tr className="text-left text-xs text-faint">
++                  <th scope="col" className="pb-1.5 pr-4 font-medium">{t("rec.signal.agent")}</th>
++                  <th scope="col" className="pb-1.5 pr-4 font-medium">{t("rec.signal.direction")}</th>
++                  <th scope="col" className="pb-1.5 font-medium">{t("rec.signal.sufficiency")}</th>
+                 </tr>
+-              ))}
+-            </tbody>
+-          </table>
++              </thead>
++              <tbody className="divide-y divide-line">
++                {basis.signals.map((signal, index) => (
++                  <tr key={index}>
++                    <td className="py-1.5 pr-4 font-mono text-xs text-ink">
++                      {(signal.agent ?? t("rec.valueUnknown")).replace(/_/g, " ")}
++                    </td>
++                    <td className={`py-1.5 pr-4 text-xs ${directionTone(signal.direction)}`}>
++                      {directionLabel(signal.direction)}
++                    </td>
++                    <td className="py-1.5 text-xs text-muted">
++                      {sufficiencyLabel(signal.sufficiency)}
++                    </td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </DataTableFrame>
+         </div>
+       ) : null}
+ 
+diff --git a/frontend/src/components/Sidebar.tsx b/frontend/src/components/Sidebar.tsx
+index c4623636612e9e35c440f1e47b4b46eda639406f..0e95b56549c9558dc702924745e8145fbf83af6a 100644
+--- a/frontend/src/components/Sidebar.tsx
++++ b/frontend/src/components/Sidebar.tsx
+@@ -43,7 +43,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+   }, [pathname, groups, expand]);
+ 
+   return (
+-    <nav aria-label={t("app.shortName")} className="flex flex-col gap-1 py-4">
++    <nav aria-label={t("app.shortName")} className="ws-navigation flex flex-col gap-1 py-4">
+       {groups.map((group) => {
+         const open = !(collapsed[group.label] ?? false);
+         const here = holdsCurrentPage(group);
+@@ -55,7 +55,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+               aria-expanded={open}
+               aria-controls={listId}
+               onClick={() => toggle(group.label)}
+-              className={`flex min-h-9 w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-[0.65rem] font-medium uppercase tracking-wider transition-colors hover:bg-hover/60 hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise max-sm:min-h-11 ${
++              className={`ws-nav-group flex min-h-9 w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-[0.65rem] font-medium uppercase tracking-wider transition-colors hover:bg-hover/60 hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise max-sm:min-h-11 ${
+                 here ? "text-muted" : "text-faint"
+               }`}
+             >
+@@ -83,7 +83,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+             </button>
+             {/* `hidden` rather than unmounting: the links leave the tab order and the
+                 accessibility tree while folded, and come back without a re-render cost. */}
+-            <ul id={listId} hidden={!open} className="mb-3 space-y-0.5">
++            <ul id={listId} hidden={!open} className="ws-nav-list mb-3 space-y-0.5">
+               {group.items.map((item) => (
+                 <li key={item.to}>
+                   <NavLink
+@@ -91,9 +91,9 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+                     end={item.end}
+                     onClick={onNavigate}
+                     className={({ isActive }) =>
+-                      `block rounded-md px-3 py-1.5 text-sm transition-colors max-sm:flex max-sm:min-h-11 max-sm:items-center ${
++                      `ws-nav-link block rounded-md px-3 py-1.5 text-sm transition-colors max-sm:flex max-sm:min-h-11 max-sm:items-center ${
+                         isActive
+-                          ? "bg-hover font-medium text-ink"
++                          ? "ws-nav-link--active bg-hover font-medium text-ink"
+                           : "text-muted hover:bg-hover/60 hover:text-ink"
+                       }`
+                     }
+@@ -151,7 +151,7 @@ export function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () =>
+   if (!open) return null;
+ 
+   return (
+-    <div className="fixed inset-0 z-30 lg:hidden">
++    <div className="ws-drawer fixed inset-0 z-30 lg:hidden">
+       <button
+         aria-hidden
+         tabIndex={-1}
+@@ -163,9 +163,9 @@ export function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () =>
+         role="dialog"
+         aria-modal="true"
+         aria-label={t("landing.nav.menu")}
+-        className="absolute inset-y-0 left-0 w-64 overflow-y-auto border-r border-line bg-surface px-2 shadow-xl"
++        className="ws-drawer-panel absolute inset-y-0 left-0 overflow-y-auto border-r border-line bg-surface px-2 shadow-xl"
+       >
+-        <div role="img" aria-label={t("app.shortName")} className="flex min-h-16 items-center px-3"><BrandWordmark /></div>
++        <div role="img" aria-label={t("app.shortName")} className="ws-drawer-brand flex min-h-16 items-center px-3"><BrandWordmark /></div>
+         <SidebarNav onNavigate={onClose} />
+       </div>
+     </div>
+diff --git a/frontend/src/components/TabStrip.tsx b/frontend/src/components/TabStrip.tsx
+index 4cf8f6453eba1db51ca93cfda4de1193cb4dbfca..af51e574f63d46547dbb50533b5f458c44a4f163 100644
+--- a/frontend/src/components/TabStrip.tsx
++++ b/frontend/src/components/TabStrip.tsx
+@@ -1,4 +1,5 @@
+ import { useEffect, useRef } from "react";
++import "./workspace/patterns.css";
+ 
+ export interface TabItem<T extends string> {
+   id: T;
+@@ -41,7 +42,7 @@ export function TabStrip<T extends string>({
+   return (
+     <nav
+       aria-label={label}
+-      className="flex gap-1 overflow-x-auto overscroll-x-contain border-b border-line"
++        className="ws-tab-strip flex gap-1 overflow-x-auto overscroll-x-contain border-b border-line"
+     >
+       {tabs.map((item) => {
+         const selected = active === item.id;
+@@ -57,7 +58,7 @@ export function TabStrip<T extends string>({
+               }
+             }}
+             onClick={() => onChange(item.id)}
+-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors sm:py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rise ${
++              className={`ws-tab-strip__tab shrink-0 whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors sm:py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rise ${
+               selected ? "border-rise text-ink" : "border-transparent text-muted hover:text-ink"
+             }`}
+           >
+diff --git a/frontend/src/components/TickerSearch.tsx b/frontend/src/components/TickerSearch.tsx
+index 9194a0a4177456b0392438c4d6b4291df01eb36e..a4aeb5a64e0da634624ff45d6554577d2c41a07f 100644
+--- a/frontend/src/components/TickerSearch.tsx
++++ b/frontend/src/components/TickerSearch.tsx
+@@ -6,6 +6,7 @@ import { api, errorMessage } from "@/api/client";
+ import { useI18n } from "@/i18n/context";
+ import { Button, Spinner } from "@/components/primitives";
+ import { useDialogFocus } from "@/components/useDialogFocus";
++import { IconButton } from "@/components/workspace/IconButton";
+ 
+ const SEARCH_LIMIT = 15;
+ const DEBOUNCE_MS = 180;
+@@ -332,7 +333,7 @@ export function TickerSearch() {
+     <>
+       <div
+         ref={desktopContainerRef}
+-        className="relative hidden min-w-0 flex-1 max-w-xs sm:block"
++        className="ws-ticker-search relative hidden min-w-0 flex-1 max-w-xs sm:block"
+         onBlur={(event) => {
+           if (!event.currentTarget.contains(event.relatedTarget)) {
+             shortcutOrigin.current = null;
+@@ -397,27 +398,27 @@ export function TickerSearch() {
+         </div>
+ 
+         {desktopOpen && (
+-          <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg">
++          <div className="ws-search-results absolute left-0 right-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg">
+             {renderPanelContent(desktopListId, false)}
+           </div>
+         )}
+       </div>
+ 
+-      <button
++      <IconButton
+         ref={mobileTriggerRef}
+         type="button"
+-        aria-label={t("search.open")}
++        label={t("search.open")}
+         aria-expanded={mobileOpen}
+         aria-controls={mobileDialogId}
+         onClick={() => setMobileOpen(true)}
+-        className="inline-flex shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise sm:hidden max-sm:size-11 max-sm:shrink-0"
++        className="ws-header-icon inline-flex shrink-0 items-center justify-center text-muted sm:hidden max-sm:size-11 max-sm:shrink-0"
+       >
+         <SearchIcon className="h-4 w-4" />
+-      </button>
++      </IconButton>
+ 
+       {mobileOpen &&
+         createPortal(
+-          <div className="fixed inset-0 z-50 sm:hidden">
++          <div className="workspace-overlay ws-search-overlay fixed inset-0 z-50 sm:hidden">
+             <button
+               type="button"
+               aria-hidden="true"
+diff --git a/frontend/src/components/Toasts.tsx b/frontend/src/components/Toasts.tsx
+index ac8cda4d2e76f9d2bcad1451a37c8d9b866e0e91..667f43db091fabec11073892c5f1e67ce8c7a48d 100644
+--- a/frontend/src/components/Toasts.tsx
++++ b/frontend/src/components/Toasts.tsx
+@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
+ import { createPortal } from "react-dom";
+ import { ToastContext, type Toast } from "@/components/toastContext";
+ import { useI18n } from "@/i18n/context";
++import "./workspace/patterns.css";
+ 
+ /**
+  * Transient messages in the top-right corner.
+@@ -50,7 +51,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
+           // that finished, not something that needs acting on, and interrupting
+           // a screen reader mid-sentence for it would be rude.
+           aria-live="polite"
+-          className="pointer-events-none fixed right-4 top-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2"
++          className="workspace-overlay ws-toasts pointer-events-none fixed right-4 top-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2"
+         >
+           {toasts.map((toast) => (
+             <ToastCard key={toast.id} toast={toast} onDismiss={() => dismiss(toast.id)} />
+@@ -73,7 +74,7 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
+ 
+   return (
+     <div
+-      className={`pointer-events-auto rounded-lg border ${accent} bg-raised/95 p-3 shadow-lg backdrop-blur`}
++      className={`ws-toast pointer-events-auto rounded-lg border ${accent} bg-raised/95 p-3 shadow-lg backdrop-blur`}
+     >
+       <div className="flex items-start gap-3">
+         <div className="min-w-0 flex-1">
+@@ -83,9 +84,10 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
+           )}
+         </div>
+         <button
++          type="button"
+           onClick={onDismiss}
+           aria-label={t("common.dismissToast")}
+-          className="shrink-0 rounded px-1 text-faint transition-colors hover:text-ink max-sm:size-11"
++          className="ws-toast__dismiss shrink-0 rounded px-1 text-faint transition-colors hover:text-ink max-sm:size-11"
+         >
+           ×
+         </button>
+diff --git a/frontend/src/components/TradingAgentsPanel.tsx b/frontend/src/components/TradingAgentsPanel.tsx
+index 55aaaa131070276f5ecee602a74d15105b24be7f..915b687e44d056451b33768e49e6335cb7ea761a 100644
+--- a/frontend/src/components/TradingAgentsPanel.tsx
++++ b/frontend/src/components/TradingAgentsPanel.tsx
+@@ -185,11 +185,11 @@ export function TradingAgentsPanel({
+   );
+ 
+   return (
+-    <section className="space-y-4">
+-      <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-raised p-4">
++    <section className="research-report research-trace">
++      <div className="research-trace__header flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-raised p-4">
+         <div className="min-w-0 flex-1 basis-64">
+-          <h3 className="text-sm font-medium text-ink">{t("agents.title")}</h3>
+-          <p className="mt-1 text-xs leading-relaxed text-muted">{t("agents.subtitle")}</p>
++          <h3 className="research-section__title text-sm font-medium text-ink">{t("agents.title")}</h3>
++          <p className="research-copy mt-1 text-xs leading-relaxed text-muted">{t("agents.subtitle")}</p>
+           <p className="mt-1 text-xs text-faint">{t("agents.decisionsMovedNote")}</p>
+           <Freshness data={provenance} label="freshness.priceData" />
+         </div>
+@@ -254,13 +254,13 @@ export function TradingAgentsPanel({
+             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+               <div className="min-w-0 rounded-md border border-line bg-surface p-3">
+                 <p className="mb-1 text-xs font-medium text-rise">{t("agents.bullSummary")}</p>
+-                <p className="text-xs leading-relaxed text-ink/90">
++                <p className="research-copy text-xs leading-relaxed text-ink/90">
+                   {data.research_manager?.bull_case_summary || t("asset.missingValue")}
+                 </p>
+               </div>
+               <div className="min-w-0 rounded-md border border-line bg-surface p-3">
+                 <p className="mb-1 text-xs font-medium text-fall">{t("agents.bearSummary")}</p>
+-                <p className="text-xs leading-relaxed text-ink/90">
++                <p className="research-copy text-xs leading-relaxed text-ink/90">
+                   {data.research_manager?.bear_case_summary || t("asset.missingValue")}
+                 </p>
+               </div>
+@@ -295,12 +295,12 @@ export function TradingAgentsPanel({
+                           )}
+                         </div>
+                         {turn.thesis && (
+-                          <p className="leading-relaxed text-ink/90">{turn.thesis}</p>
++                          <p className="research-copy leading-relaxed text-ink/90">{turn.thesis}</p>
+                         )}
+                         {turn.key_arguments && turn.key_arguments.length > 0 && (
+                           <div>
+                             <p className="mb-1 text-faint">{t("agents.keyArguments")}</p>
+-                            <ul className="list-disc space-y-1 pl-4 text-muted">
++                            <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
+                               {turn.key_arguments.map((arg, i) => (
+                                 <li key={i}>{arg}</li>
+                               ))}
+@@ -312,7 +312,7 @@ export function TradingAgentsPanel({
+                             <p className="mb-1 font-medium text-watch">
+                               {t("agents.counterPoints")}
+                             </p>
+-                            <ul className="list-disc space-y-1 pl-4 text-muted">
++                            <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
+                               {turn.counter_points.map((point, i) => (
+                                 <li key={i}>{point}</li>
+                               ))}
+@@ -354,7 +354,7 @@ export function TradingAgentsPanel({
+         >
+           <div className="space-y-3 text-xs">
+             {data.research_manager.investment_plan && (
+-              <p className="text-sm leading-relaxed text-ink/90">
++              <p className="research-copy text-sm leading-relaxed text-ink/90">
+                 {data.research_manager.investment_plan}
+               </p>
+             )}
+@@ -365,7 +365,7 @@ export function TradingAgentsPanel({
+                     <p className="mb-1 font-medium text-rise">
+                       {t("agents.researchManager.catalysts")}
+                     </p>
+-                    <ul className="list-disc space-y-1 pl-4 text-muted">
++                    <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
+                       {data.research_manager.key_catalysts.map((item, idx) => (
+                         <li key={idx}>{item}</li>
+                       ))}
+@@ -378,7 +378,7 @@ export function TradingAgentsPanel({
+                     <p className="mb-1 font-medium text-fall">
+                       {t("agents.researchManager.risks")}
+                     </p>
+-                    <ul className="list-disc space-y-1 pl-4 text-muted">
++                    <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
+                       {data.research_manager.key_risks.map((item, idx) => (
+                         <li key={idx}>{item}</li>
+                       ))}
+@@ -419,7 +419,7 @@ export function TradingAgentsPanel({
+             >
+               <div className="space-y-3 text-xs">
+                 {data.trader_proposal.thesis && (
+-                  <p className="text-sm leading-relaxed text-ink/90">
++                  <p className="research-copy text-sm leading-relaxed text-ink/90">
+                     {data.trader_proposal.thesis}
+                   </p>
+                 )}
+@@ -428,7 +428,7 @@ export function TradingAgentsPanel({
+                     <p className="mb-0.5 font-medium text-muted">
+                       {t("agents.trader.sizing")}
+                     </p>
+-                    <p className="leading-relaxed text-muted">
++                    <p className="research-copy leading-relaxed text-muted">
+                       {data.trader_proposal.position_sizing_note}
+                     </p>
+                   </div>
+@@ -439,7 +439,7 @@ export function TradingAgentsPanel({
+                       <p className="mb-1 font-medium text-watch">
+                         {t("agents.trader.invalidation")}
+                       </p>
+-                      <ul className="list-disc space-y-1 pl-4 text-muted">
++                      <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
+                         {data.trader_proposal.invalidation_conditions.map((item, idx) => (
+                           <li key={idx}>{item}</li>
+                         ))}
+@@ -496,12 +496,12 @@ export function TradingAgentsPanel({
+                       </p>
+                     )}
+                     {turn.evaluation && (
+-                      <p className="leading-relaxed text-ink/90">{turn.evaluation}</p>
++                      <p className="research-copy leading-relaxed text-ink/90">{turn.evaluation}</p>
+                     )}
+                     {turn.risk_arguments && turn.risk_arguments.length > 0 && (
+                       <div>
+                         <p className="mb-1 text-faint">{t("agents.risk.arguments")}</p>
+-                        <ul className="list-disc space-y-1 pl-4 text-muted">
++                        <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
+                           {turn.risk_arguments.map((arg, i) => (
+                             <li key={i}>{arg}</li>
+                           ))}
+@@ -512,7 +512,7 @@ export function TradingAgentsPanel({
+                       turn.recommended_adjustments.length > 0 && (
+                         <div className="border-t border-line pt-2">
+                           <p className="mb-1 text-faint">{t("agents.risk.adjustments")}</p>
+-                          <ul className="list-disc space-y-1 pl-4 text-muted">
++                          <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
+                             {turn.recommended_adjustments.map((adj, i) => (
+                               <li key={i}>{adj}</li>
+                             ))}
+@@ -547,7 +547,7 @@ export function TradingAgentsPanel({
+         >
+           <div className="space-y-3 text-xs">
+             {data.portfolio_manager.decision_summary && (
+-              <p className="text-sm leading-relaxed text-ink/90">
++              <p className="research-copy text-sm leading-relaxed text-ink/90">
+                 {data.portfolio_manager.decision_summary}
+               </p>
+             )}
+@@ -556,7 +556,7 @@ export function TradingAgentsPanel({
+                 <p className="mb-0.5 font-medium text-muted">
+                   {t("agents.final.rationale")}
+                 </p>
+-                <p className="leading-relaxed text-muted">
++                <p className="research-copy leading-relaxed text-muted">
+                   {data.portfolio_manager.risk_adjusted_rationale}
+                 </p>
+               </div>
+@@ -567,7 +567,7 @@ export function TradingAgentsPanel({
+                   <p className="mb-1 font-medium text-ink">
+                     {t("agents.final.keyConditions")}
+                   </p>
+-                  <ul className="list-disc space-y-1 pl-4 text-muted">
++                  <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
+                     {data.portfolio_manager.key_conditions.map((item, idx) => (
+                       <li key={idx}>{item}</li>
+                     ))}
+@@ -580,7 +580,7 @@ export function TradingAgentsPanel({
+                   <p className="mb-1 font-medium text-ink">
+                     {t("agents.final.lessonsApplied")}
+                   </p>
+-                  <ul className="list-disc space-y-1 pl-4 text-muted">
++                  <ul className="research-copy list-disc space-y-1 pl-4 text-muted">
+                     {data.portfolio_manager.lessons_applied.map((item, idx) => (
+                       <li key={idx}>{item}</li>
+                     ))}
+@@ -632,7 +632,7 @@ export function TradingAgentsPanel({
+                       </span>
+                     </div>
+                     {lesson.lesson && (
+-                      <p className="leading-relaxed text-muted">{lesson.lesson}</p>
++                      <p className="research-copy leading-relaxed text-muted">{lesson.lesson}</p>
+                     )}
+                   </li>
+                 );
+diff --git a/frontend/src/components/__tests__/DesignTokens.test.ts b/frontend/src/components/__tests__/DesignTokens.test.ts
+index 2bc7045dcb6611d5f85992c6ae66f277b9dc5d9a..8807210164398570e3f8091eae17fe36608f0dd1 100644
+--- a/frontend/src/components/__tests__/DesignTokens.test.ts
++++ b/frontend/src/components/__tests__/DesignTokens.test.ts
+@@ -208,6 +208,11 @@ describe("self-hosted typography in index.css", () => {
+ describe("primitives.tsx text and focus contrast", () => {
+   const colors = readColorTokens(indexCss);
+ 
++  it("keeps disabled control text readable with a visible boundary on its raised background", () => {
++    expect(contrastRatio(colors.muted, colors.hover)).toBeGreaterThanOrEqual(4.5);
++    expect(contrastRatio(colors.faint, colors.hover)).toBeGreaterThanOrEqual(3);
++  });
++
+   it("does not dim fall text below WCAG AA in Button or ErrorNote", () => {
+     expect(primitivesSource).not.toContain("text-fall/80");
+     expect(primitivesSource).not.toContain("text-fall/90");
+diff --git a/frontend/src/components/asset/AssetDecisionsTab.tsx b/frontend/src/components/asset/AssetDecisionsTab.tsx
+index 55c79cebc014e8524fb74c33fe33b99cf1d2570a..84c144243f383713ab17c9ce24a83a1cc39d2e2a 100644
+--- a/frontend/src/components/asset/AssetDecisionsTab.tsx
++++ b/frontend/src/components/asset/AssetDecisionsTab.tsx
+@@ -1,4 +1,5 @@
+ import { Freshness } from "@/components/Freshness";
++import { StatusBadge, type StatusBadgeProps } from "@/components/workspace/StatusBadge";
+ import { isMarketValue } from "@/components/market/values";
+ import { useState } from "react";
+ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+@@ -19,11 +20,11 @@ type TradingDecision = components["schemas"]["TradingDecisionResponse"];
+ 
+ type StatusFilter = "all" | "settled" | "pending";
+ 
+-function outcomeTone(label: string | null | undefined, settled: boolean): string {
+-  if (!settled) return "border-watch/30 bg-watch/5 text-watch";
+-  if (label === "aligned") return "border-rise/30 bg-rise/5 text-rise";
+-  if (label === "diverged") return "border-fall/30 bg-fall/5 text-fall";
+-  return "border-line bg-surface text-muted";
++function outcomeTone(label: string | null | undefined, settled: boolean): StatusBadgeProps["tone"] {
++  if (!settled) return "warning";
++  if (label === "aligned") return "positive";
++  if (label === "diverged") return "negative";
++  return "neutral";
+ }
+ 
+ export function AssetDecisionsTab({
+@@ -248,14 +249,9 @@ export function AssetDecisionsTab({
+                     <span className="text-sm font-medium text-ink">
+                       {ratingText(row.final_rating)}
+                     </span>
+-                    <span
+-                      className={`rounded border px-2 py-0.5 text-xs ${outcomeTone(
+-                        row.outcome_label,
+-                        settled,
+-                      )}`}
+-                    >
++                    <StatusBadge tone={outcomeTone(row.outcome_label, settled)}>
+                       {outcomeText(row)}
+-                    </span>
++                    </StatusBadge>
+                   </div>
+                   <span className="text-xs text-faint">
+                     {date(row.trade_date)}
+@@ -314,7 +310,7 @@ export function AssetDecisionsTab({
+                   <p className="text-xs text-watch">{t("decisions.cannotSettleNoEntry")}</p>
+                 )}
+ 
+-                <p className="text-sm leading-relaxed text-ink/90">{row.portfolio_decision}</p>
++                <p className="research-decision__copy text-sm leading-relaxed text-ink/90">{row.portfolio_decision}</p>
+ 
+                 {row.reflection_lesson ? (
+                   <div className="rounded-md border border-line bg-surface px-3 py-2 text-xs leading-relaxed text-muted">
+diff --git a/frontend/src/components/asset/AssetForecastTab.tsx b/frontend/src/components/asset/AssetForecastTab.tsx
+index f89b2eca12239b480a0779c81d8610d062043ce1..b99896f082d2390c07872d956e79e4668954bc05 100644
+--- a/frontend/src/components/asset/AssetForecastTab.tsx
++++ b/frontend/src/components/asset/AssetForecastTab.tsx
+@@ -26,7 +26,7 @@ export function AssetForecastTab({
+   }
+ 
+   return (
+-    <div className="space-y-4">
++    <div className="asset-research__stack">
+       <Caveat>{t("forecast.disclaimer", { timeframe })}</Caveat>
+       <KronosForecastPanel ticker={ticker} timeframe={timeframe} />
+     </div>
+diff --git a/frontend/src/components/asset/AssetFundamentalsTab.tsx b/frontend/src/components/asset/AssetFundamentalsTab.tsx
+index bacece603bd8903f4915d7d304a8543ad808286b..1ee593c4bd66d585524f30497d4824a73ba94617 100644
+--- a/frontend/src/components/asset/AssetFundamentalsTab.tsx
++++ b/frontend/src/components/asset/AssetFundamentalsTab.tsx
+@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+ import { api, errorMessage } from "@/api/client";
+ import { useI18n, type MessageKey } from "@/i18n/context";
+ import { Button, Card, Caveat, Empty, ErrorNote, Loading } from "@/components/primitives";
++import { DataTableFrame } from "@/components/workspace/DataTableFrame";
+ 
+ const isRatio = (metric: string) =>
+   /(ratio|margin|return_on|growth|yield|to_book|to_ebitda|to_revenue|to_sales|beta|_pe$|^pe_)/.test(
+@@ -91,15 +92,15 @@ export function AssetFundamentalsTab({
+           <ErrorNote message={(ingest.error as Error).message} />
+         </div>
+       )}
+-      <div className="overflow-x-auto">
+-        <table className="w-full text-sm">
++      <DataTableFrame label={t("fundamentals.title")}>
++        <table className="w-full min-w-[36rem] text-sm">
+           <thead>
+             <tr className="border-b border-line text-left text-xs text-faint">
+-              <th className="pb-2 pr-4 font-medium">{t("fundamentals.metric")}</th>
+-              <th className="pb-2 pr-4 text-right font-medium">{t("fundamentals.value")}</th>
+-              <th className="pb-2 pr-4 font-medium">{t("fundamentals.period")}</th>
+-              <th className="pb-2 pr-4 font-medium">{t("fundamentals.basis")}</th>
+-              <th className="pb-2 font-medium">{t("fundamentals.source")}</th>
++              <th scope="col" className="pb-2 pr-4 font-medium">{t("fundamentals.metric")}</th>
++              <th scope="col" className="pb-2 pr-4 text-right font-medium">{t("fundamentals.value")}</th>
++              <th scope="col" className="pb-2 pr-4 font-medium">{t("fundamentals.period")}</th>
++              <th scope="col" className="pb-2 pr-4 font-medium">{t("fundamentals.basis")}</th>
++              <th scope="col" className="pb-2 font-medium">{t("fundamentals.source")}</th>
+             </tr>
+           </thead>
+           <tbody className="divide-y divide-line">
+@@ -124,7 +125,7 @@ export function AssetFundamentalsTab({
+             ))}
+           </tbody>
+         </table>
+-      </div>
++      </DataTableFrame>
+ 
+       {/* Shown only when it applies so it does not turn into skipped boilerplate. */}
+       {hasYtd && <Caveat>{t("fundamentals.basisNote")}</Caveat>}
+diff --git a/frontend/src/components/asset/AssetNewsTab.tsx b/frontend/src/components/asset/AssetNewsTab.tsx
+index aa25196caf812919f8d3f1b72ffcc71649e37e88..fd234eb68d01307847ace503f45235122bc96967 100644
+--- a/frontend/src/components/asset/AssetNewsTab.tsx
++++ b/frontend/src/components/asset/AssetNewsTab.tsx
+@@ -46,39 +46,39 @@ export function AssetNewsTab({
+ 
+   return (
+     <Card>
+-      <ul className="divide-y divide-line">
++      <ul className="research-news divide-y divide-line">
+         {query.data.map((item, index) => {
+           const others = ((item.tickers as string[]) ?? []).filter((code) => code !== ticker);
+           const matched = item.matched_on as { method: string; text: string } | null;
+           const url = String(item.source_url ?? "");
+           return (
+-            <li key={index} className="py-3 first:pt-0 last:pb-0">
+-              <div className="flex items-baseline justify-between gap-4">
++            <li key={index} className="py-4 first:pt-0 last:pb-0">
++              <div className="research-news__heading">
+                 {url ? (
+                   <a
+                     href={url}
+                     target="_blank"
+                     rel="noreferrer noopener"
+-                    className="text-sm text-ink/90 hover:text-rise max-sm:min-h-11 max-sm:min-w-11"
++                    className="research-news__headline text-sm text-ink/90 hover:text-rise max-sm:min-h-11 max-sm:min-w-11"
+                   >
+                     {String(item.headline ?? "")}
+                   </a>
+                 ) : (
+-                  <p className="text-sm text-ink/90">{String(item.headline ?? "")}</p>
++                  <p className="research-news__headline text-sm text-ink/90">{String(item.headline ?? "")}</p>
+                 )}
+-                <span className="shrink-0 text-xs text-faint">
++                <time dateTime={String(item.published_at ?? "")} className="text-xs text-muted">
+                   {dateTime(String(item.published_at ?? ""))}
+-                </span>
++                </time>
+               </div>
+ 
+               {item.summary ? (
+-                <p className="mt-1 text-xs leading-relaxed text-muted">
++                <p className="research-news__summary mt-1 text-xs leading-relaxed text-muted">
+                   {String(item.summary)}
+                 </p>
+               ) : null}
+ 
+               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+-                <span className="font-mono text-xs text-faint">{String(item.source ?? "")}</span>
++                <span className="font-mono text-xs text-muted wrap-anywhere">{String(item.source ?? "")}</span>
+ 
+                 {matched && (
+                   <span className="text-xs text-faint" title={matched.text}>
+diff --git a/frontend/src/components/asset/AssetOverviewTab.tsx b/frontend/src/components/asset/AssetOverviewTab.tsx
+index ef94f31c9941b5fcad45815397dc1faa52933f83..a1ed19b55f9769b9aa8637945545f52564d3dbfe 100644
+--- a/frontend/src/components/asset/AssetOverviewTab.tsx
++++ b/frontend/src/components/asset/AssetOverviewTab.tsx
+@@ -1,9 +1,10 @@
+-import { Button, Card, Empty, ErrorNote, Loading } from "@/components/primitives";
++import { Button, Empty, ErrorNote, Loading } from "@/components/primitives";
+ import { PriceChart } from "@/components/PriceChart";
+ import { Strategy } from "@/components/Strategy";
+ import { EvidenceChart } from "@/components/EvidenceChart";
+ import type { components } from "@/api/schema";
+ import { useI18n } from "@/i18n/context";
++import { ChartFrame } from "@/components/workspace/ChartFrame";
+ 
+ type Candle = components["schemas"]["CandleResponse"];
+ 
+@@ -31,7 +32,10 @@ export function AssetPriceCard({
+   const { t } = useI18n();
+ 
+   return (
+-    <Card>
++    <ChartFrame
++      title={t("asset.priceChart")}
++      meta={<span className="font-mono">{ticker.toUpperCase()}</span>}
++    >
+       {isLoading ? (
+         <Loading />
+       ) : unregistered ? (
+@@ -52,13 +56,13 @@ export function AssetPriceCard({
+       ) : (
+         <PriceChart candles={candles} />
+       )}
+-    </Card>
++    </ChartFrame>
+   );
+ }
+ 
+ export function AssetStrategySection({ ticker }: { ticker: string }) {
+   return (
+-    <div className="space-y-6">
++    <div className="asset-research__stack">
+       <Strategy ticker={ticker} />
+       <EvidenceChart ticker={ticker} />
+     </div>
+@@ -87,7 +91,7 @@ export function AssetOverviewTab({
+   onIngest: () => void;
+ }) {
+   return (
+-    <div className="space-y-6">
++    <div className="asset-research__stack">
+       <AssetPriceCard
+         ticker={ticker}
+         candles={candles}
+diff --git a/frontend/src/components/asset/__tests__/AssetDetail.test.tsx b/frontend/src/components/asset/__tests__/AssetDetail.test.tsx
+index a27fac2d0009540a94e958bddc2724433d4677ea..f0465dfda355c2213bb6fa6f2471cf925d40e2e8 100644
+--- a/frontend/src/components/asset/__tests__/AssetDetail.test.tsx
++++ b/frontend/src/components/asset/__tests__/AssetDetail.test.tsx
+@@ -1,5 +1,5 @@
+ import "@testing-library/jest-dom/vitest";
+-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
++import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+@@ -80,7 +80,7 @@ function LocationEcho() {
+   return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
+ }
+ 
+-function renderAsset(initialEntry: string) {
++function renderAsset(initialEntry: string, nextEntry?: string) {
+   const qc = new QueryClient({
+     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+   });
+@@ -88,6 +88,7 @@ function renderAsset(initialEntry: string) {
+     <QueryClientProvider client={qc}>
+       <I18nProvider>
+         <MemoryRouter initialEntries={[initialEntry]}>
++          {nextEntry && <Link to={nextEntry}>Next issuer</Link>}
+           <Routes>
+             <Route
+               path="/assets/:ticker"
+@@ -197,6 +198,50 @@ afterEach(() => {
+ });
+ 
+ describe("AssetDetail workspace tabs", () => {
++  it("updates issuer context and forecast inputs together after changing ticker", async () => {
++    renderAsset("/assets/BBCA?tab=forecast", "/assets/TLKM?from=picks&tab=forecast");
++    expect(await screen.findByTestId("mock-kronos")).toHaveTextContent("BBCA:1d");
++    fireEvent.click(screen.getByRole("button", { name: /^1w$/ }));
++    fireEvent.click(screen.getByRole("link", { name: "Next issuer" }));
++    expect(await screen.findByRole("heading", { level: 1, name: "TLKM" })).toBeVisible();
++    expect(await screen.findByTestId("mock-kronos")).toHaveTextContent("TLKM:1w");
++    await waitFor(() => expect(mockGet).toHaveBeenCalledWith("/assets/{ticker}/candles", {
++      params: { path: { ticker: "TLKM" }, query: { timeframe: "1w", limit: 400 } },
++    }));
++  });
++
++  it.each([
++    ["overview", "Overview"],
++    ["technical", "Technical"],
++    ["fundamental", "Fundamental"],
++    ["analysis", "AI analysis"],
++    ["forecast", "Forecast"],
++    ["news", "News"],
++    ["decisions", "Decisions"],
++  ])("keeps the direct %s link selected after a reload", async (tab, label) => {
++    const first = renderAsset(`/assets/BBCA?from=picks&tab=${tab}`);
++    expect(screen.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
++    expect(screen.getByRole("tabpanel")).toHaveAttribute("id", `asset-tabpanel-${tab}`);
++    first.unmount();
++
++    renderAsset(`/assets/BBCA?from=picks&tab=${tab}`);
++    expect(screen.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
++    expect(screen.getByTestId("location")).toHaveTextContent(`from=picks&tab=${tab}`);
++    await waitFor(() => expect(mockGet).toHaveBeenCalled());
++  });
++
++  it("keeps the selected timeframe when moving from technical research to forecast", async () => {
++    renderAsset("/assets/BBCA?from=picks&tab=technical");
++    expect(await screen.findByText("Source: indicator-feed")).toBeVisible();
++    fireEvent.click(screen.getByRole("button", { name: /^1w$/ }));
++    await waitFor(() => expect(mockGet).toHaveBeenCalledWith("/assets/{ticker}/indicators", {
++      params: { path: { ticker: "BBCA" }, query: { timeframe: "1w" } },
++    }));
++    fireEvent.click(screen.getByRole("tab", { name: "Forecast" }));
++    expect(await screen.findByTestId("mock-kronos")).toHaveTextContent("BBCA:1w");
++    expect(screen.getByTestId("location")).toHaveTextContent("from=picks&tab=forecast");
++  });
++
+   it.each([
+     [{ ticker: "BBCA" }, "Issuer added. Session count unavailable."],
+     [{ ticker: "BBCA", seeded_bars: 0 }, "Added, 0 sessions loaded from the exchange records"],
+@@ -211,7 +256,7 @@ describe("AssetDetail workspace tabs", () => {
+   it("shows the IDX session without treating its midnight bar key as a trade time", async () => {
+     mockGet.mockResolvedValueOnce({ data: [{ ...sampleCandles[1], data_source: "idx_trading_summary" }] });
+     renderAsset("/assets/BBCA");
+-    const header = screen.getByRole("banner");
++    const header = screen.getByRole("banner", { name: "BBCA" });
+     expect(await screen.findByText("Source: IDX trading summary")).toBeVisible();
+     expect(header).toHaveTextContent("Session: Dec 30, 2026");
+     expect(header.querySelector("time")).toHaveAttribute("datetime", "2026-12-30");
+@@ -219,7 +264,7 @@ describe("AssetDetail workspace tabs", () => {
+ 
+   it("keeps the latest candle and indicator snapshot tied to their own prices", async () => {
+     renderAsset("/assets/BBCA?tab=technical");
+-    const header = screen.getByRole("banner");
++    const header = screen.getByRole("banner", { name: "BBCA" });
+     expect(await screen.findByText("Source: indicator-feed")).toBeVisible();
+     expect(header).toHaveTextContent("Source: candle-feed");
+     expect(header.querySelector("time")).toHaveAttribute("datetime", sampleCandles[1].timestamp);
+@@ -232,7 +277,7 @@ describe("AssetDetail workspace tabs", () => {
+     mockGet.mockResolvedValueOnce({ data: [sampleCandles[0], { ...sampleCandles[1], close: null }] });
+     renderAsset("/assets/BBCA");
+     expect(await screen.findByText("No closing price recorded")).toBeVisible();
+-    expect(screen.getByRole("banner")).not.toHaveTextContent(/Rp 0|-100\.00%/);
++    expect(screen.getByRole("banner", { name: "BBCA" })).not.toHaveTextContent(/Rp 0|-100\.00%/);
+   });
+ 
+   it("renders the seven arranged tabs in order and defaults to Overview with strategy reachable", async () => {
+@@ -389,6 +434,9 @@ describe("AssetDetail workspace tabs", () => {
+     renderAsset("/assets/BBCA?tab=fundamental");
+ 
+     expect(await screen.findByText("Unavailable")).toBeInTheDocument();
++    const region = screen.getByRole("region", { name: "Fundamental data" });
++    expect(region).toHaveAttribute("tabindex", "0");
++    expect(within(region).getByRole("columnheader", { name: "Source" })).toBeVisible();
+   });
+ });
+ 
+diff --git a/frontend/src/components/dashboard/AlertsWidget.tsx b/frontend/src/components/dashboard/AlertsWidget.tsx
+index 4129117246cdf5d5332531b04fb547dd7143f31d..25e35cb921bec169b9ab132d2e806357e54e8f97 100644
+--- a/frontend/src/components/dashboard/AlertsWidget.tsx
++++ b/frontend/src/components/dashboard/AlertsWidget.tsx
+@@ -28,13 +28,13 @@ export function AlertsWidget() {
+   const alerts = query.data ?? [];
+ 
+   return (
+-    <div data-testid="widget-alerts" className="min-w-0">
++    <div data-testid="widget-alerts" className="workspace-dashboard-widget min-w-0">
+       <Card
+         title={t(meta.title)}
+         action={
+           <Link
+             to={meta.to}
+-            className="inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
++            className="workspace-pilot-link inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+           >
+             {t(meta.openLabel)}
+           </Link>
+diff --git a/frontend/src/components/dashboard/LayoutEditor.tsx b/frontend/src/components/dashboard/LayoutEditor.tsx
+index b36b315e4ebb8d86a68efac127166ecbf6be361e..7402079eb9dc24af48fb6033e8386b6967bd29a4 100644
+--- a/frontend/src/components/dashboard/LayoutEditor.tsx
++++ b/frontend/src/components/dashboard/LayoutEditor.tsx
+@@ -71,10 +71,10 @@ export function LayoutEditor({
+       onKeyDown={(event) => {
+         if (event.key === "Escape" && !saving) onCancel();
+       }}
+-      className="space-y-4 rounded-lg border border-line bg-raised p-4"
++      className="ws-card workspace-dashboard-editor space-y-4 rounded-lg border border-line bg-raised p-4"
+     >
+       <div className="space-y-1">
+-        <h2 className="text-sm font-medium text-ink">{t("dashboard.editor.label")}</h2>
++        <h2 className="text-lg font-semibold text-ink">{t("dashboard.editor.label")}</h2>
+         <p className="text-xs leading-relaxed text-muted">{t("dashboard.editor.hint")}</p>
+       </div>
+ 
+@@ -104,30 +104,32 @@ export function LayoutEditor({
+                     </div>
+                   </div>
+                   <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+-                    <button
++                    <Button
+                       ref={(node) => {
+                         buttonRefs.current[`${widget}:up`] = node;
+                       }}
+                       type="button"
++                      variant="ghost"
++                      size="sm"
+                       disabled={saving || index === 0}
+                       aria-label={t("dashboard.editor.moveUpAria", { name })}
+                       onClick={() => move(index, -1)}
+-                      className="inline-flex items-center justify-center rounded-md border border-line bg-transparent px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+                     >
+                       {t("dashboard.editor.moveUp")}
+-                    </button>
+-                    <button
++                    </Button>
++                    <Button
+                       ref={(node) => {
+                         buttonRefs.current[`${widget}:down`] = node;
+                       }}
+                       type="button"
++                      variant="ghost"
++                      size="sm"
+                       disabled={saving || index === draft.length - 1}
+                       aria-label={t("dashboard.editor.moveDownAria", { name })}
+                       onClick={() => move(index, 1)}
+-                      className="inline-flex items-center justify-center rounded-md border border-line bg-transparent px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+                     >
+                       {t("dashboard.editor.moveDown")}
+-                    </button>
++                    </Button>
+                     <Button
+                       ref={(node) => {
+                         buttonRefs.current[`${widget}:toggle`] = node;
+diff --git a/frontend/src/components/dashboard/MarketOverviewWidget.tsx b/frontend/src/components/dashboard/MarketOverviewWidget.tsx
+index 6e6fb52288480249e644518942252b2f58a8f830..e61ea7fbb4ead27ff87e74908a979a1fded8dd61 100644
+--- a/frontend/src/components/dashboard/MarketOverviewWidget.tsx
++++ b/frontend/src/components/dashboard/MarketOverviewWidget.tsx
+@@ -85,13 +85,13 @@ export function MarketOverviewWidget() {
+   );
+ 
+   return (
+-    <div data-testid="widget-market_overview" className="min-w-0">
++    <div data-testid="widget-market_overview" className="workspace-dashboard-widget min-w-0">
+       <Card
+         title={t(meta.title)}
+         action={
+           <Link
+             to={meta.to}
+-            className="inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
++            className="workspace-pilot-link inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+           >
+             {t(meta.openLabel)}
+           </Link>
+@@ -152,7 +152,7 @@ export function MarketOverviewWidget() {
+               <p className="text-sm text-muted">{t("market.missing.noEligibleRows")}</p>
+             ) : (
+               <div className="space-y-2">
+-                <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
++              <dl className="workspace-pilot-breadth grid gap-2">
+                   <div className="rounded-md border border-line bg-surface px-3 py-2">
+                     <dt className="text-xs font-medium text-rise">
+                       {t("market.breadth.advancers")} (+)
+@@ -202,7 +202,7 @@ export function MarketOverviewWidget() {
+               </div>
+             )}
+ 
+-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
++          <div className="workspace-pilot-movers grid gap-4">
+               {renderMoverList(
+                 t("dashboard.widget.market_overview.gainers"),
+                 data.top_movers.gainers ?? [],
+diff --git a/frontend/src/components/dashboard/PortfolioWidget.tsx b/frontend/src/components/dashboard/PortfolioWidget.tsx
+index 8f324fa519bd6e77e61d39508d765a41199d91d6..d95a7d20bb88173e8a88c083e93f0e0c60d45c86 100644
+--- a/frontend/src/components/dashboard/PortfolioWidget.tsx
++++ b/frontend/src/components/dashboard/PortfolioWidget.tsx
+@@ -96,13 +96,13 @@ export function PortfolioWidget() {
+   const oldest = oldestPricedHolding(analysis.data?.holdings);
+ 
+   return (
+-    <div data-testid="widget-portfolio" className="min-w-0">
++    <div data-testid="widget-portfolio" className="workspace-dashboard-widget min-w-0">
+       <Card
+         title={t(meta.title)}
+         action={
+           <Link
+             to={meta.to}
+-            className="inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
++            className="workspace-pilot-link inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+           >
+             {t(meta.openLabel)}
+           </Link>
+@@ -153,7 +153,7 @@ export function PortfolioWidget() {
+               {coverage && <p className="text-xs text-watch">{coverage}</p>}
+             </div>
+ 
+-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
++            <dl className="workspace-pilot-stats grid grid-cols-1 gap-4 sm:grid-cols-2">
+               <div className="rounded-md border border-line bg-surface p-3">
+                 <dt className="text-xs text-faint">{t("portfolio.totalValue")}</dt>
+                 <dd className="mt-1 font-mono text-sm tnum text-ink">
+diff --git a/frontend/src/components/dashboard/StockPicksWidget.tsx b/frontend/src/components/dashboard/StockPicksWidget.tsx
+index 7c8d164d3f8dd6e45a8b081c62e42e866a9771f5..304980710d1c42ca8f958e3e926e670f87e911a3 100644
+--- a/frontend/src/components/dashboard/StockPicksWidget.tsx
++++ b/frontend/src/components/dashboard/StockPicksWidget.tsx
+@@ -38,13 +38,13 @@ export function StockPicksWidget() {
+   const picks = (query.data?.picks ?? []) as unknown as PickRow[];
+ 
+   return (
+-    <div data-testid="widget-stock_picks" className="min-w-0">
++    <div data-testid="widget-stock_picks" className="workspace-dashboard-widget min-w-0">
+       <Card
+         title={t(meta.title)}
+         action={
+           <Link
+             to={meta.to}
+-            className="inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
++            className="workspace-pilot-link inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+           >
+             {t(meta.openLabel)}
+           </Link>
+diff --git a/frontend/src/components/dashboard/WatchlistWidget.tsx b/frontend/src/components/dashboard/WatchlistWidget.tsx
+index 4e8885b1deaea29de151016429160637afdec52c..60f6584a945293abcb980ed54b2b1303701f1c58 100644
+--- a/frontend/src/components/dashboard/WatchlistWidget.tsx
++++ b/frontend/src/components/dashboard/WatchlistWidget.tsx
+@@ -29,13 +29,13 @@ export function WatchlistWidget() {
+   const visible = rows.slice(0, MAX_ROWS);
+ 
+   return (
+-    <div data-testid="widget-watchlist" className="min-w-0">
++    <div data-testid="widget-watchlist" className="workspace-dashboard-widget min-w-0">
+       <Card
+         title={t(meta.title)}
+         action={
+           <Link
+             to={meta.to}
+-            className="inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
++            className="workspace-pilot-link inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+           >
+             {t(meta.openLabel)}
+           </Link>
+diff --git a/frontend/src/components/primitives.tsx b/frontend/src/components/primitives.tsx
+index 43df1b27cd31d49ba9aaa4c8f777d318a9fa1699..3633a8fc41f236216ca11ec0c84da80eb4e3283d 100644
+--- a/frontend/src/components/primitives.tsx
++++ b/frontend/src/components/primitives.tsx
+@@ -1,4 +1,4 @@
+-import { useState, type ReactNode } from "react";
++import { Children, cloneElement, Fragment, isValidElement, useId, useState, type AriaAttributes, type ReactNode } from "react";
+ import { createPortal } from "react-dom";
+ import { useI18n } from "@/i18n/context";
+ import { useDialogFocus } from "./useDialogFocus";
+@@ -132,19 +132,19 @@ export function Card({
+ }) {
+   return (
+     <section
+-      className={`rounded-lg border border-line bg-raised ${className}`}
++      className={`ws-card rounded-lg border border-line bg-raised ${className}`}
+     >
+       {(title || action) && (
+-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
++        <header className="ws-card__header flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+           {typeof title === "string" ? (
+-            <h2 className="text-sm font-medium text-ink">{title}</h2>
++            <h2 className="ws-card__title text-sm font-medium text-ink">{title}</h2>
+           ) : (
+             title
+           )}
+           {action}
+         </header>
+       )}
+-      <div className="p-4">{children}</div>
++      <div className="ws-card__body p-4">{children}</div>
+     </section>
+   );
+ }
+@@ -181,9 +181,12 @@ export function Button({
+   };
+   return (
+     <button
+-      className={`${base} ${sizes[size]} ${variants[variant]} ${className}`}
+-      disabled={disabled || busy}
++      className={`ws-button ${base} ${sizes[size]} ${variants[variant]} ${className}`}
+       {...rest}
++      data-size={size}
++      data-variant={variant}
++      disabled={disabled || busy}
++      aria-busy={busy || rest["aria-busy"]}
+     >
+       {busy && <Spinner />}
+       {children}
+@@ -203,17 +206,48 @@ export function Spinner({ className = "" }: { className?: string }) {
+ export function Field({
+   label,
+   hint,
++  help,
++  error,
+   children,
+ }: {
+   label: string;
+   hint?: string;
++  help?: ReactNode;
++  error?: ReactNode;
+   children: ReactNode;
+ }) {
++  const id = useId();
++  const labelId = `${id}-label`;
++  const hintId = hint ? `${id}-hint` : undefined;
++  const helpId = help ? `${id}-help` : undefined;
++  const errorId = error ? `${id}-error` : undefined;
++
++  type FieldChildProps = AriaAttributes & { children?: ReactNode };
++  function associateControls(nodes: ReactNode): ReactNode {
++    return Children.map(nodes, (child) => {
++      if (!isValidElement<FieldChildProps>(child)) return child;
++      if (child.type !== "input" && child.type !== "select" && child.type !== "textarea") {
++        if (child.type === Fragment || (typeof child.type === "string" && child.props.children)) {
++          return cloneElement(child, { children: associateControls(child.props.children) });
++        }
++        return child;
++      }
++      const describedBy = [child.props["aria-describedby"], hintId, helpId, errorId].filter(Boolean).join(" ");
++      return cloneElement(child, {
++        "aria-labelledby": child.props["aria-labelledby"] ?? (child.props["aria-label"] ? undefined : labelId),
++        "aria-describedby": describedBy || undefined,
++        "aria-invalid": error ? true : child.props["aria-invalid"],
++      });
++    });
++  }
++
+   return (
+-    <label className="block">
+-      <span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>
+-      {children}
+-      {hint && <span className="mt-1 block text-xs text-faint">{hint}</span>}
++    <label className="ws-field block">
++      <span id={labelId} className="ws-field__label mb-1.5 block text-xs font-medium text-muted">{label}</span>
++      {associateControls(children)}
++      {hint && <span id={hintId} className="ws-field__help mt-1 block text-xs text-faint">{hint}</span>}
++      {help && <span id={helpId} className="ws-field__help mt-1 block text-xs text-faint">{help}</span>}
++      {error && <span id={errorId} className="ws-field__error mt-1 block text-xs text-fall">{error}</span>}
+     </label>
+   );
+ }
+@@ -229,7 +263,7 @@ export function Field({
+ export const tickerLinkHitArea = "max-sm:-mx-2 max-sm:-my-3 max-sm:px-2 max-sm:py-3";
+ 
+ export const inputClass =
+-  "w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink max-sm:min-h-11 " +
++  "ws-input w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink max-sm:min-h-11 " +
+   "placeholder:text-faint focus-visible:border-rise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise";
+ 
+ /**
+@@ -241,7 +275,7 @@ export const inputClass =
+  * is what happened to "Run analysis" next to the export menu.
+  */
+ export const inlineControlClass =
+-  "w-auto shrink-0 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm max-sm:min-h-11 " +
++  "ws-inline-control w-auto shrink-0 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm max-sm:min-h-11 " +
+   "text-ink focus-visible:border-rise focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise";
+ 
+ /**
+diff --git a/frontend/src/index.css b/frontend/src/index.css
+index 49c6296b5bf35df5d72d6567f812eee47b5934e3..0ca9de25dd612f6f468c7f2e4e79f5c019232b86 100644
+--- a/frontend/src/index.css
++++ b/frontend/src/index.css
+@@ -4,6 +4,9 @@
+ @import "./design-system/theme.css";
+ @import "./design-system/motion.css";
+ @import "./components/ui/public-ui.css";
++@import "./design-system/workspace/tokens.css";
++@import "./design-system/workspace/layout.css";
++@import "./design-system/workspace/motion.css";
+ 
+ /* Self-hosted so no request leaves the origin for a third-party font host.
+    Latin subset only (Indonesian and English need nothing more); both families
+diff --git a/frontend/src/pages/AssetDetail.tsx b/frontend/src/pages/AssetDetail.tsx
+index 043ec50c53d199eda21e53c3234c15baf9868913..97d5dd5609481a980e9620f792e549fa9f8f013a 100644
+--- a/frontend/src/pages/AssetDetail.tsx
++++ b/frontend/src/pages/AssetDetail.tsx
+@@ -6,6 +6,8 @@ import { useI18n } from "@/i18n/context";
+ import { Freshness } from "@/components/Freshness";
+ import { isMarketValue } from "@/components/market/values";
+ import { Button, ErrorNote } from "@/components/primitives";
++import { PageHeader, PageLayout } from "@/components/workspace/Page";
++import "@/components/asset/workspace-research.css";
+ import { AssetTabs } from "@/components/asset/AssetTabs";
+ import { AssetOverviewTab } from "@/components/asset/AssetOverviewTab";
+ import { AssetIndicatorsTab } from "@/components/asset/AssetIndicatorsTab";
+@@ -109,172 +111,173 @@ export function AssetDetail() {
+   ];
+ 
+   return (
+-    <div className="space-y-6">
+-      <header className="flex flex-wrap items-end justify-between gap-4">
+-        <div className="min-w-0">
+-          <h1 className="font-mono text-2xl font-semibold tracking-tight text-ink">
+-            {ticker.toUpperCase()}
+-          </h1>
+-          {latest && (
+-            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+-              {isMarketValue(close) ? (
+-                <span className="font-mono text-lg tnum text-ink">{money(close)}</span>
+-              ) : (
+-                <span className="text-sm text-muted">{t("freshness.noClose")}</span>
+-              )}
+-              {change !== null && changePct !== null && (
+-                <span
+-                  className={`font-mono text-sm tnum ${change >= 0 ? "text-rise" : "text-fall"}`}
++    <PageLayout>
++      <div className="asset-research">
++        <header aria-label={ticker.toUpperCase()}>
++          <PageHeader
++            title={ticker.toUpperCase()}
++            description={latest && (
++                <div className="asset-research__quote">
++                  {isMarketValue(close) ? (
++                    <span className="font-mono text-lg tnum text-ink">{money(close)}</span>
++                  ) : (
++                    <span className="text-sm text-muted">{t("freshness.noClose")}</span>
++                  )}
++                  {change !== null && changePct !== null && (
++                    <span
++                      className={`font-mono text-sm tnum ${change >= 0 ? "text-rise" : "text-fall"}`}
++                    >
++                      {change >= 0 ? "+" : ""}
++                      {n(change, 2)} ({change >= 0 ? "+" : ""}
++                      {n(changePct * 100, 2)}%)
++                    </span>
++                  )}
++                </div>
++            )}
++            context={latest && (
++                <Freshness data={{ ...latest, latest_data_at: latest.latest_data_at ?? latest.timestamp }} />
++            )}
++            actions={
++              <div className="asset-research__toolbar">
++                <div
++                  role="group"
++                  aria-label={t("timeframe.label")}
++                  className="asset-research__timeframes"
+                 >
+-                  {change >= 0 ? "+" : ""}
+-                  {n(change, 2)} ({change >= 0 ? "+" : ""}
+-                  {n(changePct * 100, 2)}%)
+-                </span>
+-              )}
+-            </div>
+-          )}
+-          {latest && (
+-            <Freshness data={{ ...latest, latest_data_at: latest.latest_data_at ?? latest.timestamp }} />
+-          )}
+-        </div>
++                  {TIMEFRAMES.map((option) => (
++                    <button
++                      key={option}
++                      type="button"
++                      aria-pressed={timeframe === option}
++                      onClick={() => setTimeframe(option)}
++                      className={`px-2.5 py-1 font-mono text-xs transition-colors aria-pressed:underline max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
++                        timeframe === option ? "bg-hover text-ink" : "text-muted hover:text-ink"
++                      }`}
++                    >
++                      {option}
++                    </button>
++                  ))}
++                </div>
++                <Button variant="ghost" busy={ingest.isPending} onClick={() => ingest.mutate()}>
++                  {ingest.isPending ? t("asset.ingesting") : t("asset.ingest")}
++                </Button>
++              </div>
++            }
++          />
++        </header>
+ 
+-        <div className="flex flex-wrap items-center gap-2">
+-          <div
+-            role="group"
+-            aria-label={t("timeframe.label")}
+-            className="flex overflow-hidden rounded-md border border-line"
+-          >
+-            {TIMEFRAMES.map((option) => (
+-              <button
+-                key={option}
+-                type="button"
+-                aria-pressed={timeframe === option}
+-                onClick={() => setTimeframe(option)}
+-                className={`px-2.5 py-1 font-mono text-xs transition-colors aria-pressed:underline max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
+-                  timeframe === option ? "bg-hover text-ink" : "text-faint hover:text-muted"
+-                }`}
+-              >
+-                {option}
+-              </button>
+-            ))}
++        {/* Kept above the tabs because every tab 404s until the issuer is added. */}
++        {unregistered && (
++          <div className="rounded-lg border border-watch/25 bg-watch/5 px-4 py-3">
++            <p className="text-sm font-medium text-watch">
++              {t("asset.notAdded", { ticker: ticker.toUpperCase() })}
++            </p>
++            <p className="mt-1 text-xs leading-relaxed text-muted">
++              {t("asset.notAddedHint")}
++            </p>
++            <div className="mt-3">
++              <Button busy={registerIssuer.isPending} onClick={() => registerIssuer.mutate()}>
++                {t("asset.add")}
++              </Button>
++            </div>
++            {registerIssuer.isError && (
++              <p className="mt-2 text-xs text-fall">
++                {(registerIssuer.error as Error).message}
++              </p>
++            )}
+           </div>
+-          <Button variant="ghost" busy={ingest.isPending} onClick={() => ingest.mutate()}>
+-            {ingest.isPending ? t("asset.ingesting") : t("asset.ingest")}
+-          </Button>
+-        </div>
+-      </header>
++        )}
+ 
+-      {/* Kept above the tabs because every tab 404s until the issuer is added. */}
+-      {unregistered && (
+-        <div className="rounded-lg border border-watch/25 bg-watch/5 px-4 py-3">
+-          <p className="text-sm font-medium text-watch">
+-            {t("asset.notAdded", { ticker: ticker.toUpperCase() })}
+-          </p>
+-          <p className="mt-1 text-xs leading-relaxed text-muted">
+-            {t("asset.notAddedHint")}
++        {registerIssuer.isSuccess && registerIssuer.data && (
++          <p className="rounded-md border border-rise/25 bg-rise/5 px-3 py-2 text-xs text-rise">
++            {typeof registerIssuer.data.seeded_bars === "number"
++              ? t("asset.added", { count: registerIssuer.data.seeded_bars })
++              : t("asset.addedNoCount")}
+           </p>
+-          <div className="mt-3">
+-            <Button busy={registerIssuer.isPending} onClick={() => registerIssuer.mutate()}>
+-              {t("asset.add")}
+-            </Button>
+-          </div>
+-          {registerIssuer.isError && (
+-            <p className="mt-2 text-xs text-fall">
+-              {(registerIssuer.error as Error).message}
+-            </p>
+-          )}
+-        </div>
+-      )}
+-
+-      {registerIssuer.isSuccess && registerIssuer.data && (
+-        <p className="rounded-md border border-rise/25 bg-rise/5 px-3 py-2 text-xs text-rise">
+-          {typeof registerIssuer.data.seeded_bars === "number"
+-            ? t("asset.added", { count: registerIssuer.data.seeded_bars })
+-            : t("asset.addedNoCount")}
+-        </p>
+-      )}
++        )}
+ 
+-      {ingest.isSuccess && ingest.data && (
+-        <p className="rounded-md border border-rise/25 bg-rise/5 px-3 py-2 text-xs text-rise">
+-          {t("asset.ingestDone", { count: ingest.data.inserted + ingest.data.updated })}
+-        </p>
+-      )}
+-      {ingest.isError && <ErrorNote message={(ingest.error as Error).message} />}
++        {ingest.isSuccess && ingest.data && (
++          <p className="rounded-md border border-rise/25 bg-rise/5 px-3 py-2 text-xs text-rise">
++            {t("asset.ingestDone", { count: ingest.data.inserted + ingest.data.updated })}
++          </p>
++        )}
++        {ingest.isError && <ErrorNote message={(ingest.error as Error).message} />}
+ 
+-      <AssetTabs
+-        tabs={tabs}
+-        active={tab}
+-        onChange={selectTab}
+-        label={t("asset.tabsLabel")}
+-      />
++        <AssetTabs
++          tabs={tabs}
++          active={tab}
++          onChange={selectTab}
++          label={t("asset.tabsLabel")}
++        />
+ 
+-      <div
+-        role="tabpanel"
+-        id={assetTabPanelId(tab)}
+-        aria-labelledby={assetTabId(tab)}
+-        tabIndex={0}
+-        className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rise"
+-      >
+-        {tab === "overview" && (
+-          <AssetOverviewTab
+-            ticker={ticker}
+-            candles={candles.data}
+-            isLoading={candles.isLoading}
+-            isError={candles.isError}
+-            error={candles.error as Error | null}
+-            unregistered={unregistered}
+-            isIngesting={ingest.isPending}
+-            onRetry={() => candles.refetch()}
+-            onIngest={() => ingest.mutate()}
+-          />
+-        )}
++        <div
++          role="tabpanel"
++          id={assetTabPanelId(tab)}
++          aria-labelledby={assetTabId(tab)}
++          tabIndex={0}
++          className="asset-research__tab-panel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rise"
++        >
++          {tab === "overview" && (
++            <AssetOverviewTab
++              ticker={ticker}
++              candles={candles.data}
++              isLoading={candles.isLoading}
++              isError={candles.isError}
++              error={candles.error as Error | null}
++              unregistered={unregistered}
++              isIngesting={ingest.isPending}
++              onRetry={() => candles.refetch()}
++              onIngest={() => ingest.mutate()}
++            />
++          )}
+ 
+-        {tab === "technical" && (
+-          <AssetIndicatorsTab
+-            ticker={ticker}
+-            timeframe={timeframe}
+-            candlesPending={candles.isLoading}
+-            unregistered={unregistered}
+-          />
+-        )}
+-        {tab === "fundamental" && (
+-          <AssetFundamentalsTab
+-            ticker={ticker}
+-            candlesPending={candles.isLoading}
+-            unregistered={unregistered}
+-          />
+-        )}
+-        {tab === "analysis" && (
+-          <AssetAnalysisTab
+-            ticker={ticker}
+-            timeframe={timeframe}
+-            candlesPending={candles.isLoading}
+-            unregistered={unregistered}
+-          />
+-        )}
+-        {tab === "forecast" && (
+-          <AssetForecastTab
+-            ticker={ticker}
+-            timeframe={timeframe}
+-            candlesPending={candles.isLoading}
+-            unregistered={unregistered}
+-          />
+-        )}
+-        {tab === "news" && (
+-          <AssetNewsTab
+-            ticker={ticker}
+-            candlesPending={candles.isLoading}
+-            unregistered={unregistered}
+-          />
+-        )}
+-        {tab === "decisions" && (
+-          <AssetDecisionsTab
+-            ticker={ticker}
+-            candlesPending={candles.isLoading}
+-            unregistered={unregistered}
+-          />
+-        )}
++          {tab === "technical" && (
++            <AssetIndicatorsTab
++              ticker={ticker}
++              timeframe={timeframe}
++              candlesPending={candles.isLoading}
++              unregistered={unregistered}
++            />
++          )}
++          {tab === "fundamental" && (
++            <AssetFundamentalsTab
++              ticker={ticker}
++              candlesPending={candles.isLoading}
++              unregistered={unregistered}
++            />
++          )}
++          {tab === "analysis" && (
++            <AssetAnalysisTab
++              ticker={ticker}
++              timeframe={timeframe}
++              candlesPending={candles.isLoading}
++              unregistered={unregistered}
++            />
++          )}
++          {tab === "forecast" && (
++            <AssetForecastTab
++              ticker={ticker}
++              timeframe={timeframe}
++              candlesPending={candles.isLoading}
++              unregistered={unregistered}
++            />
++          )}
++          {tab === "news" && (
++            <AssetNewsTab
++              ticker={ticker}
++              candlesPending={candles.isLoading}
++              unregistered={unregistered}
++            />
++          )}
++          {tab === "decisions" && (
++            <AssetDecisionsTab
++              ticker={ticker}
++              candlesPending={candles.isLoading}
++              unregistered={unregistered}
++            />
++          )}
++        </div>
+       </div>
+-    </div>
++    </PageLayout>
+   );
+ }
+diff --git a/frontend/src/pages/Dashboard.tsx b/frontend/src/pages/Dashboard.tsx
+index c48cabe178836d4cfd777c429b370e5b2a19bc5d..cd2c9ad2db6ed233d57a574319e8d2af12ae155d 100644
+--- a/frontend/src/pages/Dashboard.tsx
++++ b/frontend/src/pages/Dashboard.tsx
+@@ -10,6 +10,8 @@ import { WatchlistWidget } from "@/components/dashboard/WatchlistWidget";
+ import type { DashboardLayoutData, DashboardWidgetId } from "@/components/dashboard/types";
+ import { Button, Card, Empty, ErrorNote, Loading } from "@/components/primitives";
+ import { useI18n } from "@/i18n/context";
++import { PageHeader, PageLayout } from "@/components/workspace/Page";
++import "./pilot.css";
+ 
+ function renderWidget(widget: DashboardWidgetId) {
+   switch (widget) {
+@@ -99,17 +101,16 @@ export function Dashboard() {
+   const data = layout.data;
+ 
+   return (
+-    <div className="space-y-6 wrap-anywhere">
+-      <div className="flex flex-wrap items-end justify-between gap-4">
+-        <div className="min-w-0">
+-          <h1 className="text-lg font-semibold text-ink">{t("dashboard.title")}</h1>
+-          <p className="mt-1 text-xs text-muted">{t("dashboard.subtitle")}</p>
+-        </div>
+-
+-        {data && (
+-          <button
++    <PageLayout width="wide">
++    <div className="workspace-pilot space-y-6 wrap-anywhere">
++      <PageHeader
++        title={t("dashboard.title")}
++        description={t("dashboard.subtitle")}
++        actions={data && (
++          <Button
+             ref={customizeButtonRef}
+             type="button"
++              variant="ghost"
+             aria-expanded={editing}
+             aria-controls={editing ? editorId : undefined}
+             aria-disabled={saveLayout.isPending}
+@@ -117,12 +118,11 @@ export function Dashboard() {
+               if (editing && !saveLayout.isPending && event.key === "Escape") closeEditor();
+             }}
+             onClick={saveLayout.isPending ? undefined : editing ? closeEditor : openEditor}
+-            className="inline-flex items-center justify-center rounded-md border border-line bg-transparent px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-hover hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+           >
+             {editing ? t("dashboard.closeCustomize") : t("dashboard.customize")}
+-          </button>
+-        )}
+-      </div>
++            </Button>
++          )}
++      />
+ 
+       {savedNotice && (
+         <p role="status" className="text-xs font-medium text-rise">
+@@ -172,6 +172,7 @@ export function Dashboard() {
+                   <ErrorNote message={saveError} />
+                 </div>
+               )}
++              <img className="workspace-pilot-illustration" src="/illustrations/workspace/dashboard.svg" alt="" width="200" height="128" />
+               <Empty
+                 message={t("dashboard.emptyTitle")}
+                 hint={t("dashboard.emptyHint")}
+@@ -201,13 +202,14 @@ export function Dashboard() {
+               />
+             </Card>
+           ) : (
+-            // One ordered vertical stack keeps DOM order, Tab order, and up/down order identical.
+-            <div className="space-y-4">
++            // Row-major placement keeps saved order, Tab order, and up/down order identical.
++            <div className="workspace-dashboard-grid">
+               {data.widgets.map((widget) => renderWidget(widget))}
+             </div>
+           )}
+         </>
+       )}
+     </div>
++    </PageLayout>
+   );
+ }
+diff --git a/frontend/src/pages/Profile.tsx b/frontend/src/pages/Profile.tsx
+index 21c5960835adaa3aa27d573db8b4d1543b39a3eb..a9bcc48ff784f2709965e9cdc3dae8e0e3d1953f 100644
+--- a/frontend/src/pages/Profile.tsx
++++ b/frontend/src/pages/Profile.tsx
+@@ -1,11 +1,13 @@
+-import { useEffect, useState } from "react";
++import { useEffect, useId, useState } from "react";
+ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+ import { api, errorMessage } from "@/api/client";
+ import { useI18n, type MessageKey } from "@/i18n/context";
+ import { useToast } from "@/components/toastContext";
+-import { Card, Caveat, ErrorNote, Loading } from "@/components/primitives";
++import { Button, Card, Caveat, ErrorNote, Loading } from "@/components/primitives";
++import { PageHeader, PageLayout } from "@/components/workspace/Page";
+ import { RiskScreening } from "@/components/RiskScreening";
+ import type { components } from "@/api/schema";
++import "./pilot.css";
+ 
+ const FIELDS = [
+   { key: "investment_horizon", options: ["short", "medium", "long"] },
+@@ -31,6 +33,7 @@ type Draft = { [K in FieldKey]: NonNullable<Update[K]> };
+  */
+ export function Profile() {
+   const { t } = useI18n();
++  const groupId = useId();
+   const toast = useToast();
+   const queryClient = useQueryClient();
+   const [draft, setDraft] = useState<Draft | null>(null);
+@@ -73,11 +76,9 @@ export function Profile() {
+   const stated = new Set(preferences.data?.stated ?? []);
+ 
+   return (
+-    <div className="space-y-6">
+-      <div>
+-        <h1 className="text-lg font-semibold text-ink">{t("profile.title")}</h1>
+-        <p className="mt-1 max-w-2xl text-sm text-muted">{t("profile.intro")}</p>
+-      </div>
++    <PageLayout width="reading">
++    <div className="workspace-pilot space-y-6">
++      <PageHeader title={t("profile.title")} description={t("profile.intro")} />
+ 
+       {error && <ErrorNote message={error} onRetry={() => setError(null)} />}
+ 
+@@ -92,34 +93,31 @@ export function Profile() {
+         <Loading />
+       ) : (
+         <Card title={t("profile.howYouInvest")}>
+-          <div className="space-y-5">
++            <div className="workspace-profile-groups">
+             {FIELDS.map(({ key, options }) => (
+               // A fieldset, not a label: a label hands a click on its text to the first button, which saves.
+               // Buttons rather than a select, so all three options are in view.
+-              <fieldset key={key} className="min-w-0">
+-                <legend className="mb-1.5 text-xs font-medium text-muted">
++                <fieldset key={key} className="workspace-profile-group min-w-0" aria-describedby={`${groupId}-${key}-hint`}>
++                  <legend className="mb-3 text-sm font-medium text-ink">
+                   {t(`profile.${key}` as MessageKey)}
+                 </legend>
+                 <div className="flex flex-wrap gap-2">
+                   {options.map((option) => {
+                     const active = draft[key] === option;
+                     return (
+-                      <button
++                        <Button
+                         key={option}
+                         type="button"
++                          variant={active ? "primary" : "ghost"}
+                         aria-pressed={active}
+                         onClick={() => {
+                           setDraft({ ...draft, [key]: option } as Draft);
+                           save.mutate({ [key]: option } as Update);
+                         }}
+-                        className={`rounded-md border px-3 py-1.5 text-sm transition-colors aria-pressed:underline max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise ${
+-                          active
+-                            ? "border-rise/50 bg-rise/10 text-ink"
+-                            : "border-line text-muted hover:text-ink"
+-                        }`}
++                          className="workspace-profile-choice aria-pressed:underline"
+                       >
+                         {t(`profile.${key}.${option}` as MessageKey)}
+-                      </button>
++                        </Button>
+                     );
+                   })}
+                   {/* Says plainly whether this is an answer or a stand-in. An
+@@ -132,7 +130,7 @@ export function Profile() {
+                     </span>
+                   )}
+                 </div>
+-                <p className="mt-1 text-xs text-faint">{t(`profile.${key}.hint` as MessageKey)}</p>
++                  <p id={`${groupId}-${key}-hint`} className="mt-3 text-xs text-muted">{t(`profile.${key}.hint` as MessageKey)}</p>
+               </fieldset>
+             ))}
+           </div>
+@@ -141,5 +139,6 @@ export function Profile() {
+         </Card>
+       )}
+     </div>
++    </PageLayout>
+   );
+ }
+diff --git a/frontend/src/pages/Watchlist.tsx b/frontend/src/pages/Watchlist.tsx
+index 5f7573393e56378155d33f408608898a27c19ab8..9acf91226ebab3cae89974fb51cf50dbecefc160 100644
+GIT binary patch
+delta 858
+zcmZ`%&ubGw6lQI)5@;jABGr~o$0ki_Hk+1O8a1H@4^^ZH)q*0{>F#8A%<N8>nKYCT
+zJr(g*c_1D=dKC5#@L%v)DJUMidhz5bPS(`)5a;q9@6GqU@BR32V!i)reLS%qv9KYe
+zMs0MT_;iyJkIF*g-y;X2sZj^jqzDn-a9m-&Ml{mOX$e_Z4dPO#hr%~geHL7F8jK5F
+zbd`#at)1D&y?mdk#XKEUurU-@Q^>qq9@|GQCrWLRkebvft(~x-q=bE7ul4^M#6Tr%
+zY)xh~)12bP4kE5*B2tw$e0Qf{cWxSfXEQOz??y&C$bnDUsZ34C5J|yJAw`LF0}S2V
+zwH+j)?dD#{bfulA`=-4`RH>rGD>h_eZ_^rSa-BDIhN^85?FO7FZTE?*DR{ng6=v-e
+ze9N7`&=VN2NW<sc<k+ThOd#%NA6oEgI}JzIN8!Q36uhWUj_ZSlk+;{>T0|J0%-fLS
+zX?U}6cYZLNK{c0~K9C9|i|Td>r{JhI4dwa-Z0Bd-C_4+~wRHS5pFMYZ7@Bw<EHCB8
+zLKfLAy9C_=iVv5#bsC7fh1D@M3>gVc(Ev6R@2(z>zBJomp+9^=$v$nyc~fagdaJ@n
+zNw<QXv$3;>^{>mK+V?RcTvsqg{To^-l`sk@^8*uIURlS;slu1_*H?zA^`&SwR19VB
+v;)Kzdob2C|jDOwvaS6AS?Got??KHun`1t7!Ywo|?widq6DT*`C-j4qP-h?y7
+
+delta 502
+zcmYjOO=}cE5M`367+hyT^95#YMpkwqm31b&8yGe@2LeG5@uFzYOwUf6o)4ybGqZ?_
+z2SL0R=q>2YqtGC^=Hks?5D@(V9{dN+?nbl@Rn((+?^V@@@5ZMy<MWxJx99HN#3jqT
+zA~WhU7(?IMUBp+gjNif=hfhaR@o)?tQw3uQ8PW{8)c`q<L1YtOP$>^+%yulrN(Ev_
+z!ZcAJS<Jmu1Z0Zx<j~rErdn1(l^+Q%)u!S~FsuE1(249y^Che<go2gYu}<bM3_1Zn
+z!e7lbd;{j{1SedvSc1<I#qy~W$I?G;-#2itwRX`PDU~Mpu@xcr>pLVX!6Dfg?3sKi
+zXEmfeQ6x%_SnmGyMPgcljNO<g5P@x5c+hNM64dZPd)@HxwAse553kMJn>~E|=vG}a
+zn)}gSMKm>^>G$nBbJe+)F0&+<8r#CV-U{w-o3#SMkr1R}FQAXVyA9piNR6xi!#zhI
+zL-&$7kuRXvCzEBt#$#C5X7BX^HryBXFy|F@mB3GhthN$E_h0MG9&>&nsc5eB7dNQu
+Rjs2h3b?1p|=(qG;?GG8as%ZcK
+
+diff --git a/frontend/src/pages/__tests__/Dashboard.test.tsx b/frontend/src/pages/__tests__/Dashboard.test.tsx
+index f5e5eeae11266a768669cfa2fc53b355d2f83685..9480093f47c36e5d8216a406618a82554fcebd9a 100644
+--- a/frontend/src/pages/__tests__/Dashboard.test.tsx
++++ b/frontend/src/pages/__tests__/Dashboard.test.tsx
+@@ -348,6 +348,26 @@ describe("Dashboard page", () => {
+     expect(screen.getByTestId("widget-portfolio").querySelector("dl > div > p")).toBeNull();
+   });
+ 
++  it("keeps an arbitrary saved widget order through reset and cancel without saving", async () => {
++    const user = userEvent.setup();
++    setupDefaultMocks();
++    const originalGet = api.GET.getMockImplementation()!;
++    api.GET.mockImplementation((path: string, ...args: unknown[]) => path === "/me/dashboard"
++      ? Promise.resolve(makeLayoutResponse(["stock_picks", "market_overview", "alerts", "watchlist", "portfolio"], false))
++      : originalGet(path, ...args));
++    renderDashboard();
++    await screen.findByText("BMRI");
++    const savedOrder = ["Latest stock picks", "Market overview", "Alerts", "Watchlist", "Portfolio and risk"];
++    expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(savedOrder);
++    await user.click(screen.getByRole("button", { name: "Customize layout" }));
++    const editor = within(screen.getByRole("region", { name: "Customize dashboard layout" }));
++    await user.click(editor.getByRole("button", { name: "Reset to default" }));
++    expect(editor.getByRole("button", { name: "Move Watchlist up" })).toBeDisabled();
++    await user.click(editor.getByRole("button", { name: "Cancel" }));
++    expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(savedOrder);
++    expect(api.PUT).not.toHaveBeenCalled();
++  });
++
+   it("shows missing figures with reasons instead of zero and renders Freshness", async () => {
+     setupDefaultMocks();
+     renderDashboard();

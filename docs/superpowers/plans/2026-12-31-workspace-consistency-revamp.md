@@ -15,7 +15,9 @@ No new dependency is planned.
 
 **Spec:** [Workspace consistency design proposal](../specs/2026-12-31-workspace-consistency-design.md).
 
-**Status:** proposed, not started. This request produces planning documents only.
+**Status:** implementation authorised by the owner on 2026-12-31; WS-00 in progress.
+The owner also requested multiple parallel implementation subagents. The initial
+direction is accepted for implementation; the WS-05 visual checkpoint remains.
 **Baseline:** `e96da30`. The last integration verification recorded 448 frontend
 tests, 35 architecture tests and 60 public browser layout cases; these are existing
 results, not a fresh test run for this documentation task.

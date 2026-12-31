@@ -348,6 +348,26 @@ describe("Dashboard page", () => {
     expect(screen.getByTestId("widget-portfolio").querySelector("dl > div > p")).toBeNull();
   });
 
+  it("keeps an arbitrary saved widget order through reset and cancel without saving", async () => {
+    const user = userEvent.setup();
+    setupDefaultMocks();
+    const originalGet = api.GET.getMockImplementation()!;
+    api.GET.mockImplementation((path: string, ...args: unknown[]) => path === "/me/dashboard"
+      ? Promise.resolve(makeLayoutResponse(["stock_picks", "market_overview", "alerts", "watchlist", "portfolio"], false))
+      : originalGet(path, ...args));
+    renderDashboard();
+    await screen.findByText("BMRI");
+    const savedOrder = ["Latest stock picks", "Market overview", "Alerts", "Watchlist", "Portfolio and risk"];
+    expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(savedOrder);
+    await user.click(screen.getByRole("button", { name: "Customize layout" }));
+    const editor = within(screen.getByRole("region", { name: "Customize dashboard layout" }));
+    await user.click(editor.getByRole("button", { name: "Reset to default" }));
+    expect(editor.getByRole("button", { name: "Move Watchlist up" })).toBeDisabled();
+    await user.click(editor.getByRole("button", { name: "Cancel" }));
+    expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(savedOrder);
+    expect(api.PUT).not.toHaveBeenCalled();
+  });
+
   it("shows missing figures with reasons instead of zero and renders Freshness", async () => {
     setupDefaultMocks();
     renderDashboard();

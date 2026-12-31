@@ -1,6 +1,6 @@
 # AIDSS Workspace Consistency Revamp — Design Proposal
 
-**Date:** 2026-12-31. **Status:** proposed for review; planning only.
+**Date:** 2026-12-31. **Status:** initial implementation authorised by the owner on 2026-12-31; representative visual checkpoint pending.
 **Source baseline:** `main` at `e96da30`, after the landing illustration merge.
 **Implementation plan:** [Workspace consistency revamp](../plans/2026-12-31-workspace-consistency-revamp.md).
 
@@ -15,8 +15,9 @@ SVG illustration, useful microinteractions and considered motion. Here the conte
 is financial research and operations: charts, numbers, evidence and task states
 carry the visual richness. Illustrations support empty states and explanations.
 
-This document proposes implementation choices; the owner has approved the scope,
-not the detailed design, a new dependency, an execution method or deployment.
+The owner subsequently instructed implementation and parallel subagents on
+2026-12-31. This accepts the initial direction for the representative screens;
+the visual checkpoint after WS-05 remains. No new dependency or deployment is authorised.
 
 ## 2. Current implementation and audit
 
@@ -248,4 +249,4 @@ preserved data and safety invariants, and a checked component catalogue.
 
 Each implementation task is one branch/PR with its own record. Migration happens
 in dependency order; merge and deployment require separate owner instructions.
-No implementation or deployment is part of the present planning request.
+Implementation was subsequently authorised on 2026-12-31. Deployment remains outside scope.

@@ -71,10 +71,10 @@ export function LayoutEditor({
       onKeyDown={(event) => {
         if (event.key === "Escape" && !saving) onCancel();
       }}
-      className="space-y-4 rounded-lg border border-line bg-raised p-4"
+      className="ws-card workspace-dashboard-editor space-y-4 rounded-lg border border-line bg-raised p-4"
     >
       <div className="space-y-1">
-        <h2 className="text-sm font-medium text-ink">{t("dashboard.editor.label")}</h2>
+        <h2 className="text-lg font-semibold text-ink">{t("dashboard.editor.label")}</h2>
         <p className="text-xs leading-relaxed text-muted">{t("dashboard.editor.hint")}</p>
       </div>
 
@@ -104,30 +104,32 @@ export function LayoutEditor({
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                    <button
+                    <Button
                       ref={(node) => {
                         buttonRefs.current[`${widget}:up`] = node;
                       }}
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       disabled={saving || index === 0}
                       aria-label={t("dashboard.editor.moveUpAria", { name })}
                       onClick={() => move(index, -1)}
-                      className="inline-flex items-center justify-center rounded-md border border-line bg-transparent px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
                     >
                       {t("dashboard.editor.moveUp")}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       ref={(node) => {
                         buttonRefs.current[`${widget}:down`] = node;
                       }}
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       disabled={saving || index === draft.length - 1}
                       aria-label={t("dashboard.editor.moveDownAria", { name })}
                       onClick={() => move(index, 1)}
-                      className="inline-flex items-center justify-center rounded-md border border-line bg-transparent px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
                     >
                       {t("dashboard.editor.moveDown")}
-                    </button>
+                    </Button>
                     <Button
                       ref={(node) => {
                         buttonRefs.current[`${widget}:toggle`] = node;

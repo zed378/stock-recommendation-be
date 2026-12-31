@@ -1,0 +1,30 @@
+[
+  {
+    "file": "aidss-analysis-visual-synthetic-en.pdf",
+    "pages": 6,
+    "bytes": 30713,
+    "issues": [],
+    "vector_paths": 259
+  },
+  {
+    "file": "aidss-analysis-visual-synthetic-id.pdf",
+    "pages": 6,
+    "bytes": 30673,
+    "issues": [],
+    "vector_paths": 259
+  },
+  {
+    "file": "aidss-analysis-visual-synthetic-stress.pdf",
+    "pages": 18,
+    "bytes": 49481,
+    "issues": [],
+    "vector_paths": 389
+  },
+  {
+    "file": "aidss-analysis-visual-synthetic-unavailable.pdf",
+    "pages": 4,
+    "bytes": 21241,
+    "issues": [],
+    "vector_paths": 39
+  }
+]

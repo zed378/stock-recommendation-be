@@ -1,0 +1,100 @@
+:where(.workspace-shell, .workspace-overlay) .ws-button {
+  min-height: var(--ws-control-height);
+  gap: var(--ws-space-2);
+  padding: var(--ws-space-2) var(--ws-space-4);
+  border-radius: var(--ws-control-radius);
+  font-family: var(--ws-font-ui);
+  font-size: var(--ws-body-size);
+  line-height: 1.4;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-button[data-size="sm"] {
+  min-height: var(--ws-control-compact-height);
+  padding: var(--ws-space-1) var(--ws-space-3);
+  font-size: var(--ws-helper-size);
+}
+
+:where(.workspace-shell, .workspace-overlay) :is(.ws-button, .ws-input, .ws-inline-control):disabled {
+  opacity: 1;
+  color: var(--ws-muted);
+  background: var(--ws-hover);
+  border-color: var(--ws-faint);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-card {
+  min-width: 0;
+  border-radius: var(--ws-panel-radius);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-card__header {
+  gap: var(--ws-space-3);
+  padding: var(--ws-space-4) var(--ws-panel-padding);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-card__title {
+  color: var(--ws-ink);
+  font-size: var(--ws-section-size);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-card__body {
+  padding: var(--ws-panel-padding);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-field {
+  min-width: 0;
+  font-family: var(--ws-font-ui);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-field__label {
+  margin-bottom: var(--ws-space-2);
+  color: var(--ws-muted);
+  font-size: var(--ws-helper-size);
+  line-height: 1.5;
+}
+
+:where(.workspace-shell, .workspace-overlay) :is(.ws-field__help, .ws-field__error) {
+  margin-top: var(--ws-space-1);
+  font-size: var(--ws-helper-size);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-field__help {
+  color: var(--ws-faint);
+}
+
+:where(.workspace-shell, .workspace-overlay) .ws-field__error {
+  color: var(--ws-negative);
+}
+
+:where(.workspace-shell, .workspace-overlay) :is(.ws-input, .ws-inline-control) {
+  min-height: var(--ws-control-height);
+  max-width: 100%;
+  border-radius: var(--ws-control-radius);
+  font-family: var(--ws-font-ui);
+  font-size: var(--ws-body-size);
+  line-height: 1.5;
+}
+
+:where(.workspace-shell, .workspace-overlay) :is(.ws-button, .ws-input, .ws-inline-control):focus-visible {
+  outline: 2px solid var(--ws-focus);
+  outline-offset: 2px;
+}
+
+:where(.workspace-shell, .workspace-overlay) :is(.ws-input, .ws-inline-control)[aria-invalid="true"] {
+  border-color: var(--ws-negative);
+}
+
+@media (width < 40rem) {
+  :where(.workspace-shell, .workspace-overlay) :is(.ws-button, .ws-button[data-size="sm"], .ws-input, .ws-inline-control) {
+    min-height: var(--ws-target-min);
+  }
+
+  :where(.workspace-shell, .workspace-overlay) .ws-button {
+    min-width: var(--ws-target-min);
+  }
+}

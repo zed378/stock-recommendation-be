@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ToastContext, type Toast } from "@/components/toastContext";
 import { useI18n } from "@/i18n/context";
+import "./workspace/patterns.css";
 
 /**
  * Transient messages in the top-right corner.
@@ -50,7 +51,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           // that finished, not something that needs acting on, and interrupting
           // a screen reader mid-sentence for it would be rude.
           aria-live="polite"
-          className="pointer-events-none fixed right-4 top-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2"
+          className="workspace-overlay ws-toasts pointer-events-none fixed right-4 top-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2"
         >
           {toasts.map((toast) => (
             <ToastCard key={toast.id} toast={toast} onDismiss={() => dismiss(toast.id)} />
@@ -73,7 +74,7 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
 
   return (
     <div
-      className={`pointer-events-auto rounded-lg border ${accent} bg-raised/95 p-3 shadow-lg backdrop-blur`}
+      className={`ws-toast pointer-events-auto rounded-lg border ${accent} bg-raised/95 p-3 shadow-lg backdrop-blur`}
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -83,9 +84,10 @@ function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
           )}
         </div>
         <button
+          type="button"
           onClick={onDismiss}
           aria-label={t("common.dismissToast")}
-          className="shrink-0 rounded px-1 text-faint transition-colors hover:text-ink max-sm:size-11"
+          className="ws-toast__dismiss shrink-0 rounded px-1 text-faint transition-colors hover:text-ink max-sm:size-11"
         >
           ×
         </button>

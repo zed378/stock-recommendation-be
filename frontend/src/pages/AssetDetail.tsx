@@ -6,6 +6,8 @@ import { useI18n } from "@/i18n/context";
 import { Freshness } from "@/components/Freshness";
 import { isMarketValue } from "@/components/market/values";
 import { Button, ErrorNote } from "@/components/primitives";
+import { PageHeader, PageLayout } from "@/components/workspace/Page";
+import "@/components/asset/workspace-research.css";
 import { AssetTabs } from "@/components/asset/AssetTabs";
 import { AssetOverviewTab } from "@/components/asset/AssetOverviewTab";
 import { AssetIndicatorsTab } from "@/components/asset/AssetIndicatorsTab";
@@ -109,172 +111,173 @@ export function AssetDetail() {
   ];
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="font-mono text-2xl font-semibold tracking-tight text-ink">
-            {ticker.toUpperCase()}
-          </h1>
-          {latest && (
-            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              {isMarketValue(close) ? (
-                <span className="font-mono text-lg tnum text-ink">{money(close)}</span>
-              ) : (
-                <span className="text-sm text-muted">{t("freshness.noClose")}</span>
-              )}
-              {change !== null && changePct !== null && (
-                <span
-                  className={`font-mono text-sm tnum ${change >= 0 ? "text-rise" : "text-fall"}`}
+    <PageLayout>
+      <div className="asset-research">
+        <header aria-label={ticker.toUpperCase()}>
+          <PageHeader
+            title={ticker.toUpperCase()}
+            description={latest && (
+                <div className="asset-research__quote">
+                  {isMarketValue(close) ? (
+                    <span className="font-mono text-lg tnum text-ink">{money(close)}</span>
+                  ) : (
+                    <span className="text-sm text-muted">{t("freshness.noClose")}</span>
+                  )}
+                  {change !== null && changePct !== null && (
+                    <span
+                      className={`font-mono text-sm tnum ${change >= 0 ? "text-rise" : "text-fall"}`}
+                    >
+                      {change >= 0 ? "+" : ""}
+                      {n(change, 2)} ({change >= 0 ? "+" : ""}
+                      {n(changePct * 100, 2)}%)
+                    </span>
+                  )}
+                </div>
+            )}
+            context={latest && (
+                <Freshness data={{ ...latest, latest_data_at: latest.latest_data_at ?? latest.timestamp }} />
+            )}
+            actions={
+              <div className="asset-research__toolbar">
+                <div
+                  role="group"
+                  aria-label={t("timeframe.label")}
+                  className="asset-research__timeframes"
                 >
-                  {change >= 0 ? "+" : ""}
-                  {n(change, 2)} ({change >= 0 ? "+" : ""}
-                  {n(changePct * 100, 2)}%)
-                </span>
-              )}
-            </div>
-          )}
-          {latest && (
-            <Freshness data={{ ...latest, latest_data_at: latest.latest_data_at ?? latest.timestamp }} />
-          )}
-        </div>
+                  {TIMEFRAMES.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={timeframe === option}
+                      onClick={() => setTimeframe(option)}
+                      className={`px-2.5 py-1 font-mono text-xs transition-colors aria-pressed:underline max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
+                        timeframe === option ? "bg-hover text-ink" : "text-muted hover:text-ink"
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+                <Button variant="ghost" busy={ingest.isPending} onClick={() => ingest.mutate()}>
+                  {ingest.isPending ? t("asset.ingesting") : t("asset.ingest")}
+                </Button>
+              </div>
+            }
+          />
+        </header>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label={t("timeframe.label")}
-            className="flex overflow-hidden rounded-md border border-line"
-          >
-            {TIMEFRAMES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={timeframe === option}
-                onClick={() => setTimeframe(option)}
-                className={`px-2.5 py-1 font-mono text-xs transition-colors aria-pressed:underline max-sm:min-h-11 max-sm:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise ${
-                  timeframe === option ? "bg-hover text-ink" : "text-faint hover:text-muted"
-                }`}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-          <Button variant="ghost" busy={ingest.isPending} onClick={() => ingest.mutate()}>
-            {ingest.isPending ? t("asset.ingesting") : t("asset.ingest")}
-          </Button>
-        </div>
-      </header>
-
-      {/* Kept above the tabs because every tab 404s until the issuer is added. */}
-      {unregistered && (
-        <div className="rounded-lg border border-watch/25 bg-watch/5 px-4 py-3">
-          <p className="text-sm font-medium text-watch">
-            {t("asset.notAdded", { ticker: ticker.toUpperCase() })}
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            {t("asset.notAddedHint")}
-          </p>
-          <div className="mt-3">
-            <Button busy={registerIssuer.isPending} onClick={() => registerIssuer.mutate()}>
-              {t("asset.add")}
-            </Button>
-          </div>
-          {registerIssuer.isError && (
-            <p className="mt-2 text-xs text-fall">
-              {(registerIssuer.error as Error).message}
+        {/* Kept above the tabs because every tab 404s until the issuer is added. */}
+        {unregistered && (
+          <div className="rounded-lg border border-watch/25 bg-watch/5 px-4 py-3">
+            <p className="text-sm font-medium text-watch">
+              {t("asset.notAdded", { ticker: ticker.toUpperCase() })}
             </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
+              {t("asset.notAddedHint")}
+            </p>
+            <div className="mt-3">
+              <Button busy={registerIssuer.isPending} onClick={() => registerIssuer.mutate()}>
+                {t("asset.add")}
+              </Button>
+            </div>
+            {registerIssuer.isError && (
+              <p className="mt-2 text-xs text-fall">
+                {(registerIssuer.error as Error).message}
+              </p>
+            )}
+          </div>
+        )}
+
+        {registerIssuer.isSuccess && registerIssuer.data && (
+          <p className="rounded-md border border-rise/25 bg-rise/5 px-3 py-2 text-xs text-rise">
+            {typeof registerIssuer.data.seeded_bars === "number"
+              ? t("asset.added", { count: registerIssuer.data.seeded_bars })
+              : t("asset.addedNoCount")}
+          </p>
+        )}
+
+        {ingest.isSuccess && ingest.data && (
+          <p className="rounded-md border border-rise/25 bg-rise/5 px-3 py-2 text-xs text-rise">
+            {t("asset.ingestDone", { count: ingest.data.inserted + ingest.data.updated })}
+          </p>
+        )}
+        {ingest.isError && <ErrorNote message={(ingest.error as Error).message} />}
+
+        <AssetTabs
+          tabs={tabs}
+          active={tab}
+          onChange={selectTab}
+          label={t("asset.tabsLabel")}
+        />
+
+        <div
+          role="tabpanel"
+          id={assetTabPanelId(tab)}
+          aria-labelledby={assetTabId(tab)}
+          tabIndex={0}
+          className="asset-research__tab-panel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rise"
+        >
+          {tab === "overview" && (
+            <AssetOverviewTab
+              ticker={ticker}
+              candles={candles.data}
+              isLoading={candles.isLoading}
+              isError={candles.isError}
+              error={candles.error as Error | null}
+              unregistered={unregistered}
+              isIngesting={ingest.isPending}
+              onRetry={() => candles.refetch()}
+              onIngest={() => ingest.mutate()}
+            />
+          )}
+
+          {tab === "technical" && (
+            <AssetIndicatorsTab
+              ticker={ticker}
+              timeframe={timeframe}
+              candlesPending={candles.isLoading}
+              unregistered={unregistered}
+            />
+          )}
+          {tab === "fundamental" && (
+            <AssetFundamentalsTab
+              ticker={ticker}
+              candlesPending={candles.isLoading}
+              unregistered={unregistered}
+            />
+          )}
+          {tab === "analysis" && (
+            <AssetAnalysisTab
+              ticker={ticker}
+              timeframe={timeframe}
+              candlesPending={candles.isLoading}
+              unregistered={unregistered}
+            />
+          )}
+          {tab === "forecast" && (
+            <AssetForecastTab
+              ticker={ticker}
+              timeframe={timeframe}
+              candlesPending={candles.isLoading}
+              unregistered={unregistered}
+            />
+          )}
+          {tab === "news" && (
+            <AssetNewsTab
+              ticker={ticker}
+              candlesPending={candles.isLoading}
+              unregistered={unregistered}
+            />
+          )}
+          {tab === "decisions" && (
+            <AssetDecisionsTab
+              ticker={ticker}
+              candlesPending={candles.isLoading}
+              unregistered={unregistered}
+            />
           )}
         </div>
-      )}
-
-      {registerIssuer.isSuccess && registerIssuer.data && (
-        <p className="rounded-md border border-rise/25 bg-rise/5 px-3 py-2 text-xs text-rise">
-          {typeof registerIssuer.data.seeded_bars === "number"
-            ? t("asset.added", { count: registerIssuer.data.seeded_bars })
-            : t("asset.addedNoCount")}
-        </p>
-      )}
-
-      {ingest.isSuccess && ingest.data && (
-        <p className="rounded-md border border-rise/25 bg-rise/5 px-3 py-2 text-xs text-rise">
-          {t("asset.ingestDone", { count: ingest.data.inserted + ingest.data.updated })}
-        </p>
-      )}
-      {ingest.isError && <ErrorNote message={(ingest.error as Error).message} />}
-
-      <AssetTabs
-        tabs={tabs}
-        active={tab}
-        onChange={selectTab}
-        label={t("asset.tabsLabel")}
-      />
-
-      <div
-        role="tabpanel"
-        id={assetTabPanelId(tab)}
-        aria-labelledby={assetTabId(tab)}
-        tabIndex={0}
-        className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rise"
-      >
-        {tab === "overview" && (
-          <AssetOverviewTab
-            ticker={ticker}
-            candles={candles.data}
-            isLoading={candles.isLoading}
-            isError={candles.isError}
-            error={candles.error as Error | null}
-            unregistered={unregistered}
-            isIngesting={ingest.isPending}
-            onRetry={() => candles.refetch()}
-            onIngest={() => ingest.mutate()}
-          />
-        )}
-
-        {tab === "technical" && (
-          <AssetIndicatorsTab
-            ticker={ticker}
-            timeframe={timeframe}
-            candlesPending={candles.isLoading}
-            unregistered={unregistered}
-          />
-        )}
-        {tab === "fundamental" && (
-          <AssetFundamentalsTab
-            ticker={ticker}
-            candlesPending={candles.isLoading}
-            unregistered={unregistered}
-          />
-        )}
-        {tab === "analysis" && (
-          <AssetAnalysisTab
-            ticker={ticker}
-            timeframe={timeframe}
-            candlesPending={candles.isLoading}
-            unregistered={unregistered}
-          />
-        )}
-        {tab === "forecast" && (
-          <AssetForecastTab
-            ticker={ticker}
-            timeframe={timeframe}
-            candlesPending={candles.isLoading}
-            unregistered={unregistered}
-          />
-        )}
-        {tab === "news" && (
-          <AssetNewsTab
-            ticker={ticker}
-            candlesPending={candles.isLoading}
-            unregistered={unregistered}
-          />
-        )}
-        {tab === "decisions" && (
-          <AssetDecisionsTab
-            ticker={ticker}
-            candlesPending={candles.isLoading}
-            unregistered={unregistered}
-          />
-        )}
       </div>
-    </div>
+    </PageLayout>
   );
 }

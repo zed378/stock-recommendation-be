@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/i18n/context";
 import { inputClass } from "@/components/primitives";
+import "./workspace/patterns.css";
 
 /**
  * Pick several from a long list, by typing.
@@ -31,6 +32,7 @@ export function MultiSelect({
   const [query, setQuery] = useState("");
   const container = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
 
   // Closed by clicking away, which is what people do instead of finding the
   // control again. Bound on the document rather than on a backdrop element so
@@ -70,14 +72,15 @@ export function MultiSelect({
   };
 
   return (
-    <div ref={container} className="relative">
+      <div ref={container} className="ws-multi-select relative">
       <button
         ref={triggerRef}
         type="button"
         aria-label={label}
         aria-expanded={open}
+          aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((current) => !current)}
-        className={`${inputClass} flex min-w-48 items-center gap-2 text-left`}
+          className={`${inputClass} ws-multi-select__trigger flex min-w-48 items-center gap-2 text-left`}
       >
         <span className="flex-1 truncate text-xs">
           {selected.length === 0 ? (
@@ -96,7 +99,7 @@ export function MultiSelect({
       </button>
 
       {open && (
-        <div className="absolute z-20 mt-1 w-72 max-w-[80vw] rounded-lg border border-line bg-raised p-2 shadow-lg">
+          <div id={menuId} className="ws-multi-select__menu absolute z-20 mt-1 w-72 max-w-[80vw] rounded-lg border border-line bg-raised p-2 shadow-lg">
           <input
             autoFocus
             className={`${inputClass} mb-2 text-xs`}
@@ -110,26 +113,26 @@ export function MultiSelect({
             <button
               type="button"
               onClick={() => onChange([])}
-              className="mb-1 w-full rounded px-2 py-1 text-left text-xs text-faint hover:bg-hover hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise"
+                className="ws-multi-select__clear mb-1 w-full rounded px-2 py-1 text-left text-xs text-faint hover:bg-hover hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rise"
             >
               {t("multiSelect.clear")}
             </button>
           )}
 
-          <ul className="max-h-64 overflow-y-auto">
+            <ul className="ws-multi-select__options max-h-64 overflow-y-auto">
             {matching.length === 0 ? (
               <li className="px-2 py-1.5 text-xs text-faint">{t("multiSelect.noMatches")}</li>
             ) : (
               matching.map((option) => (
                 <li key={option}>
-                  <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs text-ink hover:bg-hover max-sm:min-h-11">
+                    <label className="ws-multi-select__option flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs text-ink hover:bg-hover max-sm:min-h-11">
                     <input
                       type="checkbox"
                       className="accent-rise"
                       checked={selected.includes(option)}
                       onChange={() => toggle(option)}
                     />
-                    <span className="truncate">{option}</span>
+                      <span className="ws-multi-select__option-text truncate">{option}</span>
                   </label>
                 </li>
               ))

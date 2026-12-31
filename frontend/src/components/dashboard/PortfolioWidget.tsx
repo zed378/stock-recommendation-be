@@ -96,13 +96,13 @@ export function PortfolioWidget() {
   const oldest = oldestPricedHolding(analysis.data?.holdings);
 
   return (
-    <div data-testid="widget-portfolio" className="min-w-0">
+    <div data-testid="widget-portfolio" className="workspace-dashboard-widget min-w-0">
       <Card
         title={t(meta.title)}
         action={
           <Link
             to={meta.to}
-            className="inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
+            className="workspace-pilot-link inline-flex items-center text-xs font-medium text-rise hover:text-ink max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rise"
           >
             {t(meta.openLabel)}
           </Link>
@@ -153,7 +153,7 @@ export function PortfolioWidget() {
               {coverage && <p className="text-xs text-watch">{coverage}</p>}
             </div>
 
-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="workspace-pilot-stats grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-md border border-line bg-surface p-3">
                 <dt className="text-xs text-faint">{t("portfolio.totalValue")}</dt>
                 <dd className="mt-1 font-mono text-sm tnum text-ink">

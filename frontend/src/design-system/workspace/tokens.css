@@ -1,0 +1,55 @@
+/* Aliases stay on the shell and body portal roots; public/auth tokens keep their values. */
+.workspace-shell,
+.workspace-overlay {
+  --ws-surface: var(--color-surface);
+  --ws-raised: var(--color-raised);
+  --ws-hover: var(--color-hover);
+  --ws-line: var(--color-line);
+  --ws-ink: var(--color-ink);
+  --ws-muted: var(--color-muted);
+  --ws-faint: var(--color-faint);
+  --ws-focus: var(--color-rise);
+  --ws-positive: var(--color-rise);
+  --ws-negative: var(--color-fall);
+  --ws-warning: var(--color-watch);
+  --ws-font-ui: var(--font-sans);
+  --ws-font-numeric: var(--font-mono);
+  --ws-title-size: 24px;
+  --ws-section-size: 18px;
+  --ws-body-size: 14px;
+  --ws-data-size: 13px;
+  --ws-helper-size: 12px;
+  --ws-space-1: 4px;
+  --ws-space-2: 8px;
+  --ws-space-3: 12px;
+  --ws-space-4: 16px;
+  --ws-space-6: 24px;
+  --ws-space-8: 32px;
+  --ws-space-12: 48px;
+  --ws-control-height: 40px;
+  --ws-control-compact-height: 32px;
+  --ws-target-min: 44px;
+  --ws-control-radius: 8px;
+  --ws-panel-radius: 12px;
+  --ws-panel-padding: 24px;
+  --ws-sidebar-width: 240px;
+  --ws-content-width: 1440px;
+  --ws-reading-width: 880px;
+  --ws-page-gutter: 24px;
+  --ws-icon-size: 18px;
+  --ws-icon-stroke: 1.5px;
+  --ws-duration-feedback: 160ms;
+  --ws-duration-overlay: 200ms;
+  --ws-duration-section: 240ms;
+  --ws-entrance-travel: 8px;
+  --ws-stagger-total: 120ms;
+  --ws-ease: var(--pub-ease);
+}
+
+@media (width < 40rem) {
+  .workspace-shell,
+  .workspace-overlay {
+    --ws-panel-padding: 16px;
+    --ws-page-gutter: 16px;
+  }
+}
