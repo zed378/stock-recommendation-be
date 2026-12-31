@@ -8,6 +8,7 @@ re-reading an existing analysis should never trigger new model calls.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -34,7 +35,7 @@ from aidss.collectors.normalization import normalize_ticker
 from aidss.collectors.vendors import fetch_reddit_posts, fetch_stocktwits_messages
 from aidss.config import get_settings
 from aidss.db.models import AnalysisResult, Asset, TradingDecisionLog, User
-from aidss.domain.types import Timeframe
+from aidss.domain.types import PriceProvenance, Timeframe
 from aidss.forecasting import (
     KronosForecaster,
     KronosInsufficientDataError,
@@ -303,8 +304,30 @@ def list_analysis_history(
     )
 
 
-def _decision_to_response(row: TradingDecisionLog) -> TradingDecisionResponse:
+def _decision_responses(
+    session: Session, asset_id: uuid.UUID, rows: Sequence[TradingDecisionLog]
+) -> list[TradingDecisionResponse]:
+    # Settlement uses a later close. Only the linked run describes the entry bar.
+    ids = {row.analysis_result_id for row in rows if row.analysis_result_id is not None}
+    provenance = {}
+    if ids:
+        results = session.execute(
+            select(AnalysisResult.id, AnalysisResult.context_snapshot["result"]).where(
+                AnalysisResult.asset_id == asset_id, AnalysisResult.id.in_(ids)
+            )
+        )
+        provenance = {key: PriceProvenance.from_payload(payload) for key, payload in results}
+    unknown = PriceProvenance()
+    return [
+        _decision_to_response(row, provenance.get(row.analysis_result_id, unknown)) for row in rows
+    ]
+
+
+def _decision_to_response(
+    row: TradingDecisionLog, provenance: PriceProvenance
+) -> TradingDecisionResponse:
     return TradingDecisionResponse(
+        **provenance.as_payload(),
         id=row.id,
         ticker=row.ticker,
         exchange=row.exchange,
@@ -339,7 +362,7 @@ def list_trading_decisions(
         .order_by(TradingDecisionLog.trade_date.desc())
         .limit(limit)
     ).all()
-    return [_decision_to_response(r) for r in rows]
+    return _decision_responses(session, asset.id, rows)
 
 
 @router.post("/{ticker}/decisions/settle", response_model=list[TradingDecisionResponse])
@@ -352,7 +375,7 @@ def settle_trading_decisions(
     """Settle matured TradingAgents decisions against subsequent close prices."""
     asset = _resolve_asset(session, ticker, exchange)
     settled = settle_pending_decisions(session, asset)
-    return [_decision_to_response(r) for r in settled]
+    return _decision_responses(session, asset.id, settled)
 
 
 @router.get("/{ticker}/social-sentiment", response_model=SocialSentimentSnapshotResponse)

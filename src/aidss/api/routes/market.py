@@ -47,6 +47,7 @@ from aidss.db.models import (
     Watchlist,
     WatchlistItem,
 )
+from aidss.domain.types import PriceProvenance
 from aidss.llm.provisioning import build_gateway
 from aidss.llm.router import Sensitivity
 from aidss.market.overview import DEFAULT_MOVERS_LIMIT, load_market_overview
@@ -278,6 +279,29 @@ def poll_now(
     return report.as_dict()
 
 
+def _alert_to_response(alert: Alert, ticker: str) -> AlertResponse:
+    context = alert.context
+    provenance = PriceProvenance()
+    if context and "price_provenance" in context:
+        # Strip the storage key from the response without changing the stored alert.
+        context = context.copy()
+        provenance = PriceProvenance.from_payload(context.pop("price_provenance"))
+        context = context or None
+    return AlertResponse(
+        **provenance.as_payload(),
+        id=alert.id,
+        ticker=ticker,
+        kind=alert.kind,
+        direction=alert.direction,
+        message=alert.message,
+        observed_price=alert.observed_price,
+        reference_price=alert.reference_price,
+        context=context,
+        triggered_at=alert.triggered_at,
+        acknowledged_at=alert.acknowledged_at,
+    )
+
+
 @router.get("/alerts", response_model=list[AlertResponse])
 def list_alerts(
     unacknowledged_only: bool = Query(default=False),
@@ -301,21 +325,7 @@ def list_alerts(
             )
         ).all()
     }
-    return [
-        AlertResponse(
-            id=alert.id,
-            ticker=tickers.get(alert.asset_id, "?"),
-            kind=alert.kind,
-            direction=alert.direction,
-            message=alert.message,
-            observed_price=alert.observed_price,
-            reference_price=alert.reference_price,
-            context=alert.context,
-            triggered_at=alert.triggered_at,
-            acknowledged_at=alert.acknowledged_at,
-        )
-        for alert in alerts
-    ]
+    return [_alert_to_response(alert, tickers.get(alert.asset_id, "?")) for alert in alerts]
 
 
 @router.post("/alerts/acknowledge", response_model=AlertBatchResponse)

@@ -316,11 +316,12 @@ class AlphaVantageMarketDataProvider(MarketDataProvider):
                 self.name, f"quote for {symbol!r} carried no price", retryable=False
             )
 
-        traded_on = quote.get("07. latest trading day")
+        traded_on = _as_utc_date(quote.get("07. latest trading day"))
         return Quote(
             ticker=ticker.strip().upper(),
             price=price,
-            timestamp=_as_utc_date(traded_on) or datetime.now(UTC),
+            timestamp=traded_on or datetime.now(UTC),
+            time_precision="date" if traded_on else "unknown",
             previous_close=_decimal(quote.get("08. previous close")),
         )
 

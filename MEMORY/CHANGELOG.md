@@ -2,6 +2,10 @@
 
 Chronological summary of user-visible or operationally significant changes. Coarser than the records.
 
+## 2026-12-31
+
+- The Decisions tab and Monitoring alerts show the source, time or session date, and delay status recorded for each entry price or observed quote. Unrecorded fields remain unknown. [Local verification](records/2026-12-31-aidss-price-provenance.md).
+
 ## 2026-11-20
 
 - Deployed Trader/frontend 85f7f45, migration 0013; healthy and HALTED. Removed

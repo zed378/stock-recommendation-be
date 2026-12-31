@@ -57,12 +57,17 @@ but **not** the master key; the key and the dump are never stored together
 ## Analysis Platform Price Provenance
 
 For the analysis platform (`src/aidss/domain/types.py`), `PriceProvenance` attaches `data_source`,
-`latest_data_at`, and `is_delayed` across candles, indicator snapshots, analyses, recommendations, Kronos
-forecasts, strategy views, market scan results, stock picks, chart evidence, and portfolio analysis
-holdings (`../07-API-CONTRACTS/03-ANALYSIS-PLATFORM-API.md`).
+`latest_data_at`, and `is_delayed` across candles, indicator snapshots, analyses, recommendations,
+TradingAgents decisions, alerts, Kronos forecasts, strategy views, market scan results, stock picks,
+chart evidence, and portfolio analysis holdings (`../07-API-CONTRACTS/03-ANALYSIS-PLATFORM-API.md`).
 
-- Historical rows have `is_delayed = null`; current provider settings are never applied retroactively.
+- Historical bars have `is_delayed = null`; current provider settings are never applied retroactively.
 - `idx_trading_summary` rows represent a session date with no recorded time of day (`MarketScanResponse`
   returns `date` for `latest_data_at`; the frontend renders it as a session date).
-- Older stored analysis payloads and `TradingDecisionResponse` / `AlertResponse` lack these fields and
-  display as unknown.
+- A TradingAgents decision reads its entry bar from `context_snapshot["result"]` on the analysis
+  linked by `analysis_result_id` for the same asset. Settlement leaves that link and snapshot intact.
+- The monitor saves the observed quote's source, reported time or session date, and delay flag in
+  `alerts.context["price_provenance"]` when it first records an alert. Repeat polls leave it intact.
+  An adapter's fallback timestamp and a calendar event's source carry no price provenance.
+- Missing fields, including those on older analyses and alerts, stay unknown. There is no backfill
+  from newer quotes, historical price rows, or the time a decision or alert was created.

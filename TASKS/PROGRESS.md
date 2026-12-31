@@ -45,6 +45,8 @@ unavailable; validation is recorded in
 
 Built in git, **not deployed**: `GET /market-overview` and page, `GET /assets/search` and global ticker search, five-group navigation (plus Trader and System), portfolio risk/correlation/what-if simulation, 7 URL-addressable asset tabs (including decisions), recommendation evidence reading order, agent disagreement and labelled Kronos forecast, additive price provenance fields with shared `Freshness` strip, self-hosted `Inter`/`IBM Plex Mono` with AA text tokens, landing page pre-rendered into `dist/index.html`, `frontend/nginx.conf` updates, and `noindex`. Not verified: browser QA done against a mock API only (`MEMORY/records/2026-12-31-aidss-browser-qa.md`), `nginx.conf` never run. See `docs/07-API-CONTRACTS/03-ANALYSIS-PLATFORM-API.md`, `docs/04-UX-UI/04-ANALYSIS-PLATFORM-REVAMP.md`, and `MEMORY/records/2026-12-31-aidss-revamp-docs.md`.
 
+Phase 3 follow-up (2026-12-31, local only): Decisions and Monitoring show recorded entry and observed price metadata. [Verification and limits](../MEMORY/records/2026-12-31-aidss-price-provenance.md).
+
 ### The analysis platform (built; not changed by this plan)
 
 Python 3.11+, FastAPI, PostgreSQL 16 with pgvector, React and Vite. Market data, indicators, a multi-agent

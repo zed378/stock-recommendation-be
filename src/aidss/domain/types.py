@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
+from typing import Literal
 
 
 class Timeframe(StrEnum):
@@ -97,6 +98,31 @@ class PriceProvenance:
     latest_data_at: str | None = None
     is_delayed: bool | None = None
 
+    @classmethod
+    def from_payload(cls, payload: object) -> PriceProvenance:
+        """Read each recorded field independently so a bad timestamp loses only the time."""
+        if not isinstance(payload, dict):
+            return cls()
+        source = payload.get("data_source")
+        stamp = payload.get("latest_data_at")
+        delayed = payload.get("is_delayed")
+        recorded = None
+        if isinstance(stamp, str):
+            try:
+                if len(stamp) == 10:
+                    recorded = date.fromisoformat(stamp).isoformat()
+                else:
+                    moment = datetime.fromisoformat(stamp)
+                    if moment.tzinfo is not None:
+                        recorded = moment.isoformat()
+            except ValueError:
+                pass
+        return cls(
+            data_source=source if isinstance(source, str) and source.strip() else None,
+            latest_data_at=recorded,
+            is_delayed=delayed if isinstance(delayed, bool) else None,
+        )
+
     def as_payload(self) -> dict[str, str | bool | None]:
         return asdict(self)
 
@@ -132,6 +158,16 @@ class Quote:
     timestamp: datetime
     previous_close: Decimal | None = None
     volume: Decimal | None = None
+    # The snapshot column requires a timestamp even for day-only and undated quotes.
+    time_precision: Literal["datetime", "date", "unknown"] = "datetime"
+
+    def provenance(self, *, source: str, is_delayed: bool) -> PriceProvenance:
+        reported = None
+        if self.time_precision == "date":
+            reported = self.timestamp.date().isoformat()
+        elif self.time_precision == "datetime":
+            reported = self.timestamp.isoformat()
+        return PriceProvenance(data_source=source, latest_data_at=reported, is_delayed=is_delayed)
 
 
 @dataclass(frozen=True, slots=True)

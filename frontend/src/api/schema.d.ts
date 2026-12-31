@@ -2944,6 +2944,21 @@ export interface components {
         /** AlertResponse */
         AlertResponse: {
             /**
+             * Data Source
+             * @description Source of the observed price.
+             */
+            data_source?: string | null;
+            /**
+             * Latest Data At
+             * @description Provider timestamp or trading day of the observed price.
+             */
+            latest_data_at?: string | null;
+            /**
+             * Is Delayed
+             * @description Null when feed delay was not recorded.
+             */
+            is_delayed?: boolean | null;
+            /**
              * Id
              * Format: uuid
              */
@@ -4761,6 +4776,21 @@ export interface components {
         };
         /** TradingDecisionResponse */
         TradingDecisionResponse: {
+            /**
+             * Data Source
+             * @description Source of the entry price bar.
+             */
+            data_source?: string | null;
+            /**
+             * Latest Data At
+             * @description Timestamp or session date of the entry price bar.
+             */
+            latest_data_at?: string | null;
+            /**
+             * Is Delayed
+             * @description Null when feed delay was not recorded.
+             */
+            is_delayed?: boolean | null;
             /**
              * Id
              * Format: uuid

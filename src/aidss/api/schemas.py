@@ -7,7 +7,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Generic, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field
 
 from aidss.agents.conversation import ChatMode
 from aidss.db.models.news import ScheduleStatus
@@ -246,7 +246,11 @@ class AnalysisResponse(PriceProvenanceResponse):
     trading_agents: dict[str, Any] | None = None
 
 
-class TradingDecisionResponse(BaseModel):
+class TradingDecisionResponse(PriceProvenanceResponse):
+    data_source: str | None = Field(None, description="Source of the entry price bar.")
+    latest_data_at: AwareDatetime | date | None = Field(
+        None, description="Timestamp or session date of the entry price bar."
+    )
     id: uuid.UUID
     ticker: str
     exchange: str
@@ -522,7 +526,11 @@ class TranslationRequest(BaseModel):
     is_personal: bool = False
 
 
-class AlertResponse(BaseModel):
+class AlertResponse(PriceProvenanceResponse):
+    data_source: str | None = Field(None, description="Source of the observed price.")
+    latest_data_at: AwareDatetime | date | None = Field(
+        None, description="Provider timestamp or trading day of the observed price."
+    )
     id: uuid.UUID
     ticker: str
     kind: str

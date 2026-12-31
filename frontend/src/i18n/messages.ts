@@ -316,6 +316,8 @@ export const id = {
   // --- asset -------------------------------------------------------------
   "asset.price": "Harga",
   "freshness.priceData": "Data harga",
+  "freshness.entryPriceData": "Data harga acuan",
+  "freshness.observedPriceData": "Data harga terpantau",
   "freshness.source": "Sumber: {source}",
   "freshness.time": "Waktu harga",
   "freshness.session": "Sesi",
@@ -2603,6 +2605,8 @@ export const en: Record<MessageKey, string> = {
 
   "asset.price": "Price",
   "freshness.priceData": "Price data",
+  "freshness.entryPriceData": "Entry price data",
+  "freshness.observedPriceData": "Observed price data",
   "freshness.source": "Source: {source}",
   "freshness.time": "Price time",
   "freshness.session": "Session",
