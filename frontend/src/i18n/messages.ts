@@ -86,7 +86,6 @@ export const id = {
   "scan.tab.watchlist": "Watchlist saya",
   "scan.tab.global": "Seluruh bursa",
   "scan.criteria": "Semua kriteria",
-  "scan.asOf": "Data {when}",
   "scan.ranOn": "Tanggal pemindaian: {when}",
   "scan.matchedCount": "{count} kriteria",
   "scan.emptyWatchlist": "Tidak ada emiten watchlist yang cocok.",
@@ -262,16 +261,13 @@ export const id = {
   "watchlist.note": "Catatan",
   "watchlist.notePlaceholder": "Kenapa emiten ini Anda pantau?",
   "watchlist.remove": "Hapus",
-  "watchlist.added": "Ditambahkan",
   "watchlist.adding": "Menambahkan…",
   "watchlist.addFailed": "Gagal menambahkan emiten.",
   "watchlist.confirmRemove": "Hapus {ticker} dari kelompok {category}?",
 
   "watchlist.category": "Kelompok",
   "watchlist.categoryPlaceholder": "mis. Perbankan, Dividen",
-  "watchlist.categoryHint": "Kelompok dibuat otomatis saat pertama dipakai.",
   "watchlist.categoryEmpty": "Kelompok ini kosong.",
-  "watchlist.allCategories": "Semua kelompok",
   "watchlist.move": "Pindah",
   "watchlist.moveTitle": "Pindahkan {ticker}",
   "watchlist.currentCategory": "sekarang",
@@ -305,8 +301,6 @@ export const id = {
   "watchlist.searchResults": "{count} hasil untuk “{query}”",
   "watchlist.searchNothing": "Tidak ada yang cocok dengan “{query}”.",
   "watchlist.clearSearch": "Hapus pencarian",
-  "watchlist.item": "emiten",
-  "watchlist.items": "emiten",
 
   // --- asset -------------------------------------------------------------
   "asset.price": "Harga",
@@ -326,8 +320,6 @@ export const id = {
   "freshness.chartGaps": "Data harga atau volume tidak lengkap. Grafik hanya menampilkan nilai yang tercatat.",
   "freshness.noLevel": "Level harga belum tercatat",
   "asset.change": "Perubahan",
-  "asset.notFound": "Emiten tidak ditemukan.",
-  "asset.notFoundHint": "Emiten ini belum terdaftar. Tambahkan dulu lewat watchlist.",
   "asset.notAdded": "{ticker} tercatat di bursa tetapi belum ditambahkan",
   "asset.notAddedHint": "Pemindaian pasar mencakup seluruh emiten tercatat, sedangkan halaman ini butuh emitennya ditambahkan lebih dulu. Menambahkannya langsung mengisi riwayat harga dari rekaman sesi bursa yang sudah tersimpan — tanpa permintaan jaringan.",
   "asset.add": "Tambahkan emiten ini",
@@ -432,7 +424,6 @@ export const id = {
   "indicators.title": "Indikator teknikal",
   "indicators.empty": "Belum ada indikator terhitung.",
   "indicators.emptyHint": "Ambil data harga dulu — indikator dihitung dari candle tersimpan.",
-  "indicators.asOf": "Per {date}",
   "indicators.bars": "Jumlah bar",
   "indicators.lastClose": "Penutupan terakhir",
   "indicators.structure": "Struktur pasar",
@@ -483,7 +474,6 @@ export const id = {
   "analysis.runningHint": "Beberapa agen berjalan berurutan. Ini bisa memakan waktu.",
   "analysis.empty": "Belum ada analisis untuk emiten ini.",
   "analysis.failed": "Analisis gagal.",
-  "analysis.history": "Riwayat",
   "analysis.agentsRan": "Agen yang berjalan",
   "analysis.agentFindings": "Temuan tiap agen",
   "analysis.signals": "Sinyal",
@@ -552,7 +542,6 @@ export const id = {
   "rec.label.strong_sell": "Jual kuat",
 
   "rec.confidence": "Confidence",
-  "rec.confidenceBasis": "Dasar perhitungan",
   "rec.confidenceExplain":
     "Dihitung dari cakupan bukti, tingkat kesepakatan antar agen, dan keseimbangan " +
     "argumen — bukan angka yang disebutkan sendiri oleh model.",
@@ -657,15 +646,11 @@ export const id = {
   "portfolio.imported": "Impor",
   "portfolio.holdingUpdated": "Kepemilikan diperbarui",
   "portfolio.value": "Nilai",
-  "portfolio.weight": "Bobot",
-  "portfolio.pnl": "Untung/rugi",
   "portfolio.totalValue": "Nilai total",
   "portfolio.analyse": "Analisis portofolio",
   "portfolio.analysing": "Menganalisis…",
   "portfolio.concentration": "Konsentrasi",
   "portfolio.unpriced": "Belum ada harga",
-  "portfolio.unpricedNote":
-    "Kepemilikan tanpa harga tersimpan tidak dinilai, dan ditandai — bukan dianggap nol.",
   "portfolio.manualOnly":
     "Data kepemilikan diinput manual. Platform ini tidak terhubung ke broker mana pun.",
   "portfolio.remove": "Hapus",
@@ -736,7 +721,6 @@ export const id = {
   "journal.content": "Keputusan",
   "journal.contentPlaceholder": "Apa yang Anda putuskan, dan kenapa?",
   "journal.note": "Catatan",
-  "journal.tags": "Tag",
   "journal.reflection": "Minta refleksi",
   "journal.reflecting": "Menyusun refleksi…",
   "journal.summary": "Ringkasan",
@@ -751,12 +735,9 @@ export const id = {
   "chat.sending": "Mengirim…",
   "chat.empty": "Belum ada percakapan.",
   "chat.emptyHint": "Ajukan pertanyaan untuk memulai.",
-  "chat.you": "Anda",
-  "chat.assistant": "AI",
 
   // --- strategy: sudah punya vs belum punya -------------------------------
   "tab.strategy": "Strategi",
-  "strategy.title": "Apa artinya bagi posisi Anda",
   "strategy.empty": "Belum ada rekomendasi tersimpan untuk emiten ini.",
   "strategy.emptyHint": "Jalankan analisis dulu — strategi diturunkan darinya, bukan dibuat terpisah.",
   "strategy.notHolding": "Jika belum punya",
@@ -768,7 +749,6 @@ export const id = {
     "akan menyembunyikannya.",
   "strategy.conditions": "Syarat",
   "strategy.invalidatedIf": "Batal jika",
-  "strategy.levels": "Level acuan",
   "strategy.asOf": "Per",
   "strategy.level.support": "Support",
   "strategy.level.resistance": "Resistance",
@@ -1015,19 +995,12 @@ export const id = {
   "screen.edit": "Sunting",
   "screen.schedule": "Jadwal",
   "screen.scheduleSaved": "Jadwal tersimpan",
-  "screen.nextRun": "berikutnya {when}",
   "screen.lastRun": "terakhir {when} \u2014 {count} cocok",
-  "screen.cron.off": "Manual saja",
-  "screen.cron.afterClose": "Tiap hari bursa, 18:00",
-  "screen.cron.beforeOpen": "Tiap hari bursa, 08:00",
-  "screen.cron.weekly": "Senin pagi",
-  "screen.cron.custom": "Kustom\u2026",
   "screen.scheduleCaveat": "Cron dibaca dalam waktu bursa (WIB), bukan UTC. Filter terjadwal yang cocok dengan sesuatu mengirim notifikasi; yang tidak cocok tetap dicatat pada barisnya \u2014 notifikasi yang mengabarkan tidak terjadi apa-apa adalah cara sebuah fitur dibisukan.",
   "screen.save": "Simpan filter",
   "screen.name": "Nama",
   "screen.namePlaceholder": "RSI rendah dengan volume",
   "screen.saved": "Filter tersimpan",
-  "screen.load": "Muat",
   "screen.ruleCount": "{count} aturan",
   "screen.op.lt": "kurang dari",
   "screen.op.lte": "maksimum",
@@ -1087,7 +1060,6 @@ export const id = {
   "market.completeness.no_data": "Tidak ada data sesi",
   "market.completeness.detail.incomplete": "Sesi ini tercatat {rows} baris, di bawah ambang {threshold} ({pct}% dari median {median} pada {window} sesi sebelumnya).",
   "market.completeness.detail.unknown": "Kelengkapan belum dapat diperiksa karena baru tersedia {available} dari {window} sesi sebelumnya yang dibutuhkan.",
-  "market.completeness.detail.complete": "Tercatat {rows} baris, memenuhi ambang {threshold} ({pct}% dari median {median} pada {window} sesi sebelumnya).",
   "market.reason.missing_volume": "Volume tidak tersedia",
   "market.reason.zero_volume": "Volume nol",
   "market.reason.missing_value": "Nilai tidak tersedia",
@@ -1229,17 +1201,12 @@ export const id = {
   "alert.stanceTo": "Menjadi",
 
   // --- translation --------------------------------------------------------
-  "translate.show": "Tampilkan dalam Bahasa Inggris",
-  "translate.showOriginal": "Tampilkan aslinya",
-  "translate.working": "Menerjemahkan…",
   "translate.failed": "Terjemahan gagal.",
   "translate.machineNote":
     "Terjemahan mesin dari analisis di atas. Aslinya tetap yang otoritatif — label, " +
     "harga, dan confidence tidak diterjemahkan.",
 
   // --- admin -------------------------------------------------------------
-  "nav.admin": "Admin",
-  "admin.title": "Dashboard admin",
   "admin.forbidden": "Halaman ini hanya untuk admin.",
   "admin.forbiddenHint":
     "Akun baru mendapat peran investor. Promosi dilakukan dari shell, bukan lewat API — " +
@@ -1430,7 +1397,6 @@ export const id = {
   "admin.queue.noLeaderWarning":
     "Tidak ada proses yang menjadwalkan pekerjaan. Ini terlihat persis seperti " +
     "“tidak ada jadwal yang jatuh tempo”, sehingga harus dinyatakan.",
-  "admin.queue.expiresAt": "Kedaluwarsa",
   "admin.jobs": "Job terakhir",
   "admin.job.type": "Tipe",
   "admin.job.status": "Status",
@@ -1443,7 +1409,6 @@ export const id = {
   "admin.budget.spent": "Terpakai",
   "admin.budget.ceiling": "Plafon harian",
   "admin.budget.utilisation": "Pemakaian",
-  "admin.budget.state": "Status",
   "admin.budget.windowStart": "Sejak",
   "admin.budget.noCeiling": "Tanpa plafon",
 
@@ -1480,7 +1445,6 @@ export const id = {
   "notif.markRead": "Tandai sudah dibaca",
   "notif.markAllRead": "Tandai semua",
   "notif.showRead": "Tampilkan yang sudah dibaca",
-  "notif.viewAll": "Lihat semua",
   "notif.openAnalysis": "Buka analisis",
   "notif.openAlerts": "Buka pantauan",
   // Rendered from `context`, never from the message text - the stance travels
@@ -1534,7 +1498,6 @@ export const id = {
   "common.search": "Cari",
   "common.none": "—",
   "common.optional": "opsional",
-  "common.required": "Wajib diisi",
 
   // --- trader operator surface (docs/04-UX-UI) ------------------------------
   "nav.trader": "Trader",
@@ -2060,6 +2023,8 @@ export const id = {
   "landing.spaces.portfolio.desc": "Catat posisi dan alasannya, lalu periksa risikonya",
   "landing.spaces.monitoring.name": "Pemantauan",
   "landing.spaces.monitoring.desc": "Terima peringatan saat ada perubahan",
+  "landing.spaces.dashboard.name": "Dashboard",
+  "landing.spaces.dashboard.desc": "Pilih sendiri ringkasan yang ditampilkan",
   "landing.closing.title": "Mulai dari alasannya.",
   "landing.footer.label": "Tautan",
   "landing.footer.login": "Masuk",
@@ -2432,7 +2397,6 @@ export const en: Record<MessageKey, string> = {
   "scan.tab.watchlist": "My watchlist",
   "scan.tab.global": "Whole exchange",
   "scan.criteria": "All criteria",
-  "scan.asOf": "As of {when}",
   "scan.ranOn": "Scan date: {when}",
   "scan.matchedCount": "{count} criteria",
   "scan.emptyWatchlist": "None of your watchlist tickers matched.",
@@ -2602,16 +2566,13 @@ export const en: Record<MessageKey, string> = {
   "watchlist.note": "Note",
   "watchlist.notePlaceholder": "Why are you watching this ticker?",
   "watchlist.remove": "Remove",
-  "watchlist.added": "Added",
   "watchlist.adding": "Adding…",
   "watchlist.addFailed": "Could not add that ticker.",
   "watchlist.confirmRemove": "Remove {ticker} from {category}?",
 
   "watchlist.category": "Category",
   "watchlist.categoryPlaceholder": "e.g. Banks, Dividends",
-  "watchlist.categoryHint": "Categories are created the first time you use one.",
   "watchlist.categoryEmpty": "This category is empty.",
-  "watchlist.allCategories": "All categories",
   "watchlist.move": "Move",
   "watchlist.moveTitle": "Move {ticker}",
   "watchlist.currentCategory": "current",
@@ -2641,8 +2602,6 @@ export const en: Record<MessageKey, string> = {
   "watchlist.searchResults": "{count} results for “{query}”",
   "watchlist.searchNothing": "Nothing matches “{query}”.",
   "watchlist.clearSearch": "Clear search",
-  "watchlist.item": "ticker",
-  "watchlist.items": "tickers",
 
   "asset.price": "Price",
   "freshness.priceData": "Price data",
@@ -2661,8 +2620,6 @@ export const en: Record<MessageKey, string> = {
   "freshness.chartGaps": "Incomplete price or volume data. The chart shows only recorded values.",
   "freshness.noLevel": "No price level recorded",
   "asset.change": "Change",
-  "asset.notFound": "Ticker not found.",
-  "asset.notFoundHint": "This ticker is not registered yet. Add it from the watchlist first.",
   "asset.notAdded": "{ticker} is listed on the exchange but has not been added yet",
   "asset.notAddedHint": "The market scan covers every listed issuer, while this page needs the issuer added first. Adding it fills the price history straight from the exchange session records already stored — no network request.",
   "asset.add": "Add this issuer",
@@ -2766,7 +2723,6 @@ export const en: Record<MessageKey, string> = {
   "indicators.title": "Technical indicators",
   "indicators.empty": "No indicators computed yet.",
   "indicators.emptyHint": "Fetch price data first — indicators are computed from stored candles.",
-  "indicators.asOf": "As of {date}",
   "indicators.bars": "Bars",
   "indicators.lastClose": "Last close",
   "indicators.structure": "Market structure",
@@ -2815,7 +2771,6 @@ export const en: Record<MessageKey, string> = {
   "analysis.runningHint": "Several agents run in sequence. This can take a while.",
   "analysis.empty": "No analysis for this ticker yet.",
   "analysis.failed": "The analysis failed.",
-  "analysis.history": "History",
   "analysis.agentsRan": "Agents that ran",
   "analysis.agentFindings": "What each agent found",
   "analysis.signals": "Signals",
@@ -2879,7 +2834,6 @@ export const en: Record<MessageKey, string> = {
   "rec.label.strong_sell": "Strong sell",
 
   "rec.confidence": "Confidence",
-  "rec.confidenceBasis": "How it was calculated",
   "rec.confidenceExplain":
     "Computed from evidence coverage, agreement between agents, and the balance of " +
     "argument — not a number the model reported about itself.",
@@ -2983,15 +2937,11 @@ export const en: Record<MessageKey, string> = {
   "portfolio.imported": "Import",
   "portfolio.holdingUpdated": "Holding updated",
   "portfolio.value": "Value",
-  "portfolio.weight": "Weight",
-  "portfolio.pnl": "Profit / loss",
   "portfolio.totalValue": "Total value",
   "portfolio.analyse": "Analyse portfolio",
   "portfolio.analysing": "Analysing…",
   "portfolio.concentration": "Concentration",
   "portfolio.unpriced": "Unpriced",
-  "portfolio.unpricedNote":
-    "Holdings with no stored price are not valued, and are flagged — not counted as zero.",
   "portfolio.manualOnly":
     "Holdings are entered manually. This platform is not connected to any broker.",
   "portfolio.remove": "Remove",
@@ -3061,7 +3011,6 @@ export const en: Record<MessageKey, string> = {
   "journal.content": "Decision",
   "journal.contentPlaceholder": "What did you decide, and why?",
   "journal.note": "Note",
-  "journal.tags": "Tags",
   "journal.reflection": "Ask for a reflection",
   "journal.reflecting": "Writing a reflection…",
   "journal.summary": "Summary",
@@ -3075,11 +3024,8 @@ export const en: Record<MessageKey, string> = {
   "chat.sending": "Sending…",
   "chat.empty": "No conversation yet.",
   "chat.emptyHint": "Ask a question to start.",
-  "chat.you": "You",
-  "chat.assistant": "AI",
 
   "tab.strategy": "Strategy",
-  "strategy.title": "What this means for your position",
   "strategy.empty": "No stored recommendation for this ticker yet.",
   "strategy.emptyHint":
     "Run an analysis first — the strategy is derived from one, never produced independently.",
@@ -3091,7 +3037,6 @@ export const en: Record<MessageKey, string> = {
     "is a real and common situation, and showing only your own side would hide it.",
   "strategy.conditions": "Conditions",
   "strategy.invalidatedIf": "Invalidated if",
-  "strategy.levels": "Reference levels",
   "strategy.asOf": "As of",
   "strategy.level.support": "Support",
   "strategy.level.resistance": "Resistance",
@@ -3337,19 +3282,12 @@ export const en: Record<MessageKey, string> = {
   "screen.edit": "Edit",
   "screen.schedule": "Schedule",
   "screen.scheduleSaved": "Schedule saved",
-  "screen.nextRun": "next {when}",
   "screen.lastRun": "last ran {when} \u2014 {count} matched",
-  "screen.cron.off": "Manual only",
-  "screen.cron.afterClose": "Every trading day, 18:00",
-  "screen.cron.beforeOpen": "Every trading day, 08:00",
-  "screen.cron.weekly": "Monday morning",
-  "screen.cron.custom": "Custom\u2026",
   "screen.scheduleCaveat": "Cron is read in exchange time (WIB), not UTC. A scheduled filter that matches something sends a notification; one that matches nothing is still recorded on its row \u2014 a notification saying nothing happened is how a feature gets muted.",
   "screen.save": "Save filter",
   "screen.name": "Name",
   "screen.namePlaceholder": "Low RSI on volume",
   "screen.saved": "Filter saved",
-  "screen.load": "Load",
   "screen.ruleCount": "{count} rules",
   "screen.op.lt": "is under",
   "screen.op.lte": "is at most",
@@ -3408,7 +3346,6 @@ export const en: Record<MessageKey, string> = {
   "market.completeness.no_data": "No session data",
   "market.completeness.detail.incomplete": "This session has {rows} rows, below the {threshold} threshold ({pct}% of the {median} median across the prior {window} sessions).",
   "market.completeness.detail.unknown": "Completeness cannot be checked yet because only {available} of the required {window} prior sessions exist.",
-  "market.completeness.detail.complete": "{rows} rows stored, meeting the {threshold} threshold ({pct}% of the {median} median across the prior {window} sessions).",
   "market.reason.missing_volume": "Missing volume",
   "market.reason.zero_volume": "Zero volume",
   "market.reason.missing_value": "Missing value",
@@ -3550,16 +3487,11 @@ export const en: Record<MessageKey, string> = {
   "alert.stanceFrom": "From",
   "alert.stanceTo": "To",
 
-  "translate.show": "Show in Indonesian",
-  "translate.showOriginal": "Show the original",
-  "translate.working": "Translating…",
   "translate.failed": "The translation failed.",
   "translate.machineNote":
     "A machine translation of the analysis above. The original remains authoritative — " +
     "labels, prices, and confidence are not translated.",
 
-  "nav.admin": "Admin",
-  "admin.title": "Admin dashboard",
   "admin.forbidden": "This page is for administrators.",
   "admin.forbiddenHint":
     "New accounts are investors. Promotion happens from a shell rather than the API — " +
@@ -3746,7 +3678,6 @@ export const en: Record<MessageKey, string> = {
   "admin.queue.noLeaderWarning":
     "No process is scheduling work. This looks exactly like “nothing is due”, which is " +
     "why it has to be stated.",
-  "admin.queue.expiresAt": "Expires",
   "admin.jobs": "Recent jobs",
   "admin.job.type": "Type",
   "admin.job.status": "Status",
@@ -3759,7 +3690,6 @@ export const en: Record<MessageKey, string> = {
   "admin.budget.spent": "Spent",
   "admin.budget.ceiling": "Daily ceiling",
   "admin.budget.utilisation": "Utilisation",
-  "admin.budget.state": "State",
   "admin.budget.windowStart": "Since",
   "admin.budget.noCeiling": "No ceiling",
 
@@ -3787,7 +3717,6 @@ export const en: Record<MessageKey, string> = {
   "notif.markRead": "Mark as read",
   "notif.markAllRead": "Mark all",
   "notif.showRead": "Show read",
-  "notif.viewAll": "See all",
   "notif.openAnalysis": "Open analysis",
   "notif.openAlerts": "Open monitoring",
   "notif.stance": "Stance",
@@ -3838,7 +3767,6 @@ export const en: Record<MessageKey, string> = {
   "common.search": "Search",
   "common.none": "—",
   "common.optional": "optional",
-  "common.required": "Required",
 
   // --- trader operator surface ---------------------------------------------
   "nav.trader": "Trader",
@@ -4364,6 +4292,8 @@ export const en: Record<MessageKey, string> = {
   "landing.spaces.portfolio.desc": "Record positions and reasons, then check the risk",
   "landing.spaces.monitoring.name": "Monitoring",
   "landing.spaces.monitoring.desc": "Receive alerts when something changes",
+  "landing.spaces.dashboard.name": "Dashboard",
+  "landing.spaces.dashboard.desc": "Choose which summaries to show",
   "landing.closing.title": "Start with the reasoning.",
   "landing.footer.label": "Links",
   "landing.footer.login": "Sign in",

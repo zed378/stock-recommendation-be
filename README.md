@@ -22,6 +22,8 @@ This repository also contains two separately operated crypto components. [AIDSS 
 
 Use **Screen Builder** to preview, save and schedule your own rules over supported fields. Add interesting companies to named watchlists with notes. **Monitoring** checks watched assets and reports observations such as unusual volume, a level crossing or a change in trend. An alert can link back to a stance and its evidence. Receiving an alert does not refresh the underlying analysis.
 
+The **Dashboard** collects short views of the watchlist, portfolio risk, market overview, alerts and the latest stock picks. Each account chooses which of them appear and in what order, and the choice follows the account to other devices.
+
 ### Inspect one asset
 
 1. Search by ticker or company. A company in the issuer directory may still need registration for per-asset analysis. Registration can reuse stored daily exchange sessions.
