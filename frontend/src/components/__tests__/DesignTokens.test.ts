@@ -40,7 +40,10 @@ const indexCss = fs.readFileSync(indexCssUrl, "utf8");
 const primitivesSource = fs.readFileSync(primitivesUrl, "utf8");
 
 const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".css", ".js", ".jsx"]);
-const TOKEN_FILES = new Set(["index.css", "components/tokens.ts", "design-system/tokens.css"]);
+const TOKEN_FILES = new Set([
+  "index.css", "components/tokens.ts", "design-system/tokens.css",
+  "design-system/typography.css",
+]);
 const EXCLUDED_FILES = new Set(["pages/Landing.tsx", "pages/__tests__/Landing.test.tsx"]);
 
 function collectSignedInSources(dirUrl = srcRootUrl, prefix = ""): string[] {

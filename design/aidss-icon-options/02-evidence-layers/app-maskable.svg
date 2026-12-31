@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">AIDSS / Evidence Layers / Maskable source</title>
+<desc id="desc">Square background; artwork inside the central 80 percent diameter safe circle.</desc>
+<rect x="0" y="0" width="512" height="512" rx="0" fill="#14211e"/><g transform="translate(64 64) scale(1.5)"><path d="M76 36H220L196 84H52L76 36Z" fill="#f1eee6"/>
+<path d="M68 104H212L188 152H44L68 104Z" fill="#f1eee6"/>
+<path d="M60 172H204L180 220H36L60 172Z" fill="#c4a574"/></g>
+</svg>

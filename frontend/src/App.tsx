@@ -8,7 +8,6 @@ import { I18nProvider } from "@/i18n";
 import { Loading } from "@/components/primitives";
 import { ToastProvider } from "@/components/Toasts";
 import { Landing } from "@/pages/Landing";
-import { Login } from "@/pages/Login";
 import {
   Dashboard,
   Watchlist,
@@ -27,6 +26,8 @@ import {
   Monitoring,
 } from "@/lazyPages";
 
+const Login = lazy(() => import("@/pages/Login").then((m) => ({ default: m.Login })));
+const Register = lazy(() => import("@/pages/Register").then((m) => ({ default: m.Register })));
 const Layout = lazy(() => import("@/components/Layout").then((m) => ({ default: m.Layout })));
 const Trader = lazy(() => import("@/pages/Trader").then((m) => ({ default: m.Trader })));
 const TraderApprovals = lazy(() => import("@/pages/TraderApprovals").then((m) => ({ default: m.TraderApprovals })));
@@ -130,10 +131,10 @@ function Protected() {
   );
 }
 
-function Public() {
+function Public({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return <Loading />;
-  return user ? <Navigate to="/watchlist" replace /> : <Login />;
+  return user ? <Navigate to="/watchlist" replace /> : <LazyRoute>{children}</LazyRoute>;
 }
 
 export default function App() {
@@ -144,7 +145,8 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Landing />} />
-              <Route path="/login" element={<Public />} />
+              <Route path="/login" element={<Public><Login /></Public>} />
+              <Route path="/register" element={<Public><Register /></Public>} />
               <Route element={<Protected />}>
                 <Route path="/dashboard" element={<LazyRoute><Dashboard /></LazyRoute>} />
                 <Route path="/watchlist" element={<LazyRoute><Watchlist /></LazyRoute>} />

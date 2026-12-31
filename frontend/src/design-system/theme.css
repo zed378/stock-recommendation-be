@@ -1,0 +1,28 @@
+.public-page {
+  --pub-background: var(--color-obsidian);
+  --pub-surface: var(--color-forest);
+  --pub-text: var(--color-text-primary);
+  --pub-muted: var(--color-text-muted);
+  --pub-accent: var(--color-teal);
+  --pub-border: var(--color-border-dark);
+  background: var(--pub-background);
+  color: var(--pub-text);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.public-light {
+  --pub-background: var(--color-ivory);
+  --pub-surface: var(--color-paper);
+  --pub-text: var(--color-ink-light);
+  --pub-muted: var(--color-muted-light);
+  --pub-accent: var(--color-teal-ink);
+  --pub-border: var(--color-border-light);
+  background: var(--pub-background);
+  color: var(--pub-text);
+}
+
+:is(.public-page, .lp) :is(a, button, input, select, summary):focus-visible {
+  outline: 2px solid var(--pub-accent, var(--color-teal));
+  outline-offset: 4px;
+}

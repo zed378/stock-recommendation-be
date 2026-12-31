@@ -28,3 +28,35 @@
   --radius-pub-lg: 12px;
   --radius-pub-xl: 18px;
 }
+
+:root {
+  --pub-font-display: "Newsreader", "AIDSS Serif Fallback", Georgia, serif;
+  --pub-font-body: var(--font-sans);
+  --pub-font-technical: var(--font-mono);
+  --pub-display-xl: clamp(2.75rem, 6vw, 5.5rem);
+  --pub-heading-xl: clamp(2rem, 4vw, 3rem);
+  --pub-heading-md: clamp(1.5rem, 2.5vw, 1.75rem);
+  --pub-body-lg: 1.125rem;
+  --pub-body: 1rem;
+  --pub-caption: 0.75rem;
+  --pub-space-1: 4px;
+  --pub-space-2: 8px;
+  --pub-space-3: 12px;
+  --pub-space-4: 16px;
+  --pub-space-6: 24px;
+  --pub-space-8: 32px;
+  --pub-space-12: 48px;
+  --pub-space-16: 64px;
+  --pub-space-20: 80px;
+  --pub-space-24: 96px;
+  --pub-space-32: 128px;
+  --pub-content-width: 1440px;
+  --pub-editorial-width: 760px;
+  --pub-form-width: 420px;
+  --pub-shadow-raised: 0 8px 24px rgb(0 0 0 / 0.08);
+  --pub-duration-feedback: 160ms;
+  --pub-duration-menu: 200ms;
+  --pub-duration-reveal: 500ms;
+  --pub-duration-hero: 800ms;
+  --pub-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

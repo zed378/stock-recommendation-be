@@ -9,6 +9,7 @@ import { TickerSearch } from "@/components/TickerSearch";
 import { useSidebarVisible } from "@/components/useSidebarVisible";
 import { useEvents } from "@/realtime/useEvents";
 import { StateBar } from "@/trader/StateBar";
+import { BrandMark, BrandWordmark } from "@/components/Brand";
 
 /**
  * The application shell.
@@ -57,10 +58,10 @@ export function Layout() {
             <div className="flex items-center justify-between pr-1">
               <NavLink
                 to="/"
+                aria-label={t("app.shortName")}
                 className="flex items-center gap-2 px-3 pb-1 pt-4 text-sm font-semibold tracking-tight text-ink"
               >
-                <img src="/logo-symbol.svg" alt="" className="h-5 w-5" />
-                {t("app.shortName")}
+                <BrandWordmark className="h-8 w-28" />
               </NavLink>
               <button
                 ref={desktopToggle}
@@ -143,7 +144,7 @@ export function Layout() {
                 sidebar.visible ? "lg:hidden" : ""
               }`}
             >
-              <img src="/logo-symbol.svg" alt="" className="h-5 w-5" />
+              <BrandMark className="h-5 w-5" />
               <span className="max-sm:hidden">{t("app.shortName")}</span>
             </NavLink>
 

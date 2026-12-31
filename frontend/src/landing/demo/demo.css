@@ -1,0 +1,66 @@
+/* Forest separates this research preview from the paper reading surface.
+   The chart carries the accent; controls and evidence use quiet rules. */
+.pub-demo { min-width: 0; overflow: hidden; border: 1px solid var(--color-border-dark); border-radius: var(--radius-pub-lg); background: var(--color-forest); color: var(--color-text-primary); font-family: var(--font-sans); text-align: start; }
+.pub-demo h3, .pub-demo h4, .pub-demo p, .pub-demo figure, .pub-demo dl, .pub-demo dd { margin: 0; }
+.pub-demo h3 { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-block: 8px; font-size: 18px; font-weight: 500; line-height: 1.5; }
+.pub-demo h3 > span:last-child { color: var(--color-text-muted); font-size: 14px; align-self: center; }
+.pub-demo h4 { font-size: 14px; font-weight: 500; line-height: 1.5; }
+.pub-demo-header, .pub-demo-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding: 24px 32px; }
+.pub-demo-header { align-items: center; border-block-end: 1px solid var(--color-border-dark); }
+.pub-demo-label { color: var(--color-champagne); font-size: 11px; line-height: 1.5; white-space: nowrap; }
+.pub-demo-symbol, .pub-demo-score, .pub-demo-weights dd, .pub-demo-footer time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pub-demo-summary { display: flex; align-items: start; gap: 32px; }
+.pub-demo-summary dt { color: var(--color-text-muted); font-size: 12px; margin-block-end: 4px; }
+.pub-demo-summary dd { font-size: 18px; line-height: 1.5; }
+.pub-demo-score { color: var(--color-teal); }
+.pub-demo-score > span { margin-inline-start: 4px; color: var(--color-text-muted); font-size: 12px; }
+.pub-demo-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.pub-demo-research, .pub-demo-detail { min-width: 0; padding: 32px; }
+.pub-demo-research { border-inline-end: 1px solid var(--color-border-dark); }
+.pub-demo-toggle { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; }
+.pub-demo-toggle button { min-height: 44px; padding: 8px 12px; border: 1px solid transparent; border-radius: var(--radius-pub-sm); background: transparent; color: var(--color-text-muted); font: inherit; font-size: 13px; line-height: 1.5; cursor: pointer; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease; }
+.pub-demo-toggle button[aria-pressed="true"] { border-color: var(--color-border-dark); background: var(--color-graphite); color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 5px; }
+.pub-demo-toggle button:hover { background: var(--color-graphite); color: var(--color-text-primary); }
+.pub-demo-toggle button:active { border-color: var(--color-teal); }
+.pub-demo-toggle button:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 3px; }
+.pub-demo-analysis { min-height: 160px; padding-block: 24px; }
+.pub-demo-analysis > p { margin-block-start: 12px; font-size: 14px; line-height: 1.65; }
+.pub-demo p.pub-demo-note { color: var(--color-text-muted); font-size: 12px; line-height: 1.65; }
+.pub-demo-heading-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; }
+.pub-demo-chart { margin: 0; }
+.pub-demo-chart figcaption { font-size: 13px; }
+.pub-demo-chart svg { display: block; width: 100%; height: auto; margin-block: 16px; overflow: visible; }
+.pub-demo-chart-grid { stroke: var(--color-border-dark); stroke-width: 1; }
+.pub-demo-chart-boundary { stroke: var(--color-text-muted); stroke-width: 1; stroke-dasharray: 2 6; }
+.pub-demo-chart-history, .pub-demo-chart-projection { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pub-demo-chart-history { stroke: var(--color-teal); }
+.pub-demo-chart-projection { stroke: var(--color-champagne); }
+.pub-demo-chart-legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-block-end: 12px; font-size: 12px; line-height: 1.5; }
+.pub-demo-chart-legend > span { display: flex; align-items: center; gap: 8px; }
+.pub-demo-line-sample { width: 24px; border-block-start: 2px solid var(--color-teal); }
+.pub-demo-line-sample.is-projected { border-color: var(--color-champagne); border-block-start-style: dashed; }
+.pub-demo-evidence > .pub-demo-toggle { margin-block-start: 16px; }
+.pub-demo-evidence-content { min-height: 120px; padding-block: 16px 12px; }
+.pub-demo-evidence-content ul { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.65; }
+.pub-demo-evidence-content li + li { margin-block-start: 12px; }
+.pub-demo-confidence { margin-block-start: 24px; padding-block-start: 24px; border-block-start: 1px solid var(--color-border-dark); }
+.pub-demo-confidence > .pub-demo-note { margin-block-start: 12px; }
+.pub-demo-weights { display: grid; gap: 12px; margin-block: 20px !important; }
+.pub-demo-weights > div { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 16px; padding-block-end: 12px; font-size: 12px; }
+.pub-demo-weight-bar { position: absolute; inset-inline: 0; inset-block-end: 0; height: 4px; background: var(--color-border-dark); }
+.pub-demo-weight-bar > span { display: block; height: 100%; background: var(--color-teal); }
+.pub-demo-footer { gap: 12px 24px; border-block-start: 1px solid var(--color-border-dark); color: var(--color-text-muted); font-size: 11px; line-height: 1.65; }
+@media (max-width: 800px) {
+  .pub-demo-body { grid-template-columns: minmax(0, 1fr); }
+  .pub-demo-research { border-inline-end: 0; border-block-end: 1px solid var(--color-border-dark); }
+  .pub-demo-analysis { min-height: 0; }
+}
+@media (max-width: 480px) {
+  .pub-demo-header, .pub-demo-footer, .pub-demo-research, .pub-demo-detail { padding: 24px 20px; }
+  .pub-demo-summary { gap: 24px; }
+  .pub-demo-header { gap: 20px; }
+  .pub-demo-toggle { width: 100%; }
+  .pub-demo-toggle button { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+  .pub-demo-evidence-content { min-height: 144px; }
+}
+@media (prefers-reduced-motion: reduce) { .pub-demo-toggle button { transition: none; } }

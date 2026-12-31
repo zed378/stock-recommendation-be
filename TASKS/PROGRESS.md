@@ -18,6 +18,26 @@ What is shipped, what is not. Updated in the same commit as the work it reflects
 
 ## What Exists Today
 
+### AI Analysis enterprise PDF and smooth scrolling (2026-12-31, merged, not deployed)
+
+Analysis exports have repeated Decision Lens/AIDSS headers and footers, numbered
+sections, corrected financial-symbol encoding, safer page breaks and a separate
+disclaimer page. Global smooth scrolling retains the reduced-motion override.
+Validated with 444 frontend tests, 45 export/architecture guards, lint, production
+build and rendered synthetic PDFs. No deployment. [Record](../MEMORY/records/2026-12-31-analysis-pdf-enterprise.md).
+
+### Public frontend and Decision Lens branding (2026-12-31, merged, not deployed)
+
+The public-page brief is implemented and merged into `main` from `feat/public-revamp` (`1a41684`): shared auth components, dedicated `/register`, compatible legacy signup links, static labelled demos, bilingual copy and visible Back to home buttons. The selected `design/branding` identity is integrated into public/auth pages, workspace navigation, browser/app icons, the social cover, PDF reports and README. Verified with 444 frontend tests, 60 offline browser layout cases, a production build, lint and 45 frontend/export/architecture guards. Initial JavaScript is 174,547 gzip bytes against the 175,550-byte limit. Backend/auth contracts and trading controls are unchanged. Not deployed. [Record](../MEMORY/records/2026-12-31-public-revamp-and-branding.md).
+
+### AIDSS brand icons (2026-12-31, local deliverables)
+
+Three SVG identity recommendations and a local review gallery are prepared. The owner
+selected direction 03, Decision Lens; its dedicated ZIP contains 16 SVG assets and a
+usage guide. All 49 SVGs across the alternatives passed structural validation; the
+comparison, selected brand board and cover applications were inspected in Figma.
+The selected kit is now integrated locally as recorded above; it has not been deployed. [Record](../MEMORY/records/2026-12-31-aidss-brand-icons.md).
+
 ### T3-07 — Signal decision builder foundation (2026-11-20)
 
 Target confirmed by the owner: **Indodax spot IDR**. Merged to main as `85f7f45`;

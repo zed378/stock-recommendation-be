@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "./design-system/tokens.css";
+@import "./design-system/typography.css";
+@import "./design-system/theme.css";
+@import "./design-system/motion.css";
+@import "./components/ui/public-ui.css";
 
 /* Self-hosted so no request leaves the origin for a third-party font host.
    Latin subset only (Indonesian and English need nothing more); both families
@@ -69,6 +73,11 @@
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+}
+
+:root,
+:root * {
+  scroll-behavior: smooth;
 }
 
 html,
