@@ -11,6 +11,7 @@ These override the brief where they differ.
 3. **Demo data:** a fictional issuer with a code that cannot be a real IDX ticker (`DEMO-A`, never four letters),
    sample figures, and a visible `ILLUSTRATIVE DATA` / `DATA ILUSTRASI` label on every demo.
 4. **AIDSS Trader:** removed from the landing page. No Trader or crypto wording on it.
+5. **Branding follow-up:** the owner requested project-wide integration of the selected Decision Lens kit in `design/branding`. Use its primary artwork on light surfaces and reverse artwork on dark surfaces, including authenticated navigation, browser/app icons and output branding. This expands the icon scope; authenticated page colours and behavior remain unchanged.
 
 Also in force from the project: `noindex` stays; first-load JavaScript of `/` stays at or below 175,550 bytes
 gzipped (today 175,245), so load demos lazily; no new dependencies; all text in Indonesian and English through

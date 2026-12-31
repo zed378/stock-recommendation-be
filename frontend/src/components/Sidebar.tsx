@@ -4,6 +4,7 @@ import { useI18n } from "@/i18n/context";
 import { useNavigationGroups } from "@/components/navigation";
 import { useDialogFocus } from "@/components/useDialogFocus";
 import { useCollapsedGroups } from "@/components/useCollapsedGroups";
+import { BrandWordmark } from "@/components/Brand";
 
 /**
  * The primary navigation, rendered.
@@ -164,6 +165,7 @@ export function SidebarDrawer({ open, onClose }: { open: boolean; onClose: () =>
         aria-label={t("landing.nav.menu")}
         className="absolute inset-y-0 left-0 w-64 overflow-y-auto border-r border-line bg-surface px-2 shadow-xl"
       >
+        <div role="img" aria-label={t("app.shortName")} className="flex min-h-16 items-center px-3"><BrandWordmark /></div>
         <SidebarNav onNavigate={onClose} />
       </div>
     </div>

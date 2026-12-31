@@ -4,6 +4,10 @@ Chronological summary of user-visible or operationally significant changes. Coar
 
 ## 2026-12-31
 
+- AI Analysis PDF exports now use branded corporate headers/footers, numbered sections, safe text wrapping and a separate disclaimer page. Common financial symbols no longer corrupt line encoding. Added global smooth scrolling with the existing reduced-motion override. [Local verification](records/2026-12-31-analysis-pdf-enterprise.md).
+- Completed the public landing and auth revamp, added `/register` and Back to home buttons, and applied Decision Lens to application navigation, icons, social previews, reports and README. Existing auth contracts and workspace colours retained. [Local verification](records/2026-12-31-public-revamp-and-branding.md).
+
+- Prepared three SVG brand identity recommendations. The owner selected Decision Lens; its 16-file SVG kit, usage guide and review gallery are available locally. The selected kit was subsequently integrated locally as recorded above. [Record](records/2026-12-31-aidss-brand-icons.md).
 - The Decisions tab and Monitoring alerts show the source, time or session date, and delay status recorded for each entry price or observed quote. Unrecorded fields remain unknown. [Local verification](records/2026-12-31-aidss-price-provenance.md).
 
 ## 2026-11-20

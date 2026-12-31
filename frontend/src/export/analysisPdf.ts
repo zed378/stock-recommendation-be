@@ -1,4 +1,6 @@
 import type { components } from "@/api/schema";
+import reportLogo from "@/assets/brand-report.png?inline";
+import brandTokens from "@/design-system/tokens.css?raw";
 
 /**
  * The analysis as a PDF, built in the browser.
@@ -65,11 +67,18 @@ export type PdfLabels = {
 };
 
 const MARGIN = 48;
-const LINE = 14;
+const LINE = 15;
+
+function brandColour(name: string): string {
+  const value = brandTokens.match(new RegExp("--color-" + name + ":\\s*(#[0-9a-fA-F]{6})\\b"))?.[1];
+  if (!value) throw new Error("Missing PDF brand colour token: " + name);
+  return value;
+}
 
 /** Keys carrying prose worth printing, in the order a reader wants them. */
 const PROSE_ORDER = [
   "summary",
+  "reasoning",
   "thesis",
   "rationale",
   "assessment",
@@ -78,6 +87,8 @@ const PROSE_ORDER = [
   "agreements",
   "disagreements",
   "supporting_signals",
+  "supporting_factors",
+  "signals",
   "conflicting_factors",
   "risk_factors",
   "watch_items",
@@ -141,56 +152,150 @@ function asLines(value: unknown): string[] {
   return text ? [text] : [];
 }
 
+/** Helvetica's PDF encoding cannot safely measure arbitrary Unicode glyphs. */
+function pdfText(value: string): string {
+  const replacements: Record<string, string> = {
+    "≥": ">=", "≤": "<=", "≠": "!=", "≈": "~", "→": "->", "←": "<-", "↔": "<->",
+    "↑": "up", "↓": "down", "−": "-", "–": "-", "—": "-", "‑": "-", "‐": "-",
+    "×": "x", "÷": "/", "•": "-", "…": "...", "‘": "'", "’": "'", "“": '"', "”": '"',
+    "α": "alpha", "β": "beta", "Δ": "Delta", "σ": "sigma", "ρ": "rho", "μ": "mu",
+  };
+  return value.normalize("NFKC")
+    .replace(/[≥≤≠≈→←↔↑↓−–—‑‐×÷•…‘’“”αβΔσρμ]/gu, character => replacements[character])
+    .replace(/\u00ad/gu, "")
+    .replace(/\t/g, "    ");
+}
+
 export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
   const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
-
+  const doc = new jsPDF({ unit: "pt", format: "a4", compress: true, putOnlyUsedFonts: true });
+  const L = input.labels;
   const width = doc.internal.pageSize.getWidth();
   const height = doc.internal.pageSize.getHeight();
   const usable = width - MARGIN * 2;
-  let y = MARGIN;
+  const contentTop = 118;
+  const contentBottom = height - 92;
+  const ink = brandColour("forest");
+  const bodyInk = ink;
+  const muted = brandColour("muted-light");
+  const teal = brandColour("teal-ink");
+  const rule = brandColour("border-light");
+  const reportType = input.language === "id" ? "LAPORAN RISET" : "RESEARCH REPORT";
+  let y = contentTop;
+  let sectionNumber = 0;
 
-  const breakIfNeeded = (needed = LINE) => {
-    // Reserved space at the foot for the page number, so a paragraph cannot
-    // run over it.
-    if (y + needed > height - MARGIN - LINE) {
-      doc.addPage();
-      y = MARGIN;
-    }
+  doc.setProperties({
+    title: input.ticker + " | " + L.title + " | AIDSS",
+    author: "AIDSS",
+    subject: "AI Investment Decision Support - " + reportType,
+    creator: "AIDSS",
+  });
+  doc.setLanguage(input.language === "id" ? "id" : "en-US");
+
+  const newPage = () => {
+    doc.addPage();
+    y = contentTop;
   };
-
-  const write = (text: string, size: number, style: "normal" | "bold" = "normal") => {
+  const breakIfNeeded = (needed = LINE) => {
+    if (y + needed > contentBottom) newPage();
+  };
+  const font = (size: number, style: "normal" | "bold" = "normal", colour = bodyInk) => {
     doc.setFont("helvetica", style);
     doc.setFontSize(size);
-    // Split before writing rather than relying on the viewer to wrap: a PDF
-    // has no reflow, so an unsplit line is simply cut off at the page edge.
-    for (const line of doc.splitTextToSize(text, usable) as string[]) {
-      breakIfNeeded();
-      doc.text(line, MARGIN, y);
-      y += size + 4;
+    doc.setTextColor(colour);
+  };
+  const fitLine = (value: string, maxWidth: number) => {
+    const normalized = pdfText(value).replace(/\s+/g, " ").trim();
+    if (doc.getTextWidth(normalized) <= maxWidth) return normalized;
+    let clipped = normalized;
+    while (clipped && doc.getTextWidth(clipped + "...") > maxWidth) clipped = clipped.slice(0, -1);
+    return clipped + "...";
+  };
+
+  const write = (value: string, size: number, style: "normal" | "bold" = "normal", followingLines = 2) => {
+    const fontSize = Math.max(size, 9.5);
+    const lineHeight = fontSize * 1.5;
+    font(fontSize, style, style === "bold" ? ink : bodyInk);
+    const paragraphs = pdfText(value).replace(/\r\n?/g, "\n").split("\n");
+    for (const paragraph of paragraphs) {
+      if (!paragraph.trim()) {
+        y += fontSize * 0.65;
+        continue;
+      }
+      const isBullet = /^\s*-\s+/.test(paragraph);
+      const indent = isBullet ? 12 : 0;
+      const content = isBullet ? paragraph.replace(/^\s*-\s+/, "") : paragraph;
+      // Leave a small optical gutter for differences between the PDF core-font metrics
+      // and the glyph bounds reported by readers, especially on unbroken source URLs.
+      const lines = doc.splitTextToSize(content, usable - indent - 8) as string[];
+      if (lines.length > 1) breakIfNeeded(lineHeight * 2);
+      // Keep a heading with the start of the evidence it describes.
+      if (style === "bold") {
+        breakIfNeeded(Math.min(lines.length * lineHeight + LINE * followingLines, contentBottom - contentTop));
+      }
+      for (let index = 0; index < lines.length; index++) {
+        breakIfNeeded(lines.length - index === 2 ? lineHeight * 2 : lineHeight);
+        if (isBullet && index === 0) doc.text("-", MARGIN, y);
+        doc.text(lines[index], MARGIN + indent, y);
+        y += lineHeight;
+      }
     }
   };
 
-  const heading = (text: string) => {
-    breakIfNeeded(LINE * 3);
-    y += 8;
-    write(text, 12, "bold");
-    doc.setDrawColor(200);
+  const heading = (value: string, followingLines = 4) => {
+    font(12, "bold", ink);
+    const lines = doc.splitTextToSize(pdfText(value), usable - 40) as string[];
+    breakIfNeeded(14 + lines.length * 18 + 28 + LINE * followingLines);
+    y += 14;
+    sectionNumber++;
+    font(9, "bold", teal);
+    doc.text(String(sectionNumber).padStart(2, "0"), MARGIN, y);
+    font(12, "bold", ink);
+    for (const line of lines) {
+      breakIfNeeded(18);
+      doc.text(line, MARGIN + 32, y);
+      y += 18;
+    }
+    doc.setDrawColor(rule);
+    doc.setLineWidth(0.6);
     doc.line(MARGIN, y - 6, width - MARGIN, y - 6);
-    y += 4;
+    y += 14;
   };
 
   const field = (name: string, value: string) => {
-    if (!value) return;
-    write(`${name}: ${value}`, 10);
+    if (value) write(name + ": " + value, 10);
   };
 
-  const L = input.labels;
+  // The first page introduces the document; repeating identity bands are drawn last.
+  write(input.ticker.toUpperCase(), 10, "bold");
+  y += 5;
+  write(L.title, 24, "bold");
+  y += 8;
 
-  // --- header ---------------------------------------------------------------
-  write(`${input.ticker} — ${L.title}`, 18, "bold");
-  write(`${L.generated}: ${input.generatedAt}    ${L.timeframe}: ${input.timeframe}`, 9);
-  y += 6;
+  const panelTop = y;
+  const panelPadding = 14;
+  const metadataGap = 22;
+  const dateWidth = usable * 0.7 - panelPadding - metadataGap;
+  const timeframeWidth = usable * 0.3 - panelPadding;
+  font(9.5);
+  const dateLines = doc.splitTextToSize(pdfText(input.generatedAt), dateWidth) as string[];
+  const timeframeLines = doc.splitTextToSize(pdfText(input.timeframe), timeframeWidth) as string[];
+  const panelHeight = 35 + Math.max(dateLines.length, timeframeLines.length) * 14;
+  breakIfNeeded(panelHeight + 20);
+  const panelY = y === panelTop ? panelTop : y;
+  doc.setFillColor(brandColour("ivory"));
+  doc.roundedRect(MARGIN, panelY, usable, panelHeight, 4, 4, "F");
+  font(7.5, "bold", muted);
+  doc.text(fitLine(L.generated.toUpperCase(), dateWidth), MARGIN + panelPadding, panelY + 17);
+  doc.text(fitLine(L.timeframe.toUpperCase(), timeframeWidth), MARGIN + usable * 0.7, panelY + 17);
+  font(9.5);
+  for (let index = 0; index < dateLines.length; index++) {
+    doc.text(dateLines[index], MARGIN + panelPadding, panelY + 34 + index * 14);
+  }
+  for (let index = 0; index < timeframeLines.length; index++) {
+    doc.text(timeframeLines[index], MARGIN + usable * 0.7, panelY + 34 + index * 14);
+  }
+  y = panelY + panelHeight + 14;
 
   // --- recommendation -------------------------------------------------------
   if (input.recommendation) {
@@ -237,7 +342,7 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
   // that asymmetry. A PDF is also read by people other than whoever exported
   // it, and their positions are not the same.
   if (input.strategy) {
-    heading(L.strategy);
+    heading(L.strategy, 6);
     const strategy = input.strategy as unknown as Translatable;
     for (const [side, guidance] of [
       [L.notHolding, inLanguage(strategy.not_holding as Translatable, input.language)],
@@ -245,7 +350,7 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
     ] as [string, Record<string, unknown>][]) {
       if (!guidance) continue;
       breakIfNeeded(LINE * 4);
-      write(side, 11, "bold");
+      write(side, 11, "bold", 4);
       // The stance, then what it rests on. Never the other way round: a list
       // of conditions read before the stance they qualify is a list of
       // unattached facts.
@@ -280,10 +385,10 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
   // --- what each agent found -------------------------------------------------
   const agentNames = Object.keys(input.agents);
   if (agentNames.length) {
-    heading(L.agents);
+    heading(L.agents, 6);
     for (const name of agentNames) {
       const payload = inLanguage(input.agents[name] as Translatable, input.language);
-      write(label(name), 11, "bold");
+      write(label(name), 11, "bold", 4);
       let wrote = false;
       for (const key of PROSE_ORDER) {
         const lines = asLines(payload[key]);
@@ -297,30 +402,35 @@ export async function buildAnalysisPdf(input: ExportInput): Promise<Blob> {
     }
   }
 
-  // --- the disclaimer, which is not optional --------------------------------
-  //
-  // Section 26 requires it on output, and a PDF is the one artefact that
-  // leaves the platform entirely: it gets emailed, printed and forwarded with
-  // none of the surrounding interface that carries the caveats. It goes on its
-  // own page rather than as a footnote for the same reason.
-  breakIfNeeded(LINE * 6);
+  // The disclaimer stays with the exported evidence on a separate branded page.
+  newPage();
   heading(L.disclaimer);
-  write(L.disclaimerBody, 9);
+  write(L.disclaimerBody, 9.5);
 
-  // Page numbers last, when the total is known.
+  // Draw the identity bands after pagination, so every page has a correct total.
   const pages = doc.getNumberOfPages();
-  for (let page = 1; page <= pages; page += 1) {
+  for (let page = 1; page <= pages; page++) {
     doc.setPage(page);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(130);
-    doc.text(
-      `${input.ticker} · ${L.page} ${page}/${pages}`,
-      width - MARGIN,
-      height - MARGIN / 2,
-      { align: "right" },
-    );
-    doc.setTextColor(0);
+    doc.addImage(reportLogo, "PNG", MARGIN, 28, 112, 32, "aidss-brand", "FAST");
+    font(6.8, "normal", muted);
+    doc.text("AI INVESTMENT DECISION SUPPORT", MARGIN, 73);
+    font(8, "bold", teal);
+    doc.text(reportType, width - MARGIN, 41, { align: "right" });
+    font(8.5, "normal", muted);
+    doc.text(fitLine(input.ticker + " / " + input.timeframe, 210), width - MARGIN, 58, { align: "right" });
+    doc.setDrawColor(rule);
+    doc.setLineWidth(0.7);
+    doc.line(MARGIN, 86, width - MARGIN, 86);
+
+    doc.line(MARGIN, height - 63, width - MARGIN, height - 63);
+    doc.addImage(reportLogo, "PNG", MARGIN, height - 48, 52.5, 15, "aidss-brand", "FAST");
+    font(7, "normal", muted);
+    doc.text("AI Investment Decision Support", MARGIN + 66, height - 38);
+    doc.text(fitLine(L.generated + ": " + input.generatedAt, usable * 0.7), MARGIN, height - 22);
+    font(8, "bold", ink);
+    doc.text(pdfText(L.page) + " " + page + " / " + pages, width - MARGIN, height - 38, { align: "right" });
+    font(7, "normal", muted);
+    doc.text(fitLine(input.ticker + " / " + input.timeframe, usable * 0.25), width - MARGIN, height - 22, { align: "right" });
   }
 
   return doc.output("blob");

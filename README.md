@@ -1,5 +1,10 @@
 # AIDSS: AI Investment Decision Support Platform
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/branding/logo-horizontal-reverse.svg" />
+  <img src="design/branding/logo-horizontal.svg" alt="AIDSS" width="224" height="64" />
+</picture>
+
 AIDSS helps investors research shares listed on the Indonesia Stock Exchange (IDX) and review the risk in portfolios they maintain themselves. It brings together market sessions, price history, financial statements and news. You can trace a stock from a market screen to its chart, inspect the evidence for and against a recommendation, then see how a hypothetical change would affect your holdings.
 
 **The analysis platform cannot place orders.** It has no broker connection, order endpoint or execution engine. Its calculations, model commentary and simulations leave the investment decision with the reader.

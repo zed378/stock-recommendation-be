@@ -1,0 +1,26 @@
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader-display.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AIDSS Serif Fallback";
+  src: local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 105%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+:is(.public-page, .lp) {
+  font-family: var(--pub-font-body);
+  font-synthesis: none;
+}
+
+:is(.public-page, .lp) :is(code, .public-figure) {
+  font-family: var(--pub-font-technical);
+  font-variant-numeric: tabular-nums;
+}

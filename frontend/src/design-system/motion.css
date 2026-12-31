@@ -1,0 +1,20 @@
+:is(.public-page, .lp) :is(a, button, input, select, summary) {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: var(--pub-duration-feedback);
+  transition-timing-function: var(--pub-ease);
+}
+
+:is(.public-page, .lp) :is(button, a)[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.public-page, .lp),
+  :is(.public-page, .lp) *,
+  :is(.public-page, .lp) *::before,
+  :is(.public-page, .lp) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

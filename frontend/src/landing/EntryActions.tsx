@@ -6,26 +6,24 @@ export type Access = Registration | "signedIn";
 
 export function RegistrationNote({ status }: { status: Access }) {
   const { t } = useI18n();
+  if (status === "open" || status === "signedIn") return null;
   return (
-    <p role="status" aria-busy={status === "pending"} className="min-h-6 text-sm">
-      {status !== "open" && status !== "signedIn" && t("landing.cta.closed")}
+    <p role="status" aria-busy={status === "pending"} className="lp-registration-note">
+      {t(status === "pending" ? "landing.cta.checking" : "landing.cta.closed")}
       {status === "unavailable" && <> {t("landing.cta.unavailable")}</>}
-      {status === "pending" && <span className="sr-only"> {t("landing.cta.checking")}</span>}
     </p>
   );
 }
 
 export function EntryActions({ access }: { access: Access }) {
   const { t } = useI18n();
-  const sample = <a href="#kartu">{t("landing.cta.seeCard")}</a>;
-  const closed = access !== "signedIn" && access !== "open";
   return (
-    <div data-access="" className="mt-6 lg:mt-8">
-      <div className="lp-actions mb-2">
-        {closed ? sample : access === "signedIn"
-          ? <Link to="/watchlist">{t("landing.cta.open")}</Link>
-          : <Link to="/login?mode=signup">{t("landing.cta.create")}</Link>}
-        {closed ? <Link to="/login">{t("landing.cta.signInShort")}</Link> : sample}
+    <div data-access="">
+      <div className="lp-actions">
+        <Link className="lp-button" to={access === "signedIn" ? "/watchlist" : "/login"}>
+          {t(access === "signedIn" ? "landing.cta.open" : "landing.revamp.closing.access")}<span aria-hidden="true">↗</span>
+        </Link>
+        {access === "open" && <Link className="lp-text-link" to="/register">{t("landing.cta.create")}</Link>}
       </div>
       <RegistrationNote status={access} />
     </div>

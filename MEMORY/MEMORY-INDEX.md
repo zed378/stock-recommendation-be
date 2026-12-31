@@ -2,6 +2,10 @@
 
 One line per record, newest first. Add new entries at the top.
 
+- [AI Analysis enterprise PDF and smooth scroll (2026-12-31)](records/2026-12-31-analysis-pdf-enterprise.md): repeated AIDSS branding, repaired text encoding/wrapping, section continuity, synthetic PDF previews and global reduced-motion-aware smooth scrolling; 444 frontend and 45 guard tests passed locally.
+- [Public revamp and Decision Lens integration (2026-12-31)](records/2026-12-31-public-revamp-and-branding.md): public/auth implementation, dedicated register route, visible home buttons, project-wide selected artwork, 444 frontend tests and 60 offline browser layout cases. Local build only.
+
+- [AIDSS SVG brand icons (2026-12-31)](records/2026-12-31-aidss-brand-icons.md): three directions, 49 SVGs and review gallery; owner selected 03 Decision Lens, dedicated 16-SVG kit; initial artwork-only delivery; local integration is recorded above.
 - [AIDSS post-revamp browser baseline (2026-12-31)](records/2026-12-31-aidss-baseline.md): Phase 0 and 9 local Chrome QA, 43 route cases, 86 Indonesian screenshots, dashboard and provenance checks, accessibility fixes and measured bundle sizes. Mock API only.
 - [Decision and alert price provenance (2026-12-31)](records/2026-12-31-aidss-price-provenance.md): entry bars from linked analyses, observed quotes saved with alerts, missing metadata stays unknown. Verified locally.
 - [Analysis platform revamp documentation (2026-12-31)](records/2026-12-31-aidss-revamp-docs.md) — documented `8bfc916..f1736f2` (market overview, ticker search, nav groups, portfolio risk, asset tabs, provenance/freshness, tokens/fonts, landing pre-render, nginx, `noindex`); not deployed, `nginx.conf` never run, no live browser QA
