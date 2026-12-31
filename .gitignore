@@ -71,3 +71,8 @@ docs/_build/
 *.csv
 *.xlsx
 *.parquet
+
+# Regenerable PDF previews and QA output. Keep final exported reports visible.
+output/pdf/aidss-analysis-enterprise-*
+output/pdf/aidss-analysis-layout-stress.pdf
+output/pdf/aidss-analysis-visual-*

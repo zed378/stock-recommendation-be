@@ -30,6 +30,8 @@ An owner-authorized read-only BBCA snapshot also verified the real stored report
 21 Indonesian / 20 English pages, 231 prose fields/list items per language, no
 missing source words or text-bound/overlap issues. Detailed agent arguments,
 commentary and risk evaluations are included alongside the original summaries.
+Superseded PDF QA artifacts were removed on the owner's follow-up cleanup request;
+regenerable previews are ignored by Git. Final BBCA exports remain available.
 [Record](../MEMORY/records/2027-01-01-analysis-pdf-default.md).
 
 ### Workspace consistency revamp (2026-12-31, plan prepared; implementation not started)

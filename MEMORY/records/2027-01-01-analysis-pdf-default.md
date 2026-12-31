@@ -95,6 +95,17 @@ deleting the checkout; the actual dependencies were preserved. Kept the two fina
 BBCA PDFs, the original reference files, reusable rendering/review scripts and
 unrelated work already in progress.
 
+On the owner's follow-up cleanup request, also removed the four superseded tracked
+enterprise QA artifacts (demo PDF, preview PNG, review JSON and layout stress PDF)
+and the stale local visual-review JSON. Added narrow Git ignore patterns for
+regenerable PDF previews/QA output. Kept BBCA-analysis-id.pdf and
+BBCA-analysis-en.pdf, and retained the two synthetic reference PDFs because the
+in-progress workspace integration comparison still reads them. Unrelated workspace
+integration files were preserved. Current export documentation no longer claims
+that the removed enterprise demo is available.
+The follow-up cleanup passed `tests/test_frontend_export_and_shell.py` (10 tests)
+and `git diff --check`; both final BBCA PDFs remain present and readable.
+
 ## What Was Not Determined
 
 No deployment, fresh BBCA analysis, provider translation, live exchange action,

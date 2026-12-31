@@ -2,7 +2,7 @@
 
 One line per record, newest first. Add new entries at the top.
 
-- [Default visual analysis PDF with complete detail (2027-01-01)](records/2027-01-01-analysis-pdf-default.md): integrates the approved synthetic-reference layout into the standard export; complete source-word preservation tests in EN/ID and pixel-identical six-page reference comparisons. Local integration; not deployed.
+- [Default visual analysis PDF with complete detail (2027-01-01)](records/2027-01-01-analysis-pdf-default.md): integrates the approved synthetic-reference layout into the standard export; complete source-word preservation tests in EN/ID and pixel-identical six-page reference comparisons. Superseded PDF QA artifacts removed; final BBCA reports retained. Local integration; not deployed.
 
 - [Workspace consistency revamp plan (2026-12-31)](records/2026-12-31-workspace-consistency-plan.md): proposed shared foundation, shell and complete route-family migration covering all signed-in pages, Admin and Trader presentation; landing/login/register excluded. Twelve tasks, implementation not started.
 

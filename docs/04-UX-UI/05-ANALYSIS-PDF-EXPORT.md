@@ -90,9 +90,9 @@ across all export modules, including the vector renderer. The data and UI tests 
 the saved timeframe, cutoff, invalid observations, unavailable requests and strategy
 identity mismatch.
 
-A synthetic three-page preview is available in output/pdf/aidss-analysis-enterprise-demo.pdf.
-The separate layout stress PDF contains synthetic content only. Neither is a real
-asset analysis, forecast, recommendation or performance result.
+The superseded enterprise demo, preview image, stress PDF and review JSON were
+removed after the visual layout and stored BBCA reports were verified. Generated
+preview/QA artifacts are ignored by Git and can be regenerated when needed.
 
 See MEMORY/records/2026-12-31-analysis-pdf-enterprise.md for verification and limits.
 
