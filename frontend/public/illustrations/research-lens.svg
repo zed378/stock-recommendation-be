@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="280" viewBox="0 0 560 280" fill="none">
+  <title>Research evidence through the Decision Lens</title>
+  <desc>Original AIDSS illustration. Three source documents connect through a research lens to a note. All charts are illustrative, without market values.</desc>
+  <style>@media(prefers-reduced-motion:no-preference){#scene g{transition:opacity .4s cubic-bezier(.22,1,.36,1)}}</style>
+  <g id="scene" fill="none">
+    <g stroke="#35413b" stroke-width="1">
+      <path d="M12 140H548M280 12V268" stroke-dasharray="2 8"/>
+      <circle cx="280" cy="140" r="124" stroke-dasharray="1 7"/>
+      <path d="M268 12H292M268 268H292M152 128V152M408 128V152"/>
+      <path d="M115 64H160C184 64 184 108 208 108M115 140H198M115 216H160C184 216 184 172 208 172M362 140H444"/>
+    </g>
+    <g style="color:var(--lens-support,#72aaa0);opacity:var(--lens-support-opacity,1)">
+      <path d="M115 64H160C184 64 184 108 208 108" stroke="currentColor" stroke-width="2"/>
+      <rect x="28" y="28" width="88" height="64" rx="6" fill="#202a26" stroke="currentColor"/>
+      <path d="M40 76H104M40 76V44" stroke="#4d5a53"/>
+      <path d="M42 68L54 62L66 66L78 50L90 54L102 40" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="160" cy="64" r="3" fill="currentColor"/>
+    </g>
+    <g style="color:var(--lens-against,#c4a574);opacity:var(--lens-against-opacity,.4)">
+      <path d="M115 140H198" stroke="currentColor" stroke-width="2"/>
+      <rect x="12" y="108" width="104" height="64" rx="6" fill="#202a26" stroke="currentColor"/>
+      <path d="M28 156H100" stroke="#4d5a53"/>
+      <path d="M32 152V126M48 152V132M64 152V138M80 152V142M96 152V146" stroke="currentColor" stroke-width="6"/>
+      <circle cx="168" cy="140" r="3" fill="currentColor"/>
+    </g>
+    <g style="color:var(--lens-coverage,#c4a574);opacity:var(--lens-coverage-opacity,.4)">
+      <path d="M115 216H160C184 216 184 172 208 172" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+      <rect x="40" y="192" width="76" height="64" rx="6" fill="#202a26" stroke="currentColor"/>
+      <path d="M52 208H88M52 220H100M52 232H76" stroke="currentColor"/>
+      <circle cx="160" cy="216" r="3" fill="currentColor"/>
+      <circle cx="98" cy="242" r="5" stroke="currentColor" stroke-dasharray="2 2"/>
+    </g>
+    <circle cx="280" cy="140" r="99" fill="#14211e" stroke="#35413b"/>
+    <circle cx="280" cy="140" r="88" fill="#0b1010" stroke="#c4a574" stroke-width="2"/>
+    <circle cx="280" cy="140" r="76" stroke="#35413b"/>
+    <g stroke="#35413b" opacity=".7">
+      <path d="M218 112H342M208 140H352M218 168H342M248 78V202M280 64V216M312 78V202"/>
+    </g>
+    <path d="M220 164C248 160 270 146 294 142S326 132 340 116" stroke="#4d5a53" stroke-width="2" stroke-dasharray="4 5"/>
+    <g style="opacity:var(--lens-support-opacity,1)">
+      <path d="M216 158L234 142L252 150L270 122L288 128L306 102L324 108L340 88" stroke="#72aaa0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="306" cy="102" r="5" fill="#72aaa0" stroke="#0b1010" stroke-width="3"/>
+    </g>
+    <g style="opacity:var(--lens-against-opacity,.4)" stroke="#c4a574" stroke-width="7">
+      <path d="M234 182V164M252 182V162M270 182V168M288 182V170M306 182V174M324 182V176"/>
+    </g>
+    <g style="opacity:var(--lens-coverage-opacity,.4)" stroke="#c4a574">
+      <circle cx="280" cy="140" r="60" stroke-dasharray="3 8"/>
+      <path d="M270 140H290M280 130V150"/>
+    </g>
+    <path d="M280 52A88 88 0 0 1 368 140" stroke="#f1eee6" stroke-width="3" stroke-linecap="round"/>
+    <path d="M192 140A88 88 0 0 0 280 228" stroke="#72aaa0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M374 140H444" stroke="#c4a574" stroke-width="2"/>
+    <path d="M430 134L436 140L430 146" stroke="#c4a574" stroke-width="1.5"/>
+    <path d="M453 90H513L529 106V198H453Z" fill="#0b1010" stroke="#35413b"/>
+    <path d="M444 82H504L520 98V190H444Z" fill="#f1eee6" stroke="#c4a574"/>
+    <path d="M504 82V98H520" stroke="#c4a574"/>
+    <path d="M456 106H484M456 118H508M456 126H500M456 150H508M456 158H492M456 174H480" stroke="#a4aaa0"/>
+    <path d="M456 138H504" stroke="var(--lens-result,#24605a)" stroke-width="3"/>
+    <rect x="476" y="203" width="12" height="12" rx="2" fill="#14211e" stroke="#c4a574" transform="rotate(45 482 209)"/>
+    <path d="M280 16V24M280 256V264M164 140H172M388 140H396" stroke="#c4a574"/>
+  </g>
+</svg>

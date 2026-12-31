@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import { useAuth } from "@/auth/context";
 import { useI18n } from "@/i18n/context";
 import { useRegistrationStatus } from "@/landing/useRegistrationStatus";
+import { useLandingReveal } from "@/landing/useLandingReveal";
 import { LandingHeader } from "@/landing/components/LandingHeader";
 import { Hero } from "@/landing/components/Hero";
 import { ProductPreview } from "@/landing/components/ProductPreview";
@@ -24,6 +25,7 @@ export function Landing({ build = document.querySelector<HTMLMetaElement>('meta[
   const registration = useRegistrationStatus(!user && !loading);
   const access = user ? "signedIn" : registration;
   const { t } = useI18n();
+  const root = useLandingReveal();
   for (const href of FONTS) preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
   // Restore the public title after the outgoing workspace clears its unread count.
@@ -35,7 +37,7 @@ export function Landing({ build = document.querySelector<HTMLMetaElement>('meta[
   }, [t]);
 
   return (
-    <div className="lp public-page" data-checking={loading}>
+    <div ref={root} className="lp public-page" data-checking={loading}>
       <a href="#main-content" className="lp-skip">{t("landing.skipToMain")}</a>
       <LandingHeader access={access} />
       <main id="main-content" tabIndex={-1}>

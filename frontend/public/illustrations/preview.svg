@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="184" viewBox="0 0 400 184">
+  <title>Two sides of a research note</title>
+  <style>@media(prefers-reduced-motion:no-preference){.detail{transition:opacity .4s cubic-bezier(.22,1,.36,1)}}</style>
+  <g id="scene" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="inherit">
+    <path d="M64 22H258L282 46V158H64Z" fill="var(--scene-surface,#202a26)"/><path d="M258 22V46H282M84 44H170M84 56H138"/>
+    <path d="M84 84H170M84 96H156M84 108H166M84 132H146" opacity=".4"/>
+    <path d="M194 74V130M182 86H206"/><path d="M228 86H252"/>
+    <path d="M218 68V140" opacity=".3"/>
+    <circle cx="290" cy="116" r="40" fill="var(--scene-surface,#202a26)"/><circle cx="290" cy="116" r="30"/>
+    <path d="M318 144L342 168M280 116L287 123L301 106" stroke-width="3"/>
+    <g class="detail" style="opacity:var(--scene-detail,.55)"><path d="M20 80H48M28 72L20 80L28 88M304 40H348M340 32L348 40L340 48"/><circle cx="348" cy="80" r="3"/><path d="M20 152H48" stroke-dasharray="2 5"/></g>
+  </g>
+</svg>

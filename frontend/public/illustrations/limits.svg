@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="184" viewBox="0 0 400 184">
+  <title>Research stays within the decision support boundary</title>
+  <style>@media(prefers-reduced-motion:no-preference){.detail{transition:opacity .4s cubic-bezier(.22,1,.36,1)}}</style>
+  <g id="scene" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="32" y="26" width="216" height="132" rx="8" stroke-dasharray="4 6" opacity=".45"/>
+    <path d="M64 48H156L176 68V136H64Z" fill="var(--scene-surface,#e7e2d7)"/><path d="M156 48V68H176M80 76H136M80 88H156M80 112H132M80 120H116"/>
+    <path d="M192 92H224M218 86L224 92L218 98"/>
+    <path d="M276 52V132M268 52H284M268 132H284" stroke-width="3"/>
+    <g class="detail" style="opacity:var(--scene-detail,.55)"><path d="M292 92H332" stroke-dasharray="2 5"/><circle cx="352" cy="92" r="20"/><path d="M338 78L366 106"/></g>
+  </g>
+</svg>
